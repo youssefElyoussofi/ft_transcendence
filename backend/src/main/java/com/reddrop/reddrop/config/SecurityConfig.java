@@ -1,0 +1,72 @@
+package com.reddrop.reddrop.config;
+
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+public class SecurityConfig {
+
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http
+    ) throws Exception {
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(c ->
+                        c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .logout(AbstractHttpConfigurer::disable)
+
+                .authorizeHttpRequests(c -> c
+//                        .requestMatchers("/oauth2/**").permitAll()
+//                        .requestMatchers("/login/oauth2/**").permitAll()
+                        .requestMatchers(ApiPaths.V1 + "/auth/register").permitAll()
+                        .requestMatchers(ApiPaths.V1 + "/auth/login").permitAll()
+                        .requestMatchers(ApiPaths.V1 + "/auth/oauth/complete").permitAll()
+                        .requestMatchers(ApiPaths.V1 + "/auth/2fa/verify").permitAll()
+                        .requestMatchers(ApiPaths.V1 + "/auth/me").permitAll()
+                        .requestMatchers(ApiPaths.V1 + "/auth/logout").permitAll()
+                        .anyRequest().authenticated()
+                )
+
+//                .addFilterBefore(jwtCookieAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(c -> {
+                            c.authenticationEntryPoint((request, response, authException) -> {
+                                // Return JSON 401 instead of redirecting to a login page: the
+                                // client here is always the React app, never a browser form.
+                                response.setStatus(401);
+                                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                                response.getWriter().write(
+                                        "{\"status\":401,\"code\":\"UNAUTHENTICATED\","
+                                                + "\"message\":\"Authentication required\"}");
+                            });
+                            c.accessDeniedHandler((request, response, deniedException) -> {
+                                response.setStatus(403);
+                                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                                response.getWriter().write(
+                                        "{\"status\":403,\"code\":\"ACCESS_DENIED\","
+                                                + "\"message\":\"You are not allowed to do this\"}");
+                            });
+                        }
+                );
+        return http.build();
+    }
+}
