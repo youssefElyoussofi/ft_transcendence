@@ -17,6 +17,12 @@ Thumbs.db
 # Root Environment Variables
 .env
 .env.local
+.env.*
+!.env.example
+
+# IntelliJ module files and logs
+*.iml
+*.log
 
 # Docker (if you have local volumes mapped here later)
 .docker/

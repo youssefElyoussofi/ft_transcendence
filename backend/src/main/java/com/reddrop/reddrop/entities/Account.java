@@ -3,13 +3,11 @@ package com.reddrop.reddrop.entities;
 
 import com.reddrop.reddrop.converters.AuthProviderConverter;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
-import java.security.AuthProvider;
+import com.reddrop.reddrop.enums.AuthProvider;
 import java.time.Instant;
 import java.util.UUID;
 
