@@ -1,6 +1,6 @@
 spring:
   application:
-    name: backend
+    name: reddrop
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:reddrop}
     username: ${POSTGRES_USER:postgres}
