@@ -3,8 +3,10 @@ package com.reddrop.reddrop.services;
 import com.reddrop.reddrop.dtos.auth.LoginRequest;
 import com.reddrop.reddrop.dtos.auth.LoginResponse;
 import com.reddrop.reddrop.dtos.auth.RegisterRequest;
+import com.reddrop.reddrop.dtos.auth.SetPasswordRequest;
 import com.reddrop.reddrop.dtos.user.UserResponse;
 import com.reddrop.reddrop.enums.SystemRole;
+import com.reddrop.reddrop.exceptions.BadRequestException;
 import com.reddrop.reddrop.exceptions.UnauthorizedException;
 import com.reddrop.reddrop.security.AuthAttemptLimiter;
 import com.reddrop.reddrop.security.AuthCookieFactory;
@@ -14,6 +16,8 @@ import lombok.Getter;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -61,6 +65,31 @@ public class AuthService {
             cookie = authCookieFactory.create(jwtService.issueSessionToken(user));
         }
         return new AuthOutcome(loginResponse, cookie);
+    }
+
+    public ResponseCookie logout(UUID userId) {
+        if(userId != null)
+            userService.revokeSessions(userId);
+        return authCookieFactory.expire();
+    }
+
+    ///was discussing with Claude that in this task we queried the user 3 times from
+    /// the database : the explanation was the user is still managed by the
+    /// persistence context so the second and the third queries will not fire,
+    /// we get them from the persistent context
+    @Transactional
+    public ResponseCookie setPassword(UUID userId, SetPasswordRequest request) {
+        var user = userService.getEntity(userId);
+        if (user.getPassword() != null) {
+            var currentPassword = request.getCurrentPassword();
+            if(currentPassword == null || currentPassword.isBlank())
+                throw new BadRequestException("CURRENT_PASSWORD_REQUIRED", "Enter your current password");
+            if(!userService.passwordMatches(user, currentPassword))
+                throw new BadRequestException("INVALID_CREDENTIALS", "Wrong password!");
+        }
+        userService.setPassword(userId, request.getNewPassword());
+        user = userService.getEntity(userId);
+        return authCookieFactory.create(jwtService.issueSessionToken(user));
     }
 
     @Getter

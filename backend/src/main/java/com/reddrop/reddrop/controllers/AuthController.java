@@ -4,6 +4,9 @@ import com.reddrop.reddrop.config.ApiPaths;
 import com.reddrop.reddrop.dtos.auth.LoginRequest;
 import com.reddrop.reddrop.dtos.auth.LoginResponse;
 import com.reddrop.reddrop.dtos.auth.RegisterRequest;
+import com.reddrop.reddrop.dtos.auth.SetPasswordRequest;
+import com.reddrop.reddrop.dtos.user.UserResponse;
+import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.AuthService;
 import com.reddrop.reddrop.services.UserService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,11 +14,13 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping(ApiPaths.V1 + "/auth")
@@ -47,4 +52,37 @@ public class AuthController {
             response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.getCookie().toString());
         return ResponseEntity.ok(authOutcome.getBody());
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> me(
+            @AuthenticationPrincipal AuthenticatedUser me
+    ) {
+        if (me == null)
+            return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(userService.get(me.getId()));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(
+            @AuthenticationPrincipal AuthenticatedUser me,
+            HttpServletResponse response
+    ) {
+        var cookie = authService.logout(me == null ? null : me.getId());
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        return ResponseEntity.ok(Map.of("status", "signed-out"));
+    }
+
+    @PostMapping("/password")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> setPassword(
+            @Valid @RequestBody SetPasswordRequest request,
+            @AuthenticationPrincipal AuthenticatedUser me,
+            HttpServletResponse response
+
+    ) {
+        ResponseCookie cookie = authService.setPassword(me.getId(), request);
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        return ResponseEntity.ok(Map.of("status", "password-updated"));
+    }
+
 }
