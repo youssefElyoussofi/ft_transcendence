@@ -1,0 +1,80 @@
+package com.reddrop.reddrop.services;
+
+import com.reddrop.reddrop.entities.User;
+import com.reddrop.reddrop.enums.BloodType;
+import com.reddrop.reddrop.enums.PreferredLocale;
+import com.reddrop.reddrop.enums.SystemRole;
+import com.reddrop.reddrop.exceptions.ConflictException;
+import com.reddrop.reddrop.repositories.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class UserService {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final String dummyHash;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    }
+
+
+    @Transactional
+    public User createLocalUser(
+            String email,
+            String rawPassword,
+            String name,
+            LocalDate dateOfBirth,
+            String city,
+            BloodType bloodType,
+            String phoneNumber,
+            String preferredLocale,
+            SystemRole role
+    ) {
+
+        String normalisedEmail = email.trim().toLowerCase();
+        if(userRepository.existsByEmailIgnoreCase(normalisedEmail))
+            throw new ConflictException("EMAIL_ALREADY_USED", "email already in use");
+
+        var user = new User();
+
+        var password = rawPassword != null ? passwordEncoder.encode(rawPassword) : null;
+        user.setEmail(normalisedEmail);
+        user.setPassword(password);
+        user.setName(name.trim());
+        user.setDateOfBirth(dateOfBirth);
+        user.setCity(city.trim());
+        user.setBloodType(bloodType);
+
+        var normalizedPhoneNumber = (phoneNumber == null)
+                ? null
+                : (phoneNumber.trim().isBlank() ? null : phoneNumber.trim());
+        user.setPhoneNumber(normalizedPhoneNumber);
+
+        user.setPreferredLocale(preferredLocale == null ? PreferredLocale.FR : PreferredLocale.fromCode(preferredLocale));
+        user.setRole(role == null ? SystemRole.DONOR_USER : role);
+        return userRepository.save(user);
+    }
+
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmailIgnoreCase(email);
+    }
+
+    public boolean passwordMatches(User user, String rawPassword) {
+        if(user == null
+                || user.getPassword() == null
+                || user.getPassword().isBlank()) {
+            passwordEncoder.matches(rawPassword, dummyHash);
+            return false;
+        }
+        return passwordEncoder.matches(rawPassword, user.getPassword());
+    }
+}
