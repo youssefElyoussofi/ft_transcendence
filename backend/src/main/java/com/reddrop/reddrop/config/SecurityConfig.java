@@ -1,6 +1,7 @@
 package com.reddrop.reddrop.config;
 
 
+import com.reddrop.reddrop.security.JwtCookieAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -12,6 +13,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
@@ -27,9 +30,12 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
+            JwtCookieAuthenticationFilter jwtCookieAuthenticationFilter,
+            CorsConfigurationSource corsConfigurationSource,
             HttpSecurity http
     ) throws Exception {
         http
+                .cors(cors ->cors.configurationSource(corsConfigurationSource))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(c ->
                         c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -47,7 +53,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
 
-//                .addFilterBefore(jwtCookieAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtCookieAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(c -> {
                             c.authenticationEntryPoint((request, response, authException) -> {
                                 // Return JSON 401 instead of redirecting to a login page: the
