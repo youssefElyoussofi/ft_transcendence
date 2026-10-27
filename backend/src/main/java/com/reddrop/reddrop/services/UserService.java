@@ -1,10 +1,13 @@
 package com.reddrop.reddrop.services;
 
+import com.reddrop.reddrop.dtos.user.UpdateProfileRequest;
+import com.reddrop.reddrop.dtos.user.UserResponse;
 import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.BloodType;
 import com.reddrop.reddrop.enums.PreferredLocale;
 import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.ConflictException;
+import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.repositories.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -76,5 +79,66 @@ public class UserService {
             return false;
         }
         return passwordEncoder.matches(rawPassword, user.getPassword());
+    }
+
+    @Transactional
+    public void revokeSessions(UUID userId) {
+        var user = userRepository.findById(userId).orElse(null);
+        if(user == null)
+            return;
+        user.revokeSessions();
+        userRepository.save(user);
+    }
+
+    public User getEntity(UUID id) {
+        return userRepository.findById(id).orElseThrow(() -> new NotFoundException("user not found"));
+    }
+
+    public UserResponse get(UUID id) {
+        return UserResponse.from(getEntity(id));
+    }
+
+
+    @Transactional
+    public void setPassword(UUID userId, String newPassword) {
+        var user = getEntity(userId);
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.revokeSessions();
+        userRepository.save(user);
+    }
+
+
+    @Transactional
+    public UserResponse updateOwnProfile(UUID id, UpdateProfileRequest request) {
+        var user = getEntity(id);
+        user.setName(request.name().trim());
+        user.setDateOfBirth(request.dateOfBirth());
+        user.setCity(request.city().trim());
+        user.setBloodType(request.bloodType());
+        var phoneNumber = request.phoneNumber();
+        var normalizedPhoneNumber = (phoneNumber == null)
+                ? null
+                : (phoneNumber.trim().isBlank() ? null : phoneNumber.trim());
+        user.setPhoneNumber(normalizedPhoneNumber);
+        var preferredLocale = request.preferredLocale() == null
+                ? PreferredLocale.FR
+                : PreferredLocale.fromCode(request.preferredLocale());
+        user.setPreferredLocale(preferredLocale);
+        return UserResponse.from(userRepository.save(user));
+    }
+
+
+    @Transactional
+    public UserResponse updatePreferredLocale(UUID id, String locale) {
+        var user = getEntity(id);
+        var preferredLocale = locale == null
+                ? PreferredLocale.FR
+                : PreferredLocale.fromCode(locale);
+        user.setPreferredLocale(preferredLocale);
+        return UserResponse.from(userRepository.save(user));
+    }
+
+    public User save(User user) {
+        return userRepository.save(user);
     }
 }
