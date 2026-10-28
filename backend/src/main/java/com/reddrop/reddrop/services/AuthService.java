@@ -1,12 +1,12 @@
 package com.reddrop.reddrop.services;
 
-import com.reddrop.reddrop.dtos.auth.LoginRequest;
-import com.reddrop.reddrop.dtos.auth.LoginResponse;
-import com.reddrop.reddrop.dtos.auth.RegisterRequest;
-import com.reddrop.reddrop.dtos.auth.SetPasswordRequest;
+import com.reddrop.reddrop.dtos.auth.*;
 import com.reddrop.reddrop.dtos.user.UserResponse;
+import com.reddrop.reddrop.entities.User;
+import com.reddrop.reddrop.enums.AuthProvider;
 import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.BadRequestException;
+import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.UnauthorizedException;
 import com.reddrop.reddrop.security.AuthAttemptLimiter;
 import com.reddrop.reddrop.security.AuthCookieFactory;
@@ -26,6 +26,8 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthCookieFactory authCookieFactory;
     private final AuthAttemptLimiter authAttemptLimiter;
+    private final AccountService accountService;
+
 
     @Transactional
     public AuthOutcome register(RegisterRequest request) {
@@ -90,6 +92,50 @@ public class AuthService {
         userService.setPassword(userId, request.getNewPassword());
         user = userService.getEntity(userId);
         return authCookieFactory.create(jwtService.issueSessionToken(user));
+    }
+
+    @Transactional
+    public void linkAccount(User user, String provider, String providerAccountId) {
+        var authProvider = AuthProvider.fromCode(provider);
+        var account = accountService.findByProvider(authProvider, providerAccountId).orElse(null);
+        if (account == null){
+            accountService.create(user, authProvider, providerAccountId);
+        }
+        else if (!account.getUser().getId().equals(user.getId())) {
+            throw new ConflictException("ACCOUNT_ALREADY_LINKED",
+                    "This Google/42 account is already linked to another account");
+        }
+    }
+
+    @Transactional
+    public AuthOutcome completeOAuthRegistration(CompleteOAuthRegistrationRequest request) {
+        var oauthRegistration = jwtService.readOAuthRegistration(request.registrationToken());
+        if(oauthRegistration == null) {
+            throw new UnauthorizedException("OAUTH_REGISTRATION_EXPIRED", "registration expired try again!");
+        }
+        var provider = oauthRegistration.provider();
+        var providerAccountId = oauthRegistration.providerAccountId();
+        var account = accountService.findByProvider(AuthProvider.fromCode(provider), providerAccountId);
+        if (account.isPresent()) {
+            throw new ConflictException("ACCOUNT_ALREADY_LINKED", "This Google/42 account is already linked to a RedDrop account");
+        }
+        var email = oauthRegistration.email();
+        if(email == null || email.isBlank())
+            throw new BadRequestException("OAUTH_EMAIL_MISSING", "Your Google/42 account has no e-mail address");
+        var user = userService.createLocalUser(
+                email,
+                null,
+                request.name(),
+                request.dateOfBirth(),
+                request.city(),
+                request.bloodType(),
+                request.phoneNumber(),
+                request.preferredLocale(),
+                SystemRole.DONOR_USER
+        );
+        linkAccount(user, provider, providerAccountId);
+        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)),
+                authCookieFactory.create(jwtService.issueSessionToken(user)));
     }
 
     @Getter
