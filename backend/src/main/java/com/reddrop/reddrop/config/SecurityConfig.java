@@ -2,6 +2,8 @@ package com.reddrop.reddrop.config;
 
 
 import com.reddrop.reddrop.security.JwtCookieAuthenticationFilter;
+import com.reddrop.reddrop.security.OAuth2AuthenticationFailureHandler;
+import com.reddrop.reddrop.security.OAuth2AuthenticationSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -32,6 +34,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             JwtCookieAuthenticationFilter jwtCookieAuthenticationFilter,
             CorsConfigurationSource corsConfigurationSource,
+            OAuth2AuthenticationFailureHandler failureHandler,
+            OAuth2AuthenticationSuccessHandler successHandler,
             HttpSecurity http
     ) throws Exception {
         http
@@ -52,7 +56,8 @@ public class SecurityConfig {
                         .requestMatchers(ApiPaths.V1 + "/auth/logout").permitAll()
                         .anyRequest().authenticated()
                 )
-
+                .oauth2Login(oauth ->
+                        oauth.successHandler(successHandler).failureHandler(failureHandler))
                 .addFilterBefore(jwtCookieAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(c -> {
                             c.authenticationEntryPoint((request, response, authException) -> {
