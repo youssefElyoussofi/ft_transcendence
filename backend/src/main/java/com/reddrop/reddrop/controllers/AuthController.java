@@ -5,6 +5,7 @@ import com.reddrop.reddrop.dtos.auth.*;
 import com.reddrop.reddrop.dtos.user.UserResponse;
 import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.AuthService;
+import com.reddrop.reddrop.services.TwoFactorService;
 import com.reddrop.reddrop.services.UserService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -26,7 +27,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserService userService;
-//    private final TwoFactorService twoFactorService;
+    private final TwoFactorService twoFactorService;
 
     @PostMapping("/register")
     public ResponseEntity<LoginResponse> register(
@@ -93,4 +94,42 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.getBody());
     }
 
+
+    @PostMapping("/2fa/setup")
+    @PreAuthorize("isAuthenticated()")
+    public TwoFactorSetupResponse startTwoFactorEnrollment(
+            @AuthenticationPrincipal AuthenticatedUser me
+    ) {
+        return twoFactorService.startEnrollment(me.getId());
+    }
+
+    @PostMapping("/2fa/enable")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, String>> enableTwoFactor(
+            @Valid @RequestBody TwoFactorEnableRequest request,
+            @AuthenticationPrincipal AuthenticatedUser me
+    ) {
+        twoFactorService.confirmEnrollment(me.getId(), request.code());
+        return ResponseEntity.ok(Map.of("status", "two-factor-enabled"));
+    }
+
+    @PostMapping("/2fa/verify")
+    public ResponseEntity<LoginResponse> verifyTwoFactor(
+            @Valid @RequestBody TwoFactorVerifyRequest request,
+            HttpServletResponse response
+    ) {
+        var authOutcome = authService.verifyTwoFactor(request);
+        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.getCookie().toString());
+        return ResponseEntity.ok(authOutcome.getBody());
+    }
+
+    @PostMapping("/2fa/disable")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, String>> disableTwoFactor(
+            @Valid @RequestBody TwoFactorDisableRequest request,
+            @AuthenticationPrincipal AuthenticatedUser me
+    ) {
+        twoFactorService.disable(me.getId(), request.password(), request.code());
+        return ResponseEntity.ok(Map.of("status", "two-factor-disabled"));
+    }
 }
