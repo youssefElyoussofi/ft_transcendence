@@ -1,10 +1,7 @@
 package com.reddrop.reddrop.controllers;
 
 import com.reddrop.reddrop.config.ApiPaths;
-import com.reddrop.reddrop.dtos.auth.LoginRequest;
-import com.reddrop.reddrop.dtos.auth.LoginResponse;
-import com.reddrop.reddrop.dtos.auth.RegisterRequest;
-import com.reddrop.reddrop.dtos.auth.SetPasswordRequest;
+import com.reddrop.reddrop.dtos.auth.*;
 import com.reddrop.reddrop.dtos.user.UserResponse;
 import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.AuthService;
@@ -83,6 +80,17 @@ public class AuthController {
         ResponseCookie cookie = authService.setPassword(me.getId(), request);
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         return ResponseEntity.ok(Map.of("status", "password-updated"));
+    }
+
+
+    @PostMapping("/oauth/complete")
+    public ResponseEntity<LoginResponse> complete(
+            @Valid @RequestBody CompleteOAuthRegistrationRequest request,
+            HttpServletResponse response
+    ) {
+        var authOutcome = authService.completeOAuthRegistration(request);
+        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.getCookie().toString());
+        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.getBody());
     }
 
 }
