@@ -27,7 +27,7 @@ public class AuthService {
     private final AuthCookieFactory authCookieFactory;
     private final AuthAttemptLimiter authAttemptLimiter;
     private final AccountService accountService;
-
+    private final TwoFactorService twoFactorService;
 
     @Transactional
     public AuthOutcome register(RegisterRequest request) {
@@ -134,6 +134,23 @@ public class AuthService {
                 SystemRole.DONOR_USER
         );
         linkAccount(user, provider, providerAccountId);
+        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)),
+                authCookieFactory.create(jwtService.issueSessionToken(user)));
+    }
+
+    @Transactional
+    public AuthOutcome verifyTwoFactor(TwoFactorVerifyRequest request) {
+        var claims = jwtService.parseWithScope(request.challengeToken(), JwtService.TWO_FA);
+        if(claims == null)
+            throw new UnauthorizedException("TWO_FACTOR_CHALLENGE_EXPIRED", "login attempt expired, please sign in again");
+        var user = userService.getEntity(UUID.fromString(claims.getSubject()));
+        var key = "2fa:" + user.getId();
+        authAttemptLimiter.checkNotLocked(key);
+        if(!twoFactorService.verify(user, request.code())) {
+            authAttemptLimiter.recordFailure(key);
+            throw new UnauthorizedException("TWO_FACTOR_INVALID_CODE", "code is not valid");
+        }
+        authAttemptLimiter.recordSuccess(key);
         return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)),
                 authCookieFactory.create(jwtService.issueSessionToken(user)));
     }
