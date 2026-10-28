@@ -1,0 +1,38 @@
+import type React from "react";
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children: React.ReactNode;
+  version?: 'primary' | 'secondary' | 'danger' | 'hafssa';
+  v_size?: 'sm' | 'md' | 'lg';
+}
+
+export default function Button({ 
+  children,
+  version = 'primary', 
+  v_size = 'md', 
+  className = ''
+}: ButtonProps) {
+  
+  const baseStyles = "font-semibold rounded-xl transition-colors duration-200 cursor-pointer flex items-center justify-center";
+
+  const colorsV = {
+    primary: "bg-brand-600 text-white shadow-lg shadow-brand-600/40 hover:bg-brand-700",
+    secondary: "bg-surface-2 text-ink border  border-slate-200 hover:bg-brand-50",
+    danger: "bg-red-600 text-white hover:bg-red-700",
+    hafssa : "bg-yellow-400 text-red-700"
+  };
+
+  const sizes = {
+    sm: "py-1.5 px-4 text-sm",
+    md: "py-1.5 md:py-3 px-4 md:px-8 md:text-base",
+    lg: "py-4 px-10 text-lg"
+  };
+
+  return (
+    <button 
+      className={`${baseStyles} ${colorsV[version]} ${sizes[v_size]} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
