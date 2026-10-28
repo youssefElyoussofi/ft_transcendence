@@ -3,37 +3,29 @@ package com.reddrop.reddrop.dtos.user;
 import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.BloodType;
 import com.reddrop.reddrop.enums.SystemRole;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-
-@Setter
-@Getter
-@AllArgsConstructor
-public class UserResponse {
-
-    private UUID id;
-    private String email;
-    private String name;
-    private BloodType bloodType;
-    private LocalDate dateOfBirth;
-    private String city;
-    private SystemRole role;
-    private String phoneNumber;
-    private boolean twoFactorEnabled;
-    private boolean hasPassword;
-    private String preferredLocale;
-    private Instant lastDonationDate;
-    private int donationsCount;
-    private Instant nextEligibleDate;
-    private boolean eligibleNow;
-    private Instant createdAt;
-
+public record UserResponse(
+        UUID id,
+        String email,
+        String name,
+        BloodType bloodType,
+        LocalDate dateOfBirth,
+        String city,
+        SystemRole role,
+        String phoneNumber,
+        boolean twoFactorEnabled,
+        boolean hasPassword,
+        String preferredLocale,
+        Instant lastDonationDate,
+        int donationsCount,
+        Instant nextEligibleDate,
+        boolean eligibleNow,
+        Instant createdAt
+) {
 
     public static UserResponse from(User user) {
         return new UserResponse(
@@ -54,6 +46,4 @@ public class UserResponse {
                 user.isEligibleOnCooldown(Instant.now()),
                 user.getCreatedAt());
     }
-
-
 }

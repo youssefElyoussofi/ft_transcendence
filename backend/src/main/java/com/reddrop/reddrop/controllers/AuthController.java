@@ -36,8 +36,8 @@ public class AuthController {
     ) {
 
         var authOutcome = authService.register(request);
-        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.getCookie().toString());
-        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.getBody());
+        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.cookie().toString());
+        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.body());
     }
 
     @PostMapping("/login")
@@ -46,9 +46,9 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var authOutcome = authService.login(request);
-        if(authOutcome.getCookie() != null)
-            response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.getCookie().toString());
-        return ResponseEntity.ok(authOutcome.getBody());
+        if(authOutcome.cookie() != null)
+            response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.cookie().toString());
+        return ResponseEntity.ok(authOutcome.body());
     }
 
     @GetMapping("/me")
@@ -90,8 +90,8 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var authOutcome = authService.completeOAuthRegistration(request);
-        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.getCookie().toString());
-        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.getBody());
+        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.cookie().toString());
+        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.body());
     }
 
 
@@ -119,8 +119,8 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var authOutcome = authService.verifyTwoFactor(request);
-        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.getCookie().toString());
-        return ResponseEntity.ok(authOutcome.getBody());
+        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.cookie().toString());
+        return ResponseEntity.ok(authOutcome.body());
     }
 
     @PostMapping("/2fa/disable")

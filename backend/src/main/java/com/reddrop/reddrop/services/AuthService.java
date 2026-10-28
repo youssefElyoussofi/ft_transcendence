@@ -12,7 +12,6 @@ import com.reddrop.reddrop.security.AuthAttemptLimiter;
 import com.reddrop.reddrop.security.AuthCookieFactory;
 import com.reddrop.reddrop.security.JwtService;
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,14 +31,14 @@ public class AuthService {
     @Transactional
     public AuthOutcome register(RegisterRequest request) {
         var user =  userService.createLocalUser(
-                request.getEmail(),
-                request.getPassword(),
-                request.getName(),
-                request.getDateOfBirth(),
-                request.getCity(),
-                request.getBloodType(),
-                request.getPhoneNumber(),
-                request.getPreferredLocale(),
+                request.email(),
+                request.password(),
+                request.name(),
+                request.dateOfBirth(),
+                request.city(),
+                request.bloodType(),
+                request.phoneNumber(),
+                request.preferredLocale(),
                 SystemRole.DONOR_USER
         );
         var accessToken = jwtService.issueSessionToken(user);
@@ -48,11 +47,11 @@ public class AuthService {
     }
 
     public AuthOutcome login(LoginRequest request) {
-        String email = request.getEmail().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase();
         var key = "login:" + email;
         authAttemptLimiter.checkNotLocked(key);
         var user = userService.findByEmail(email).orElse(null);
-        if(!userService.passwordMatches(user, request.getPassword())) {
+        if(!userService.passwordMatches(user, request.password())) {
             authAttemptLimiter.recordFailure(key);
             throw new UnauthorizedException("INVALID_CREDENTIALS", "invalid credentials");
         }
@@ -83,13 +82,13 @@ public class AuthService {
     public ResponseCookie setPassword(UUID userId, SetPasswordRequest request) {
         var user = userService.getEntity(userId);
         if (user.getPassword() != null) {
-            var currentPassword = request.getCurrentPassword();
+            var currentPassword = request.currentPassword();
             if(currentPassword == null || currentPassword.isBlank())
                 throw new BadRequestException("CURRENT_PASSWORD_REQUIRED", "Enter your current password");
             if(!userService.passwordMatches(user, currentPassword))
                 throw new BadRequestException("INVALID_CREDENTIALS", "Wrong password!");
         }
-        userService.setPassword(userId, request.getNewPassword());
+        userService.setPassword(userId, request.newPassword());
         user = userService.getEntity(userId);
         return authCookieFactory.create(jwtService.issueSessionToken(user));
     }
@@ -155,10 +154,6 @@ public class AuthService {
                 authCookieFactory.create(jwtService.issueSessionToken(user)));
     }
 
-    @Getter
-    @AllArgsConstructor
-    public static class AuthOutcome {
-        private LoginResponse body;
-        private ResponseCookie cookie;
+    public record AuthOutcome(LoginResponse body, ResponseCookie cookie) {
     }
 }
