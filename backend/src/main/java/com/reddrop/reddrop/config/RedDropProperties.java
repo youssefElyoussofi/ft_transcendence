@@ -44,4 +44,15 @@ public class RedDropProperties {
 
     @Min(3)
     private int oauthRegistrationExpirationMinutes = 15;
+
+    @Min(1)
+    private int cooldownDays = 90;
+
+    @Min(0)
+    private int cancellationCutoffHours	= 2;
+
+    @NotBlank
+    private String mailFrom = "no-reply@reddrop.ma";
+
+    private boolean seedEnabled = true;
 }
