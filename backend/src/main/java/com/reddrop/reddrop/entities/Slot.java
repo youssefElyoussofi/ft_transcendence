@@ -16,14 +16,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
-import lombok.Data;
 
 @Setter
 @Getter
 @Entity
-@Table(name = "appointment_slots")
-public class AppointmentSlot {
+@Table(name = "slots")
+public class Slot {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
