@@ -21,15 +21,14 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import lombok.Data;
 
 @Setter
 @Getter
 @Entity
-@Table(name = "donation_appointments", uniqueConstraints = {
+@Table(name = "appointments", uniqueConstraints = {
     @UniqueConstraint(columnNames = {"user_id", "slot_id"})
 })
-public class DonationAppointment {
+public class Appointment {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -44,7 +43,7 @@ public class DonationAppointment {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "slot_id")
-    private AppointmentSlot slot;
+    private Slot slot;
 
     @Column(name = "scheduled_date_and_time")
     private Instant scheduledDateAndTime;
