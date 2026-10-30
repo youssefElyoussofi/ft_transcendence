@@ -6,6 +6,7 @@ import com.reddrop.reddrop.security.OAuth2AuthenticationFailureHandler;
 import com.reddrop.reddrop.security.OAuth2AuthenticationSuccessHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -54,6 +55,11 @@ public class SecurityConfig {
                         .requestMatchers(ApiPaths.V1 + "/auth/2fa/verify").permitAll()
                         .requestMatchers(ApiPaths.V1 + "/auth/me").permitAll()
                         .requestMatchers(ApiPaths.V1 + "/auth/logout").permitAll()
+                        .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers/my").authenticated()
+                        .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers", ApiPaths.V1 + "/centers/*").permitAll()
+                        .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers/*/stock").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/ws/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(oauth ->
