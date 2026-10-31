@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
 
-public interface UserBadgeRepository extends JpaRepository<UUID, UserBadge> {
+public interface UserBadgeRepository extends JpaRepository<UserBadge,UUID> {
 }

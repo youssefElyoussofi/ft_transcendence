@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;
 
-public interface GamificationBadgeRepository extends JpaRepository<UUID, GamificationBadge> {
+public interface GamificationBadgeRepository extends JpaRepository<GamificationBadge,UUID> {
 }
