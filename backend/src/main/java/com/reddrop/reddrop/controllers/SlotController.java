@@ -25,4 +25,10 @@ public class SlotController {
     public ResponseEntity<SlotResponse> createSlot(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @Valid @RequestBody CreateSlotRequest request){
         return ResponseEntity.ok(slotService.createSlot(me.getId(),me.getRole(),centerId,request));
     }
+
+    @DeleteMapping("slots/{slotId}")
+    public ResponseEntity<Void> deleteSlot(@AuthenticationPrincipal AuthenticatedUser me,@PathVariable UUID slotId){
+        slotService.deleteSlot(me.getId(),slotId,me.getRole());
+        return ResponseEntity.noContent().build();
+    }
 }
