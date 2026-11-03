@@ -1,5 +1,6 @@
 package com.reddrop.reddrop.services;
 
+import com.reddrop.reddrop.dtos.user.AdminCreateUserRequest;
 import com.reddrop.reddrop.dtos.user.UpdateProfileRequest;
 import com.reddrop.reddrop.dtos.user.UserResponse;
 import com.reddrop.reddrop.entities.User;
@@ -65,7 +66,7 @@ public class UserService {
                 : (phoneNumber.trim().isBlank() ? null : phoneNumber.trim());
         user.setPhoneNumber(normalizedPhoneNumber);
 
-        user.setPreferredLocale(preferredLocale == null ? PreferredLocale.FR : PreferredLocale.fromCode(preferredLocale));
+        user.setPreferredLocale((preferredLocale == null || preferredLocale.isBlank()) ? PreferredLocale.FR : PreferredLocale.fromCode(preferredLocale));
         user.setRole(role == null ? SystemRole.DONOR_USER : role);
         return userRepository.save(user);
     }
