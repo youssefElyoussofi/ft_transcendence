@@ -5,6 +5,7 @@ import com.reddrop.reddrop.dtos.slot.SlotResponse;
 import com.reddrop.reddrop.entities.Slot;
 import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.BadRequestException;
+import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
 import com.reddrop.reddrop.repositories.SlotRepository;
@@ -50,6 +51,9 @@ public class SlotService {
 
         Slot slot = getEntity(slotId);
         centerService.requireStaffOf(actorId,actorRole,slot.getCenter().getId());
+
+        if (slot.getBookedCount() > 0)
+            throw new ConflictException("slot","cannot delete slot have already donors book on it");
 
         slotRepository.deleteById(slotId);
     }
