@@ -46,6 +46,18 @@ public class SlotService {
         return SlotResponse.from(saved);
     }
 
+    public void deleteSlot(UUID actorId ,UUID slotId, SystemRole actorRole){
+
+        Slot slot = getEntity(slotId);
+        centerService.requireStaffOf(actorId,actorRole,slot.getCenter().getId());
+
+        slotRepository.deleteById(slotId);
+    }
+
+    Slot getEntity(UUID slotId){
+        return slotRepository.findById(slotId).orElseThrow(() -> new NotFoundException("slot not found",slotId));
+    }
+
     void broadcast(UUID centerId, Slot slot){
         realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
     }
