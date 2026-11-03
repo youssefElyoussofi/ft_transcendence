@@ -8,6 +8,7 @@ import com.reddrop.reddrop.entities.CenterStaff;
 import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.enums.BloodType;
 import com.reddrop.reddrop.enums.NotificationCategory;
+import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.repositories.BloodStockRepository;
@@ -113,4 +114,8 @@ public class CenterService {
             throw new ConflictException("CENTER_HAS_STAFF", "Unassign the staff of this center before deleting it");
         transfusionCenterRepository.delete(center);
     }
+
+     public TransfusionCenter requireStaffOf(UUID actorId, SystemRole actorRole,UUID centerId){
+        return null;
+     }
 }
