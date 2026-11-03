@@ -13,6 +13,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(ApiPaths.V1 + "/users")
 @AllArgsConstructor
@@ -45,6 +47,12 @@ public class UserController {
             @RequestParam @Pattern(regexp = "en|fr|ar") String locale
     ) {
         return ResponseEntity.ok(userService.updatePreferredLocale(me.getId(), locale));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public ResponseEntity<List<UserResponse>> search(@RequestParam(required = false) String search) {
+        return ResponseEntity.ok(userService.search(search));
     }
 
 }
