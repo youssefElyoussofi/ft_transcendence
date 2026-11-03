@@ -27,6 +27,7 @@ public class SlotController {
     }
 
     @DeleteMapping("slots/{slotId}")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     public ResponseEntity<Void> deleteSlot(@AuthenticationPrincipal AuthenticatedUser me,@PathVariable UUID slotId){
         slotService.deleteSlot(me.getId(),slotId,me.getRole());
         return ResponseEntity.noContent().build();
