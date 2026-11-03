@@ -9,6 +9,7 @@ import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.repositories.UserRepository;
+import com.reddrop.reddrop.utils.TextSearch;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -146,5 +147,27 @@ public class UserService {
 
     public List<User> findDonorsWhoseCooldownEnded(Instant now) {
         return userRepository.findDonorsWhoseCooldownEnded(now);
+    }
+
+    public List<UserResponse> listAll() {
+        List<User> users = userRepository.findAllByOrderByCreatedAtDesc();
+        return users.stream()
+                .map(UserResponse::from)
+                .toList();
+    }
+
+    public List<UserResponse> search(String term) {
+        List<UserResponse> users = listAll();
+
+        if (term == null || term.isBlank())
+            return users;
+
+        String purTerm = term.trim();
+        return users
+                .stream()
+                .filter(user -> TextSearch.contains(user.name(), purTerm)
+                                             || TextSearch.contains(user.email(), purTerm)
+                                             || TextSearch.contains(user.city(), purTerm))
+                .toList();
     }
 }

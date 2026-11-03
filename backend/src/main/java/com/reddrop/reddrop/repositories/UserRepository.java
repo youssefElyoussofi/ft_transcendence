@@ -24,4 +24,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     @Query("SELECT u FROM User u WHERE u.nextEligibleDate IS NOT NULL AND u.nextEligibleDate <= :now AND u.role = com.reddrop.reddrop.enums.SystemRole.DONOR_USER")
     List<User> findDonorsWhoseCooldownEnded(@Param("now") Instant now);
+
+    List<User> findAllByOrderByCreatedAtDesc();
 }
