@@ -124,7 +124,7 @@ public class UserService {
                 ? null
                 : (phoneNumber.trim().isBlank() ? null : phoneNumber.trim());
         user.setPhoneNumber(normalizedPhoneNumber);
-        var preferredLocale = request.preferredLocale() == null
+        var preferredLocale = (request.preferredLocale() == null || request.preferredLocale().isBlank())
                 ? PreferredLocale.FR
                 : PreferredLocale.fromCode(request.preferredLocale());
         user.setPreferredLocale(preferredLocale);
@@ -170,5 +170,28 @@ public class UserService {
                                              || TextSearch.contains(user.email(), purTerm)
                                              || TextSearch.contains(user.city(), purTerm))
                 .toList();
+    }
+
+    public void changeEmail(UUID userId, String newEmail) {
+        String cleanEmail = newEmail.trim().toLowerCase();
+        User user = getEntity(userId);
+        if (cleanEmail.equals(user.getEmail()))
+            return;
+        if (userRepository.existsByEmailIgnoreCase(cleanEmail))
+            throw new ConflictException("EMAIL_ALREADY_USED", "email already in use");
+        user.setEmail(cleanEmail);
+        userRepository.save(user);
+    }
+
+    public void  changeRole(UUID userId, SystemRole newRole) {
+        User user = getEntity(userId);
+
+        if (user.getRole() == newRole)
+            return;
+        if (user.getRole() == SystemRole.SYSTEM_ADMIN && userRepository.countByRole(SystemRole.SYSTEM_ADMIN) <= 1)
+            throw new ConflictException("LAST_ADMIN", "The last administrator cannot be demoted");
+        user.revokeSessions();
+        user.setRole(newRole);
+        userRepository.save(user);
     }
 }
