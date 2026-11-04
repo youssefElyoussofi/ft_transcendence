@@ -19,6 +19,7 @@ import java.util.UUID;
 public class AdminUserService {
     private final UserService userService;
     private final CenterService centerService;
+    private final AppointmentService appointmentService;
 
     private void requireCenterWhenStaff(SystemRole role, UUID centerId) {
         if (role == SystemRole.CENTER_STAFF && centerId == null)
@@ -77,5 +78,11 @@ public class AdminUserService {
         userService.changeRole(userId, request.role());
 
         return userService.get(userId);
+    }
+
+    @Transactional
+    public void delete(UUID userId, UUID actorId) {
+        appointmentService.releasePendingSeat(userId);
+        userService.delete(userId, actorId);
     }
 }

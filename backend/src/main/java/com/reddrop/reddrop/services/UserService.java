@@ -1,6 +1,5 @@
 package com.reddrop.reddrop.services;
 
-import com.reddrop.reddrop.dtos.user.AdminCreateUserRequest;
 import com.reddrop.reddrop.dtos.user.UpdateProfileRequest;
 import com.reddrop.reddrop.dtos.user.UserResponse;
 import com.reddrop.reddrop.entities.User;
@@ -11,6 +10,7 @@ import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.repositories.UserRepository;
 import com.reddrop.reddrop.utils.TextSearch;
+import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +22,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@AllArgsConstructor
 public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final String dummyHash;
+
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -193,5 +195,13 @@ public class UserService {
         user.revokeSessions();
         user.setRole(newRole);
         userRepository.save(user);
+    }
+
+    public void delete(UUID userId, UUID actorId) {
+        User user = getEntity(userId);
+        if (userId.equals(actorId))
+            throw new ConflictException("CANNOT_DELETE_SELF", "You cannot delete your own account.");
+
+        userRepository.delete(user);
     }
 }
