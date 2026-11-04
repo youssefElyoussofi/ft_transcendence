@@ -1,16 +1,11 @@
-// import Bbutton from "./components/base/Button"
-// import Card from "./components/base/Card"
-import Navbar from "./layouts/Navbar"
-import Footer from "./layouts/Footer"
-import SignIn from "./pages/sign_in"
+import AppRoutes from "./routes/appRoutes"
+// import Not_Found from "./pages"
 
 export default function App()
 {
   return (
-    <>
-    <Navbar/>
-    <SignIn></SignIn>
-    <Footer/>
-    </>
+    <AppRoutes></AppRoutes>
+    // <Dropdown options={["test1", "test2", "test3"]}/>
+    // <Dropdown></Dropdown>
   );
 }
