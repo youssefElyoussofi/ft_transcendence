@@ -29,7 +29,7 @@ export default function Button({
   };
 
   return (
-    <button 
+    <button
       className={`${baseStyles} ${colorsV[version]} ${sizes[v_size]} ${className}`}
     >
       {children}
