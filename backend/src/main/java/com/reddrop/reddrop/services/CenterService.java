@@ -115,6 +115,14 @@ public class CenterService {
         transfusionCenterRepository.delete(center);
     }
 
+    public void assignStaff(UUID userId, UUID centerId) {
+
+    }
+
+    public void unassignStaff(UUID userId) {
+
+    }
+
      public TransfusionCenter requireStaffOf(UUID actorId, SystemRole actorRole,UUID centerId){
         return null;
      }
