@@ -74,4 +74,9 @@ public class UserController {
         return adminUserService.create(request);
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public UserResponse update(@Valid @RequestBody AdminUpdateUserRequest request, @PathVariable UUID id) {
+        return adminUserService.update(id, request);
+    }
 }

@@ -1,6 +1,8 @@
 package com.reddrop.reddrop.services;
 
 import com.reddrop.reddrop.dtos.user.AdminCreateUserRequest;
+import com.reddrop.reddrop.dtos.user.AdminUpdateUserRequest;
+import com.reddrop.reddrop.dtos.user.UpdateProfileRequest;
 import com.reddrop.reddrop.dtos.user.UserResponse;
 import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.SystemRole;
@@ -45,5 +47,35 @@ public class AdminUserService {
         }
 
         return userService.get(user.getId());
+    }
+
+    @Transactional
+    public UserResponse update(UUID userId, AdminUpdateUserRequest request) {
+        requireCenterWhenStaff(request.role(), request.centerId());
+
+        User user = userService.getEntity(userId);
+        SystemRole role = user.getRole();
+
+        userService.changeEmail(userId, request.email());
+
+        String locale = (request.preferredLocale() == null || request.preferredLocale().isBlank())
+                ? user.getPreferredLocale().getCode()
+                : request.preferredLocale();
+        userService.updateOwnProfile(userId, new UpdateProfileRequest(
+                request.name(),
+                request.dateOfBirth(),
+                request.city(),
+                request.bloodType(),
+                request.phoneNumber(),
+                locale
+        ));
+
+        if (request.role() == SystemRole.CENTER_STAFF)
+            centerService.assignStaff(user.getId(), request.centerId());
+        else if (role == SystemRole.CENTER_STAFF)
+            centerService.unassignStaff(user.getId());
+        userService.changeRole(userId, request.role());
+
+        return userService.get(userId);
     }
 }
