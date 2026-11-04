@@ -79,4 +79,11 @@ public class UserController {
     public UserResponse update(@Valid @RequestBody AdminUpdateUserRequest request, @PathVariable UUID id) {
         return adminUserService.update(id, request);
     }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable UUID id, @AuthenticationPrincipal AuthenticatedUser me) {
+        adminUserService.delete(id, me.getId());
+        return ResponseEntity.noContent().build();
+    }
 }
