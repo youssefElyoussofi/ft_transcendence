@@ -20,8 +20,4 @@ public class AppointmentService {
         List<String> failed = eligibilityRuleEngine.evaluate(userService.getEntity(donorId),request);
         return new EligibilityResultResponse(failed.isEmpty(),failed);
     }
-
-    public void releasePendingSeat(UUID userId) {
-
-    }
 }

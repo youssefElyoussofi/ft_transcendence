@@ -9,8 +9,6 @@ import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.repositories.UserRepository;
-import com.reddrop.reddrop.utils.TextSearch;
-import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +24,6 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final String dummyHash;
-
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
@@ -67,7 +64,7 @@ public class UserService {
                 : (phoneNumber.trim().isBlank() ? null : phoneNumber.trim());
         user.setPhoneNumber(normalizedPhoneNumber);
 
-        user.setPreferredLocale((preferredLocale == null || preferredLocale.isBlank()) ? PreferredLocale.FR : PreferredLocale.fromCode(preferredLocale));
+        user.setPreferredLocale(preferredLocale == null ? PreferredLocale.FR : PreferredLocale.fromCode(preferredLocale));
         user.setRole(role == null ? SystemRole.DONOR_USER : role);
         return userRepository.save(user);
     }
@@ -125,7 +122,7 @@ public class UserService {
                 ? null
                 : (phoneNumber.trim().isBlank() ? null : phoneNumber.trim());
         user.setPhoneNumber(normalizedPhoneNumber);
-        var preferredLocale = (request.preferredLocale() == null || request.preferredLocale().isBlank())
+        var preferredLocale = request.preferredLocale() == null
                 ? PreferredLocale.FR
                 : PreferredLocale.fromCode(request.preferredLocale());
         user.setPreferredLocale(preferredLocale);
@@ -149,58 +146,5 @@ public class UserService {
 
     public List<User> findDonorsWhoseCooldownEnded(Instant now) {
         return userRepository.findDonorsWhoseCooldownEnded(now);
-    }
-
-    public List<UserResponse> listAll() {
-        List<User> users = userRepository.findAllByOrderByCreatedAtDesc();
-        return users.stream()
-                .map(UserResponse::from)
-                .toList();
-    }
-
-    public List<UserResponse> search(String term) {
-        List<UserResponse> users = listAll();
-
-        if (term == null || term.isBlank())
-            return users;
-
-        String purTerm = term.trim();
-        return users
-                .stream()
-                .filter(user -> TextSearch.contains(user.name(), purTerm)
-                                             || TextSearch.contains(user.email(), purTerm)
-                                             || TextSearch.contains(user.city(), purTerm))
-                .toList();
-    }
-
-    public void changeEmail(UUID userId, String newEmail) {
-        String cleanEmail = newEmail.trim().toLowerCase();
-        User user = getEntity(userId);
-        if (cleanEmail.equals(user.getEmail()))
-            return;
-        if (userRepository.existsByEmailIgnoreCase(cleanEmail))
-            throw new ConflictException("EMAIL_ALREADY_USED", "email already in use");
-        user.setEmail(cleanEmail);
-        userRepository.save(user);
-    }
-
-    public void  changeRole(UUID userId, SystemRole newRole) {
-        User user = getEntity(userId);
-
-        if (user.getRole() == newRole)
-            return;
-        if (user.getRole() == SystemRole.SYSTEM_ADMIN && userRepository.countByRole(SystemRole.SYSTEM_ADMIN) <= 1)
-            throw new ConflictException("LAST_ADMIN", "The last administrator cannot be demoted");
-        user.revokeSessions();
-        user.setRole(newRole);
-        userRepository.save(user);
-    }
-
-    public void delete(UUID userId, UUID actorId) {
-        User user = getEntity(userId);
-        if (userId.equals(actorId))
-            throw new ConflictException("CANNOT_DELETE_SELF", "You cannot delete your own account.");
-
-        userRepository.delete(user);
     }
 }
