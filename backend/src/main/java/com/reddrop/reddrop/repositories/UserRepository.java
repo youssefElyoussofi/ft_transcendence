@@ -1,6 +1,7 @@
 package com.reddrop.reddrop.repositories;
 
 import com.reddrop.reddrop.entities.User;
+import com.reddrop.reddrop.enums.SystemRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +25,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     @Query("SELECT u FROM User u WHERE u.nextEligibleDate IS NOT NULL AND u.nextEligibleDate <= :now AND u.role = com.reddrop.reddrop.enums.SystemRole.DONOR_USER")
     List<User> findDonorsWhoseCooldownEnded(@Param("now") Instant now);
+
+    List<User> findAllByOrderByCreatedAtDesc();
+
+    long countByRole(SystemRole role);
 }
