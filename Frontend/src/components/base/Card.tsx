@@ -7,7 +7,7 @@ interface CardProps extends React.HtmlHTMLAttributes<HTMLDivElement>
 }
 export default function Card({children, version = 'default', className=''}: CardProps)
 {
-  const baseStyles = "rounded-3xl transition-all duration-300 relative overflow-hidden";
+  const baseStyles = "rounded-3xl transition-all duration-300 relative";
   const variants = {
     default: "bg-white shadow-sm border border-slate-100",
     bordered: "bg-white border-2 border-slate-300 shadow-none",
