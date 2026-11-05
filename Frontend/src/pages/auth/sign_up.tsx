@@ -3,7 +3,7 @@ import Button from "../../components/base/Button";
 import Dropdown from "../../components/base/DropDwon"
 import { useState } from "react";
 
-export default function SignIn() {
+export default function SignUp() {
     const [blood, setBlood] = useState("A+")
     const [lang, setLang] = useState("English")
     return (
