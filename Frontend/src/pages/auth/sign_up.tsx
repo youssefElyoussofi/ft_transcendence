@@ -1,6 +1,6 @@
-import Card from "../../components/base/Card";
-import Button from "../../components/base/Button";
-import Dropdown from "../../components/base/DropDwon"
+import Card from "../../shared_components/base/Card";
+import Button from "../../shared_components/base/Button";
+import Dropdown from "../../shared_components/base/DropDwon"
 import { useState } from "react";
 
 export default function SignUp() {

@@ -7,7 +7,7 @@ import NotFound from "../pages/auth/sign_in_404";
 import SignInError from "../pages/auth/sign_in_error"
 
 // import PrivacyPolicy from "../pages/legal/PrivacyPolicy";
-import MainLayout from "../layouts/MainLayout";
+import MainLayout from "../shared_components/layouts/MainLayout";
 
 export default function AppRoutes()
 {

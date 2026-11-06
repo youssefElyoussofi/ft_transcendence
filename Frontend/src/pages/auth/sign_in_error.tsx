@@ -1,5 +1,5 @@
-import Card from "../../components/base/Card";
-import Button from "../../components/base/Button";
+import Card from "../../shared_components/base/Card";
+import Button from "../../shared_components/base/Button";
 
 export default function SignIn() {
     return (
