@@ -1,7 +1,7 @@
 import type React from "react";
-import Button from "../components/base/Button";
+import Button from "../base/Button";
 import { Link } from "react-router-dom"
-import Dropdown from "../components/base/DropDwon"
+import Dropdown from "../base/DropDwon"
 import { useState } from "react";
 
 export default function Navbar() {
