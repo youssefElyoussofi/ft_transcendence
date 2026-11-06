@@ -52,7 +52,7 @@ export default function Sidebar() {
         }
     ]
     return (
-        <aside className="bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0">
+        <aside className=" flex flex-col justify-between bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0">
             <div className="px-3">
 
                 <div className="flex items-center gap-3 px-6 py-6">
@@ -76,15 +76,15 @@ export default function Sidebar() {
                     <span className="text-sm font-bold text-slate-400 ">CENTER STAFF</span>
                 </div>
                 <nav>
-                {
-                    staffMenu.map((item) => (
-                        <button key={item.title} onClick={() => setAchtiveItem(item.title)} type="button" 
-                        className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
-                            <span>{item.icon}</span>
-                            {item.title}
-                        </button>
-                    ))
-                }
+                    {
+                        staffMenu.map((item) => (
+                            <button key={item.title} onClick={() => setAchtiveItem(item.title)} type="button"
+                                className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
+                                <span>{item.icon}</span>
+                                {item.title}
+                            </button>
+                        ))
+                    }
                 </nav>
                 <div className="px-7 pt-5">
                     <span className="text-sm font-bold text-slate-400 ">ADMINISTRATOR</span>
@@ -93,13 +93,28 @@ export default function Sidebar() {
                     {
                         Administration.map((item) => (
                             <button key={item.title} type="button" onClick={() => setAchtiveItem(item.title)}
-                            className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
-                            <span>{item.icon}</span>
+                                className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
+                                <span>{item.icon}</span>
                                 {item.title}
                             </button>
                         ))
                     }
                 </nav>
+            </div>
+            <div className=" flex items-center px-9 w-full h-20 border-t border-slate-200 gap-3">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full bg-brand-600">
+                    <span className="text-white font-bold">U</span>
+                </div>
+                <div className="flex flex-col">
+                    <span className="font-bold text-[15px]">Username</span>
+                    <span className="text-sm text-slate-500">Center Role</span>
+                </div>
+                <button className="p-1.5 text-slate-400 hover:text-slate-700 transition-colors rounded-lg border border-slate-200">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </button>
+
             </div>
         </aside>
     )
