@@ -1,8 +1,10 @@
 package com.reddrop.reddrop.services;
 
 import com.reddrop.reddrop.dtos.slot.CreateSlotRequest;
+import com.reddrop.reddrop.dtos.slot.GenerateSlotsRequest;
 import com.reddrop.reddrop.dtos.slot.SlotResponse;
 import com.reddrop.reddrop.entities.Slot;
+import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.BadRequestException;
 import com.reddrop.reddrop.exceptions.ConflictException;
@@ -12,6 +14,9 @@ import com.reddrop.reddrop.repositories.SlotRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.*;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +27,7 @@ public class SlotService {
     private final SlotRepository slotRepository;
     private final CenterService centerService;
     private final RealtimeEventPublisher realtimeEventPublisher;
+    public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
     public List<SlotResponse> listBookable(UUID centerId) {
         return List.of();
@@ -32,7 +38,7 @@ public class SlotService {
         // this method check if super admin or center staff
          centerService.requireStaffOf(actorId,actorRole,centerId);
 
-        if(!request.endsAt().isAfter(request.createdAt()))
+        if(request.endsAt().compareTo(request.createdAt()) <= 0)
             throw new BadRequestException("slot","cannot end before create");
 
         Slot slot = new Slot();
@@ -59,10 +65,58 @@ public class SlotService {
         slotRepository.deleteById(slotId);
     }
 
+    public List<SlotResponse> generateSlots(UUID actorId,SystemRole actorRole,UUID centerId,GenerateSlotsRequest request){
+
+        // need return of that function to pass it to slot when create it inside loop
+        centerService.requireStaffOf(actorId,actorRole,centerId);
+        if(request.fromDate().compareTo(request.toDate()) >= 0)
+            throw new BadRequestException("generate_slots","cannot generate slots from date before end date");
+        if (request.toDate().compareTo(request.fromDate().plusDays(90)) > 0)
+            throw new BadRequestException("generate_slots","cannot generate slots more than 90 days");
+        if (request.dailyStart().compareTo(request.dailyEnd()) >= 0)
+            throw new BadRequestException("generate_slots","daily start of slots cannot be after  daily end");
+
+
+        LocalTime strictStartAt = request.dailyStart().withMinute(0).withSecond(0).withNano(0);
+        LocalTime strictEndsAt = request.dailyEnd().withMinute(0).withSecond(0).withNano(0);
+
+        List<SlotResponse> slots = new ArrayList<>();
+        for (LocalDate day = request.fromDate();request.toDate().compareTo(day) > 0;day = day.plusDays(1)){
+
+            if (request.skipWeekends() && isWeekendDay(day))
+                continue;
+            for (LocalTime time = strictStartAt;strictEndsAt.compareTo(time) > 0;time = time.plusHours(1)){
+
+                Instant start = LocalDateTime.of(day,time).atZone(zoneId).toInstant();
+                Instant end = LocalDateTime.of(day,time.plusHours(1)).atZone(zoneId).toInstant();
+
+                if (start.isBefore(Instant.now()) || slotRepository.existsByStartsAt(start))
+                    continue;
+
+                Slot slot = new Slot();
+                slot.setStartsAt(start);
+                slot.setEndsAt(end);
+                slot.setCapacity(request.capacity());
+                slot.setBookedCount(0);
+                slot.setCenter(new TransfusionCenter());
+
+                Slot saved = slotRepository.save(slot);
+                slots.add(SlotResponse.from(saved));
+            }
+        }
+        return slots;
+    }
+
+    private boolean isWeekendDay(LocalDate date){
+        DayOfWeek day = date.getDayOfWeek();
+        return day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY;
+    }
+
     @Transactional
     public Slot recordSeatTaken(Slot lockedSlot){
         if (lockedSlot.isFull())
-            throw new ConflictException("SLOT_FULL", "cannot take seat this slot is already at maximum capacity");        lockedSlot.setBookedCount(lockedSlot.getBookedCount() + 1);
+            throw new ConflictException("SLOT_FULL", "cannot take seat this slot is already at maximum capacity");
+        lockedSlot.setBookedCount(lockedSlot.getBookedCount() + 1);
         Slot saved = slotRepository.save(lockedSlot);
         broadcast(saved);
         return saved;
