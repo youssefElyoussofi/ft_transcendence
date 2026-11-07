@@ -33,6 +33,15 @@ public class SlotService {
         return SlotResponse.toList(slotRepository.getUpComingSlotsByCenterId(centerId,Instant.now()));
     }
 
+    public List<SlotResponse> listForManagement(UUID actorId,SystemRole actorRole,UUID centerId, LocalDate startDay, LocalDate endDay){
+        centerService.requireStaffOf(actorId,actorRole,centerId);
+
+        Instant startInstant = startDay.atStartOfDay().atZone(zoneId).toInstant();
+        Instant endInstant = endDay.atTime(LocalTime.MAX).atZone(zoneId).toInstant();
+
+        return SlotResponse.toList(slotRepository.getSlotsBetween(centerId,startInstant,endInstant));
+    }
+
     @Transactional
     public SlotResponse createSlot(UUID actorId, SystemRole actorRole, UUID centerId, CreateSlotRequest request){
         // this method check if super admin or center staff
