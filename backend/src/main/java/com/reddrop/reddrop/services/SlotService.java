@@ -30,7 +30,7 @@ public class SlotService {
     public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
     public List<SlotResponse> listBookable(UUID centerId) {
-        return List.of();
+        return SlotResponse.toList(slotRepository.getUpComingSlotsByCenterId(centerId,Instant.now()));
     }
 
     @Transactional

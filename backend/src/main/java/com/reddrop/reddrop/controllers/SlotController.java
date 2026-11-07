@@ -45,4 +45,9 @@ public class SlotController {
         return ResponseEntity.ok(slotService.generateSlots(me.getId(),me.getRole(),centerId,request));
     }
 
+    @GetMapping("centers/{centerId}/slots")
+    @PreAuthorize("isAuthenticated()")
+    public List<SlotResponse> getUpComingSlots(@PathVariable UUID centerId){
+        return slotService.listBookable(centerId);
+    }
 }

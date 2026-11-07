@@ -4,8 +4,11 @@ import com.reddrop.reddrop.entities.Slot;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,4 +18,7 @@ public interface SlotRepository extends JpaRepository<Slot,UUID> {
     Optional<Slot> findForUpdateById(UUID slotId);
 
     boolean existsByStartsAt(Instant startsAt);
+
+    @Query("SELECT s FROM Slot s WHERE s.center.id = :centerId AND s.startsAt > :now ORDER BY s.startsAt ASC")
+    List<Slot> getUpComingSlotsByCenterId(@Param("centerId") UUID centerId, @Param("now") Instant now);
 }
