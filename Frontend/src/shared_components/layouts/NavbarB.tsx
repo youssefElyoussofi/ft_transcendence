@@ -49,7 +49,7 @@ export default function Navbar() {
           </div>
              }
         </div>
-
+      </div>
       <div className="flex items-center gap-1.5 md:gap-3">
         <Dropdown value={lang} changement={(newLang) => setLang(newLang)} icon={LanguageIcon} options={["English", "Francais", "Arab"]}></Dropdown>
         <div className="flex items-center justify-center  px-3 py-2 border border-slate-300 hover:bg-slate-50 rounded-lg">
