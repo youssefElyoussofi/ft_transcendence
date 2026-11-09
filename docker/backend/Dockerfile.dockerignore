@@ -1,0 +1,6 @@
+target
+.env
+.idea
+*.md
+**/application-local.properties
+**/application-local.yml
