@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import Navbar from '../../shared_components/layouts/NavbarB'
 import Sidebar from '../../shared_components/layouts/Sidebar'
 import Table from '../../shared_components/base/Table'

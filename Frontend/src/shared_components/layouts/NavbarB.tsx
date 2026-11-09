@@ -1,4 +1,3 @@
-import type React from "react";
 
 import Dropdown from "../base/DropDwon"
 import { useState } from "react";
