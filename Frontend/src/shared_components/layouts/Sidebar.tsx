@@ -52,7 +52,7 @@ export default function Sidebar() {
         }
     ]
     return (
-        <aside className=" flex flex-col justify-between bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0">
+        <aside className="hidden md:flex flex-col justify-between bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0">
             <div className="px-3">
 
                 <div className="flex items-center gap-3 px-6 py-6">

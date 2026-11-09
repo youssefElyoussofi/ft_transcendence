@@ -5,6 +5,9 @@ import SignUp from "../pages/auth/sign_up";
 import TwoStepVer from "../pages/auth/Two_steps_sign_in";
 import NotFound from "../pages/auth/sign_in_404";
 import SignInError from "../pages/auth/sign_in_error"
+import BoardPage from "../pages/staff/BoardPage";
+import Slots from "../pages/staff/SlotsPage";
+import StockPage from "../pages/staff/StockPage";
 
 // import PrivacyPolicy from "../pages/legal/PrivacyPolicy";
 import MainLayout from "../shared_components/layouts/MainLayout";
@@ -19,6 +22,10 @@ export default function AppRoutes()
                 <Route path="/error404" element={<NotFound/>}></Route>
                 <Route path="/signinError" element={<SignInError/>}></Route>
                 <Route path="/2FA" element={<TwoStepVer/>}></Route>
+                <Route path="/staffToday" element={<BoardPage/>}></Route>
+                <Route path="/staffSlot" element={<Slots/>}></Route>
+                <Route path="/stock" element={<StockPage/>}></Route>
+
                 {/* <Route path="/privacyPolicy" element={<PrivacyPolicy/>}></Route>
                 {/* <Route path="/"></Route> */}
             </Route>
