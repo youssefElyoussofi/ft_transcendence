@@ -73,6 +73,8 @@ reddrop:
     fixed-delay-ms: ${COOLDOWN_JOB_DELAY_MS:900000}
     initial-delay-ms: ${COOLDOWN_JOB_INITIAL_DELAY_MS:60000}
 
+server:
+  forward-headers-strategy: framework
 
 management:
   endpoints:
