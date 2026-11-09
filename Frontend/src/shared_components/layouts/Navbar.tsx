@@ -1,4 +1,3 @@
-import type React from "react";
 import Button from "../base/Button";
 import { Link } from "react-router-dom"
 import Dropdown from "../base/DropDwon"
