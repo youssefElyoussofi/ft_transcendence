@@ -2,7 +2,9 @@ name: reddrop
 
 services:
   nginx:
-    build: ./nginx
+    build:
+      context: ..                          # repo root: this image also builds the frontend
+      dockerfile: docker/nginx/Dockerfile
     restart: unless-stopped
     depends_on:
       - backend
@@ -50,6 +52,12 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-changeme}
       FT_CLIENT_ID: ${FT_CLIENT_ID:-changeme}
       FT_CLIENT_SECRET: ${FT_CLIENT_SECRET:-changeme}
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 5
 
   postgres:
     image: postgres:18.6
