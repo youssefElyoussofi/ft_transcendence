@@ -9,7 +9,7 @@ export default function BoardPage() {
         <div className='min-h-screen bg-slate-50'>
             <Navbar></Navbar>
             <Sidebar></Sidebar>
-            <div className='md:ml-64 p-8 '>
+            <div className='md:ml-64 p-8'>
                 <div className='flex flex-col md:flex-row justify-between'>
                     <div className='flex flex-col'>
                         <span className='text-[27px] font-bold'>Today at Transfusion centre Sanguine at Rabat</span>
