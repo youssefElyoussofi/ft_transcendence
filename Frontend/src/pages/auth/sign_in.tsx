@@ -4,7 +4,7 @@ import Button from "../../shared_components/base/Button";
 export default function SignIn() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4 md:p-8">
-            <Card version="default" className="w-full max-w-5xl flex flex-col md:flex-row overflow-hidden">
+            <Card version="default" className="w-full max-w-5xl flex flex-col md:flex-row overflow-hidden p-0">
 
                 <div className="hidden md:flex md:w-1/2 bg-brand-500 text-white p-8 md:p-10 flex-col justify-between relative overflow-hidden">
                     <div className="relative">
