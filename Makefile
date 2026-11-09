@@ -6,13 +6,15 @@ COMPOSE = docker compose -f docker/docker-compose.yml
 
 .PHONY: all db up down stop logs ps psql test clean fclean re
 
-all: db
+all: up
 
-# Start postgres and wait until its healthcheck passes
+# Start only postgres and wait until its healthcheck passes
 db:
 	$(COMPOSE) up -d --wait postgres
 
-up: db
+# Build the backend image from the current source and start every service
+up:
+	$(COMPOSE) up -d --build
 
 stop:
 	$(COMPOSE) stop
@@ -21,7 +23,7 @@ down:
 	$(COMPOSE) down
 
 logs:
-	$(COMPOSE) logs -f postgres
+	$(COMPOSE) logs -f
 
 ps:
 	$(COMPOSE) ps
