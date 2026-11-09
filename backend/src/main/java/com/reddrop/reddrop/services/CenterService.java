@@ -3,23 +3,29 @@ package com.reddrop.reddrop.services;
 import com.reddrop.reddrop.dtos.center.BloodStockResponse;
 import com.reddrop.reddrop.dtos.center.CenterRequest;
 import com.reddrop.reddrop.dtos.center.CenterResponse;
+import com.reddrop.reddrop.dtos.center.CenterStaffResponse;
 import com.reddrop.reddrop.entities.BloodStock;
 import com.reddrop.reddrop.entities.CenterStaff;
 import com.reddrop.reddrop.entities.TransfusionCenter;
+import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.BloodType;
 import com.reddrop.reddrop.enums.NotificationCategory;
 import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.ConflictException;
+import com.reddrop.reddrop.exceptions.ForbiddenException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.repositories.BloodStockRepository;
 import com.reddrop.reddrop.repositories.CenterStaffRepository;
 import com.reddrop.reddrop.repositories.TransfusionCenterRepository;
+import com.reddrop.reddrop.repositories.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -29,7 +35,10 @@ public class CenterService {
     private final TransfusionCenterRepository transfusionCenterRepository;
     private final BloodStockRepository bloodStockRepository;
     private final CenterStaffRepository centerStaffRepository;
+    private final UserService userService;
     private final NotificationService notificationService;
+    private final UserRepository userRepository;
+
 
     private String blankToNull(String v) {
         return (v == null || v.isBlank()) ? null : v.trim();
@@ -115,15 +124,73 @@ public class CenterService {
         transfusionCenterRepository.delete(center);
     }
 
-    public void assignStaff(UUID userId, UUID centerId) {
+    @Transactional
+    public CenterStaffResponse assignStaff(UUID userId, UUID centerId) {
+        User user = userService.getEntity(userId);
+        TransfusionCenter transfusionCenter = getEntity(centerId);
+        if (user.getRole() == SystemRole.SYSTEM_ADMIN)
+            throw new ConflictException("CANNOT_ASSIGN_ADMIN", "An administrator already has access to every center");
 
+        CenterStaff centerStaff = centerStaffRepository.findByUserId(userId).orElseGet(CenterStaff::new);
+        if (user.getRole() != SystemRole.CENTER_STAFF)
+            userService.changeRole(userId, SystemRole.CENTER_STAFF);
+        centerStaff.setAssignedAt(Instant.now());
+        centerStaff.setUser(user);
+        centerStaff.setCenter(transfusionCenter);
+        centerStaff = centerStaffRepository.save(centerStaff);
+
+        notificationService.notify(user, NotificationCategory.STAFF_ASSIGNED, "notification.STAFF_ASSIGNED", transfusionCenter.getCenterName());
+
+        return CenterStaffResponse.from(centerStaff);
     }
 
+    @Transactional
     public void unassignStaff(UUID userId) {
+        CenterStaff centerStaff = centerStaffRepository.findByUserId(userId).orElseThrow(() -> new NotFoundException("Staff membership", userId));
+        centerStaffRepository.delete(centerStaff);
 
+//        User user = userService.getEntity(userId);
+//        if (user.getRole() == SystemRole.CENTER_STAFF)
+        userService.changeRole(userId, SystemRole.DONOR_USER);
     }
 
      public TransfusionCenter requireStaffOf(UUID actorId, SystemRole actorRole,UUID centerId){
-        return null;
+        if (actorRole == SystemRole.SYSTEM_ADMIN)
+            return centerId == null ? null : getEntity(centerId);
+
+        CenterStaff centerStaff = centerStaffRepository.findByUserId(actorId).orElseThrow(() ->
+                new ForbiddenException("NOT_ASSIGNED_TO_CENTER", "You are not assigned to any center"));
+        if (centerId != null && !centerId.equals(centerStaff.getCenter().getId()))
+            throw new ForbiddenException("WRONG_CENTER", "You may only work with your own center");
+        return centerStaff.getCenter();
      }
+
+    public UUID findCenterIdOfStaff(UUID userId, SystemRole role) {
+        if (role == SystemRole.SYSTEM_ADMIN)
+            return null;
+        CenterStaff centerStaff = centerStaffRepository.findByUserId(userId).orElseThrow(() ->
+                new ForbiddenException("NOT_ASSIGNED_TO_CENTER", "You are not assigned to any center"));
+        return centerStaff.getCenter().getId();
+    }
+
+    public UUID findCenterIdOfStaffOrNull(UUID userId, SystemRole role) {
+        if (role == SystemRole.SYSTEM_ADMIN)
+            return null;
+        return centerStaffRepository.findByUserId(userId)
+                .map(center -> center.getCenter().getId())
+                .orElse(null);
+    }
+
+    public Optional<CenterResponse> findMyCenter(UUID userId, SystemRole role) {
+        return Optional.ofNullable(findCenterIdOfStaffOrNull(userId, role)).map(this::get);
+    }
+
+     public List<CenterStaffResponse> listStaff(UUID userId, SystemRole userRole, UUID centerId) {
+         requireStaffOf(userId, userRole, centerId);
+         List<CenterStaff> centerStaffList = centerStaffRepository.findByCenterId(centerId);
+         return centerStaffList.stream()
+                 .map(CenterStaffResponse::from)
+                 .toList();
+     }
+
 }
