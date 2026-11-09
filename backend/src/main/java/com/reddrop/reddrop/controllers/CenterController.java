@@ -1,9 +1,8 @@
 package com.reddrop.reddrop.controllers;
 
 import com.reddrop.reddrop.config.ApiPaths;
-import com.reddrop.reddrop.dtos.center.CenterRequest;
-import com.reddrop.reddrop.dtos.center.CenterResponse;
-import com.reddrop.reddrop.dtos.center.CenterSearchResult;
+import com.reddrop.reddrop.dtos.center.*;
+import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.CenterSearchService;
 import com.reddrop.reddrop.services.CenterService;
 import jakarta.validation.Valid;
@@ -11,6 +10,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -53,5 +53,34 @@ public class CenterController {
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         centerService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/staff")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    public ResponseEntity<CenterStaffResponse> assignStaff(@Valid @RequestBody AssignStaffRequest request, @PathVariable(name = "id") UUID centerId) {
+        CenterStaffResponse centerStaffResponse = centerService.assignStaff(request.userId(), centerId);
+        return ResponseEntity.ok(centerStaffResponse);
+    }
+
+    @DeleteMapping("/staff/{userId}")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void unassignStaff(@PathVariable UUID userId) {
+        centerService.unassignStaff(userId);
+    }
+
+    @GetMapping("/my")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    public ResponseEntity<CenterResponse> getMyCenter(@AuthenticationPrincipal AuthenticatedUser me) {
+        return centerService.findMyCenter(me.getId(), me.getRole())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @GetMapping("/{id}/staff")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    @ResponseStatus(HttpStatus.OK)
+    public List<CenterStaffResponse> listStaff(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable(name = "id") UUID centerId) {
+        return centerService.listStaff(me.getId(), me.getRole(), centerId);
     }
 }
