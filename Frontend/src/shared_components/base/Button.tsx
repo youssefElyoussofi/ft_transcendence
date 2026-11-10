@@ -17,7 +17,7 @@ export default function Button({
 
   const colorsV = {
     primary: "bg-brand-600 text-white shadow-lg shadow-brand-600/40 hover:bg-brand-700",
-    secondary: "bg-surface-2 text-ink border  border-slate-200 hover:bg-brand-50",
+    secondary: "bg-white text-ink border  border-slate-200 hover:bg-brand-50",
     danger: "bg-red-600 text-white hover:bg-red-700",
     delete : "bg-surface-2 text-brand-600 border  border-slate-200 hover:bg-brand-100",
     custom : "bg-surface-2 border  border-slate-200 hover:bg-brand-50"
