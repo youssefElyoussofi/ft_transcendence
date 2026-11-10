@@ -87,8 +87,8 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
             response.sendRedirect(redDropProperties.getFrontendBaseUrl() + "/auth/oauth/callback?status=two-factor&challenge=" + jwtService.issueTwoFactorChallengeToken(user));
             return;
         }
-        response.addHeader(HttpHeaders.SET_COOKIE,
-                authCookieFactory.create(jwtService.issueSessionToken(user)).toString());
+        authService.signIn(user).forEach(cookie ->
+                response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString()));
         response.sendRedirect(redDropProperties.getFrontendBaseUrl() + "/auth/oauth/callback?status=ok");
     }
 

@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers(ApiPaths.V1 + "/auth/oauth/complete").permitAll()
                         .requestMatchers(ApiPaths.V1 + "/auth/2fa/verify").permitAll()
                         .requestMatchers(ApiPaths.V1 + "/auth/me").permitAll()
+                        .requestMatchers(ApiPaths.V1 + "/auth/refresh").permitAll()
                         .requestMatchers(ApiPaths.V1 + "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers/my").authenticated()
                         .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers", ApiPaths.V1 + "/centers/*").permitAll()

@@ -19,6 +19,7 @@ import java.util.Date;
 public class JwtService {
 
     public static final String SESSION = "SESSION";
+    public static final String REFRESH = "REFRESH";
     public static final String TWO_FA = "TWO_FA";
     public static final String OAUTH_REGISTRATION = "OAUTH_REGISTRATION";
     private static final String CLAIM_SCOPE = "scope";
@@ -26,7 +27,7 @@ public class JwtService {
     private static final String CLAIM_NAME = "name";
     private static final String CLAIM_ROLE = "role";
     private static final String CLAIM_PROVIDER = "provider";
-    private static final String CLAIM_TOKEN_VERSION = "token_version";
+    public static final String CLAIM_TWO_FA_HOLD = "2fa_hold";
 
     private final RedDropProperties redDropProperties;
     private final SecretKey secretKey;
@@ -40,9 +41,30 @@ public class JwtService {
                 );
     }
 
-    public String issueSessionToken(User user) {
-        var expiration = sessionLifeTime(user.getRole());
-        var claims = generateClaims(user, SESSION, expiration);
+    public String issueAccessToken(User user) {
+        Instant now = Instant.now();
+        var claims = Jwts.claims()
+                .subject(user.getId().toString())
+                .add(CLAIM_SCOPE, SESSION)
+                .add(CLAIM_EMAIL, user.getEmail())
+                .add(CLAIM_ROLE, user.getRole().name())
+                .add(CLAIM_TWO_FA_HOLD, user.requiresTwoFactorEnrollment())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(
+                        Duration.ofMinutes(redDropProperties.getAccessTokenExpirationMinutes()))))
+                .build();
+        return signClaim(claims);
+    }
+
+    public String issueRefreshToken(User user) {
+        Instant now = Instant.now();
+        var claims = Jwts.claims()
+                .subject(user.getId().toString())
+                .add(CLAIM_SCOPE, REFRESH)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(
+                        Duration.ofDays(redDropProperties.getRefreshTokenExpirationDays()))))
+                .build();
         return signClaim(claims);
     }
 
@@ -54,33 +76,31 @@ public class JwtService {
     }
 
     public String issueTwoFactorChallengeToken(User user) {
-        var expiration = Duration.ofMinutes(redDropProperties.getTwoFactorExpirationMinutes());
-        var claims = generateClaims(user, TWO_FA, expiration);
+        Instant now = Instant.now();
+        var claims = Jwts.claims()
+                .subject(user.getId().toString())
+                .add(CLAIM_SCOPE, TWO_FA)
+                .add(CLAIM_EMAIL, user.getEmail())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plus(
+                        Duration.ofMinutes(redDropProperties.getTwoFactorExpirationMinutes()))))
+                .build();
         return signClaim(claims);
     }
 
-    private Claims generateClaims(User user, String scope, Duration expiration) {
-        Instant now = Instant.now();
-        return Jwts.claims()
-                .subject(user.getId().toString())
-                .add(CLAIM_TOKEN_VERSION, user.getTokenVersion())
-                .add(CLAIM_ROLE, user.getRole().name())
-                .add(CLAIM_SCOPE, scope)
-                .add(CLAIM_EMAIL, user.getEmail())
-                .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plus(expiration)))
-                .build();
+    public SystemRole role(Claims claims) {
+        var role = claims.get(CLAIM_ROLE, String.class);
+        if (role == null)
+            return null;
+        try {
+            return SystemRole.valueOf(role);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
-    private Duration sessionLifeTime(SystemRole role) {
-        var tokenExpiration = role == SystemRole.DONOR_USER ?
-                redDropProperties.getDonorAccessTokenExpirationMinutes() :
-                redDropProperties.getStaffAccessTokenExpirationMinutes();
-        return Duration.ofMinutes(tokenExpiration);
-    }
-
-    public Integer tokenVersion(Claims claim) {
-        return claim.get(CLAIM_TOKEN_VERSION, Integer.class);
+    public Boolean twoFactorHold(Claims claims) {
+        return claims.get(CLAIM_TWO_FA_HOLD, Boolean.class);
     }
 
     public Claims parseWithScope(String token, String scope) {

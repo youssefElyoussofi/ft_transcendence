@@ -12,10 +12,12 @@ import com.reddrop.reddrop.security.AuthAttemptLimiter;
 import com.reddrop.reddrop.security.AuthCookieFactory;
 import com.reddrop.reddrop.security.JwtService;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -27,6 +29,13 @@ public class AuthService {
     private final AuthAttemptLimiter authAttemptLimiter;
     private final AccountService accountService;
     private final TwoFactorService twoFactorService;
+
+    public List<ResponseCookie> signIn(User user) {
+        return List.of(
+                authCookieFactory.accessCookie(jwtService.issueAccessToken(user)),
+                authCookieFactory.refreshCookie(jwtService.issueRefreshToken(user))
+        );
+    }
 
     @Transactional
     public AuthOutcome register(RegisterRequest request) {
@@ -41,9 +50,7 @@ public class AuthService {
                 request.preferredLocale(),
                 SystemRole.DONOR_USER
         );
-        var accessToken = jwtService.issueSessionToken(user);
-        var cookie = authCookieFactory.create(accessToken);
-        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)), cookie);
+        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)), signIn(user));
     }
 
     public AuthOutcome login(LoginRequest request) {
@@ -57,21 +64,19 @@ public class AuthService {
         }
         authAttemptLimiter.recordSuccess(key);
         LoginResponse loginResponse;
-        ResponseCookie cookie;
+        List<ResponseCookie> cookie;
         if (user.isTwoFactorEnabled()) {
             loginResponse = LoginResponse.twoFactorChallenge(jwtService.issueTwoFactorChallengeToken(user));
-            cookie = null;
+            cookie = List.of();
         } else {
             loginResponse = LoginResponse.completed(UserResponse.from(user));
-            cookie = authCookieFactory.create(jwtService.issueSessionToken(user));
+            cookie = signIn(user);
         }
         return new AuthOutcome(loginResponse, cookie);
     }
 
-    public ResponseCookie logout(UUID userId) {
-        if(userId != null)
-            userService.revokeSessions(userId);
-        return authCookieFactory.expire();
+    public List<ResponseCookie> logout() {
+        return List.of(authCookieFactory.expireAccess(), authCookieFactory.expireRefresh());
     }
 
     ///was discussing with Claude that in this task we queried the user 3 times from
@@ -79,7 +84,7 @@ public class AuthService {
     /// persistence context so the second and the third queries will not fire,
     /// we get them from the persistent context
     @Transactional
-    public ResponseCookie setPassword(UUID userId, SetPasswordRequest request) {
+    public void setPassword(UUID userId, SetPasswordRequest request) {
         var user = userService.getEntity(userId);
         if (user.getPassword() != null) {
             var currentPassword = request.currentPassword();
@@ -89,9 +94,8 @@ public class AuthService {
                 throw new BadRequestException("INVALID_CREDENTIALS", "Wrong password!");
         }
         userService.setPassword(userId, request.newPassword());
-        user = userService.getEntity(userId);
-        return authCookieFactory.create(jwtService.issueSessionToken(user));
     }
+
 
     @Transactional
     public void linkAccount(User user, String provider, String providerAccountId) {
@@ -133,8 +137,7 @@ public class AuthService {
                 SystemRole.DONOR_USER
         );
         linkAccount(user, provider, providerAccountId);
-        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)),
-                authCookieFactory.create(jwtService.issueSessionToken(user)));
+        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)), signIn(user));
     }
 
     @Transactional
@@ -150,10 +153,35 @@ public class AuthService {
             throw new UnauthorizedException("TWO_FACTOR_INVALID_CODE", "code is not valid");
         }
         authAttemptLimiter.recordSuccess(key);
-        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)),
-                authCookieFactory.create(jwtService.issueSessionToken(user)));
+        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)), signIn(user));
     }
 
-    public record AuthOutcome(LoginResponse body, ResponseCookie cookie) {
+    @Transactional(readOnly = true)
+    public AuthOutcome refresh(String refreshToken) {
+        var claims = jwtService.parseWithScope(refreshToken, JwtService.REFRESH);
+        if(claims == null)
+            throw new UnauthorizedException("REFRESH_INVALID", "Your session has expired, please sign in again");
+        UUID userId;
+        try {
+            userId = UUID.fromString(claims.getSubject());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new UnauthorizedException("REFRESH_INVALID", "Your session has expired, please sign in again");
+        }
+        var user = userService.findById(userId).orElseThrow(() ->
+                new UnauthorizedException("REFRESH_INVALID", "Your session has expired, please sign in again"));
+        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)),
+                List.of(authCookieFactory.accessCookie(jwtService.issueAccessToken(user))));
+    }
+
+    @Transactional(readOnly = true)
+    public ResponseCookie reissueAccess(UUID userId) {
+        return authCookieFactory.accessCookie(jwtService.issueAccessToken(userService.getEntity(userId)));
+    }
+
+    @Getter
+    @AllArgsConstructor
+    public static class AuthOutcome {
+        private LoginResponse body;
+        private List<ResponseCookie> cookies;
     }
 }

@@ -53,8 +53,9 @@ spring:
 
 reddrop:
   secret: ${JWT_SECRET}
-  donorAccessTokenExpirationMinutes: ${JWT_EXPIRATION_MINUTES:720}
-  staffAccessTokenExpirationMinutes: ${STAFF_JWT_EXPIRATION_MINUTES:480}
+  accessTokenExpirationMinutes: ${ACCESS_TOKEN_EXPIRATION_MINUTES:15}
+  refreshTokenExpirationDays: ${REFRESH_TOKEN_EXPIRATION_DAYS:7}
+  refreshCookieName: ${REFRESH_COOKIE_NAME:refreshToken}
   cookieName: ${COOKIE_NAME:accessToken}
   cookieSecure: ${COOKIE_SECURE:true}
   maxAuthAttempts: ${MAX_AUTH_ATTEMPTS:5}

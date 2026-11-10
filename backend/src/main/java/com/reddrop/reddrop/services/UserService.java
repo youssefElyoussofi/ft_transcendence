@@ -86,17 +86,12 @@ public class UserService {
         return passwordEncoder.matches(rawPassword, user.getPassword());
     }
 
-    @Transactional
-    public void revokeSessions(UUID userId) {
-        var user = userRepository.findById(userId).orElse(null);
-        if(user == null)
-            return;
-        user.revokeSessions();
-        userRepository.save(user);
+    public Optional<User> findById(UUID id) {
+        return userRepository.findById(id);
     }
 
     public User getEntity(UUID id) {
-        return userRepository.findById(id).orElseThrow(() -> new NotFoundException("user not found"));
+        return findById(id).orElseThrow(() -> new NotFoundException("user not found"));
     }
 
     public UserResponse get(UUID id) {
@@ -108,7 +103,6 @@ public class UserService {
     public void setPassword(UUID userId, String newPassword) {
         var user = getEntity(userId);
         user.setPassword(passwordEncoder.encode(newPassword));
-        user.revokeSessions();
         userRepository.save(user);
     }
 
@@ -191,7 +185,6 @@ public class UserService {
             return;
         if (user.getRole() == SystemRole.SYSTEM_ADMIN && userRepository.countByRole(SystemRole.SYSTEM_ADMIN) <= 1)
             throw new ConflictException("LAST_ADMIN", "The last administrator cannot be demoted");
-        user.revokeSessions();
         user.setRole(newRole);
         userRepository.save(user);
     }
