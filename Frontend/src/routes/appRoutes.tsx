@@ -10,11 +10,10 @@ import Slots from "../pages/staff/SlotsPage";
 import StockPage from "../pages/staff/StockPage";
 import Analytics from "../pages/staff/Analytics";
 import Homepage from "../pages/home/home";
-import PrivacyPolicy from "../pages/legal/PrivacyPolicy"
 
 // import OutcomesChart from "../pages/staff/charts";
 
-// import PrivacyPolicy from "../pages/legal/PrivacyPolicy";
+import PrivacyPolicy from "../pages/legal/PrivacyPolicy";
 import MainLayout from "../shared_components/layouts/MainLayout";
 
 export default function AppRoutes()
