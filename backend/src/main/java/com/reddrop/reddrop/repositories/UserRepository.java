@@ -16,13 +16,6 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByEmailIgnoreCase(String email);
     Optional<User> findByEmailIgnoreCase(String email);
 
-    @Query("""
-        select new com.reddrop.reddrop.repositories.UserSessionState(u.role, u.tokenVersion, u.twoFactorEnabled)
-        from User u
-        where u.id = :userId
-    """)
-    Optional<UserSessionState> findSessionState(@Param("userId") UUID userId);
-
     @Query("SELECT u FROM User u WHERE u.nextEligibleDate IS NOT NULL AND u.nextEligibleDate <= :now AND u.role = com.reddrop.reddrop.enums.SystemRole.DONOR_USER")
     List<User> findDonorsWhoseCooldownEnded(@Param("now") Instant now);
 

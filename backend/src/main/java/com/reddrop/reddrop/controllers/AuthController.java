@@ -3,6 +3,7 @@ package com.reddrop.reddrop.controllers;
 import com.reddrop.reddrop.config.ApiPaths;
 import com.reddrop.reddrop.dtos.auth.*;
 import com.reddrop.reddrop.dtos.user.UserResponse;
+import com.reddrop.reddrop.exceptions.UnauthorizedException;
 import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.AuthService;
 import com.reddrop.reddrop.services.TwoFactorService;
@@ -17,8 +18,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
 import java.util.Map;
+
+import static org.springframework.http.ResponseEntity.noContent;
 
 @RestController
 @RequestMapping(ApiPaths.V1 + "/auth")
@@ -36,8 +41,8 @@ public class AuthController {
     ) {
 
         var authOutcome = authService.register(request);
-        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.cookie().toString());
-        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.body());
+        addCookies(response, authOutcome.getCookies());
+        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.getBody());
     }
 
     @PostMapping("/login")
@@ -46,9 +51,8 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var authOutcome = authService.login(request);
-        if(authOutcome.cookie() != null)
-            response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.cookie().toString());
-        return ResponseEntity.ok(authOutcome.body());
+        addCookies(response, authOutcome.getCookies());
+        return ResponseEntity.ok(authOutcome.getBody());
     }
 
     @GetMapping("/me")
@@ -56,8 +60,10 @@ public class AuthController {
             @AuthenticationPrincipal AuthenticatedUser me
     ) {
         if (me == null)
-            return ResponseEntity.noContent().build();
-        return ResponseEntity.ok(userService.get(me.getId()));
+            return noContent().build();
+        return userService.findById(me.getId())
+                .map(user -> ResponseEntity.ok(UserResponse.from(user)))
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping("/logout")
@@ -65,8 +71,7 @@ public class AuthController {
             @AuthenticationPrincipal AuthenticatedUser me,
             HttpServletResponse response
     ) {
-        var cookie = authService.logout(me == null ? null : me.getId());
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        addCookies(response, authService.logout());
         return ResponseEntity.ok(Map.of("status", "signed-out"));
     }
 
@@ -78,11 +83,24 @@ public class AuthController {
             HttpServletResponse response
 
     ) {
-        ResponseCookie cookie = authService.setPassword(me.getId(), request);
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        authService.setPassword(me.getId(), request);
         return ResponseEntity.ok(Map.of("status", "password-updated"));
     }
 
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponse> refresh(
+            @CookieValue(name = "${reddrop.refreshCookieName:refreshToken}", required = false) String refreshToken,
+            HttpServletResponse response,
+            RedirectAttributes redirectAttributes) {
+        try {
+            var authOutcome = authService.refresh(refreshToken);
+            addCookies(response, authOutcome.getCookies());
+            return ResponseEntity.ok(authOutcome.getBody());
+        } catch (UnauthorizedException e) {
+            addCookies(response, authService.logout());
+            throw e;
+        }
+    }
 
     @PostMapping("/oauth/complete")
     public ResponseEntity<LoginResponse> complete(
@@ -90,10 +108,9 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var authOutcome = authService.completeOAuthRegistration(request);
-        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.cookie().toString());
-        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.body());
+        addCookies(response, authOutcome.getCookies());
+        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.getBody());
     }
-
 
     @PostMapping("/2fa/setup")
     @PreAuthorize("isAuthenticated()")
@@ -107,9 +124,11 @@ public class AuthController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Map<String, String>> enableTwoFactor(
             @Valid @RequestBody TwoFactorEnableRequest request,
-            @AuthenticationPrincipal AuthenticatedUser me
+            @AuthenticationPrincipal AuthenticatedUser me,
+            HttpServletResponse response
     ) {
         twoFactorService.confirmEnrollment(me.getId(), request.code());
+        addCookies(response, List.of(authService.reissueAccess(me.getId())));
         return ResponseEntity.ok(Map.of("status", "two-factor-enabled"));
     }
 
@@ -119,17 +138,23 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var authOutcome = authService.verifyTwoFactor(request);
-        response.addHeader(HttpHeaders.SET_COOKIE, authOutcome.cookie().toString());
-        return ResponseEntity.ok(authOutcome.body());
+        addCookies(response, authOutcome.getCookies());
+        return ResponseEntity.ok(authOutcome.getBody());
     }
 
     @PostMapping("/2fa/disable")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Map<String, String>> disableTwoFactor(
             @Valid @RequestBody TwoFactorDisableRequest request,
-            @AuthenticationPrincipal AuthenticatedUser me
+            @AuthenticationPrincipal AuthenticatedUser me,
+            HttpServletResponse response
     ) {
         twoFactorService.disable(me.getId(), request.password(), request.code());
+        addCookies(response, List.of(authService.reissueAccess(me.getId())));
         return ResponseEntity.ok(Map.of("status", "two-factor-disabled"));
+    }
+
+    private static void addCookies(HttpServletResponse response, List<ResponseCookie> cookies) {
+        cookies.forEach(cookie -> response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString()));
     }
 }

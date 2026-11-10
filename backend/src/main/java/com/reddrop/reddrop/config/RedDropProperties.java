@@ -19,14 +19,17 @@ public class RedDropProperties {
     @Size(min = 32)
     private String secret;
 
-    @Min(5)
-    private int donorAccessTokenExpirationMinutes = 720;
+    @Min(1)
+    private int accessTokenExpirationMinutes = 15;
 
-    @Min(5)
-    private int staffAccessTokenExpirationMinutes = 480;
+    @Min(1)
+    private int refreshTokenExpirationDays = 7;
 
     @Min(2)
     private int twoFactorExpirationMinutes = 5;
+
+    @NotBlank
+    private String refreshCookieName = "refreshToken";
 
     @NotBlank
     private String cookieName = "accessToken";

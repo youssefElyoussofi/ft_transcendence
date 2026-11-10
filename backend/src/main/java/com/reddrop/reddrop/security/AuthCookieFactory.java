@@ -1,6 +1,7 @@
 package com.reddrop.reddrop.security;
 
 
+import com.reddrop.reddrop.config.ApiPaths;
 import com.reddrop.reddrop.config.RedDropProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseCookie;
@@ -14,31 +15,38 @@ import java.time.Instant;
 public class AuthCookieFactory {
     private final JwtService jwtService;
     private final RedDropProperties redDropProperties;
+    public static final String REFRESH_COOKIE_PATH = ApiPaths.V1 + "/auth";
 
-    public ResponseCookie create(String token) {
-        var expiresAt = jwtService
-                .parse(token)
-                .getExpiration()
-                .toInstant();
-
-        var remaining = Duration.between(Instant.now(), expiresAt);
-
-        return baseCookie(token)
-                .maxAge(remaining)
+    public ResponseCookie accessCookie(String token) {
+        return cookie(redDropProperties.getCookieName(), token, "/")
+                .maxAge(remainingLifetime(token))
                 .build();
     }
 
-    public ResponseCookie expire() {
-        return baseCookie("")
-                .maxAge(0)
+    public ResponseCookie refreshCookie(String token) {
+        return cookie(redDropProperties.getRefreshCookieName(), token, REFRESH_COOKIE_PATH)
+                .maxAge(remainingLifetime(token))
                 .build();
     }
 
-    private ResponseCookie.ResponseCookieBuilder baseCookie(String value) {
-        return ResponseCookie.from(redDropProperties.getCookieName(), value)
+    public ResponseCookie expireAccess() {
+        return cookie(redDropProperties.getCookieName(), "", "/").maxAge(0).build();
+    }
+
+    public ResponseCookie expireRefresh() {
+        return cookie(redDropProperties.getRefreshCookieName(), "", REFRESH_COOKIE_PATH).maxAge(0).build();
+    }
+
+    private Duration remainingLifetime(String token) {
+        var expiresAt = jwtService.parse(token).getExpiration().toInstant();
+        return Duration.between(Instant.now(), expiresAt);
+    }
+
+    private ResponseCookie.ResponseCookieBuilder cookie(String name, String value, String path) {
+        return ResponseCookie.from(name, value)
                 .httpOnly(true)
                 .secure(redDropProperties.isCookieSecure())
-                .path("/")
+                .path(path)
                 .sameSite("Lax");
     }
 }

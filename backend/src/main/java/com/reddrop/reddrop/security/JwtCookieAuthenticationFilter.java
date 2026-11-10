@@ -2,7 +2,6 @@ package com.reddrop.reddrop.security;
 
 import com.reddrop.reddrop.config.ApiPaths;
 import com.reddrop.reddrop.config.RedDropProperties;
-import com.reddrop.reddrop.repositories.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -24,7 +23,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
-    private final UserRepository userRepository;
     private final RedDropProperties redDropProperties;
 
     private static boolean allowedBeforeEnrollment(HttpServletRequest request) {
@@ -41,37 +39,34 @@ public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
         Cookie cookie = WebUtils.getCookie(request, redDropProperties.getCookieName());
         String token = (cookie != null) ? cookie.getValue() : null;
         var claim = jwtService.parseWithScope(token, JwtService.SESSION);
+        var role = (claim == null) ? null : jwtService.role(claim);
+        var hold = (claim == null) ? null : jwtService.twoFactorHold(claim);
 
-        if (claim == null) {
+        if (claim == null || role == null || hold == null) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        var tokenVersion = jwtService.tokenVersion(claim);
-        if (tokenVersion == null) {
+        UUID userId;
+        try {
+            userId = UUID.fromString(claim.getSubject());
+        } catch (IllegalArgumentException | NullPointerException e) {
             filterChain.doFilter(request, response);
             return;
         }
-        var userId = UUID.fromString(claim.getSubject());
-        var userSessionState = userRepository.findSessionState(userId).orElse(null);
-        if (userSessionState == null
-                || userSessionState.getTokenVersion() != tokenVersion
-        ) {
-            filterChain.doFilter(request, response);
-            return;
-        }
+
         var principal = new AuthenticatedUser(
                 userId,
                 claim.get(JwtService.CLAIM_EMAIL, String.class),
-                userSessionState.getRole(),
-                userSessionState.getTokenVersion(),
-                userSessionState.requiresTwoFactorEnrollment()
+                role,
+                hold
         );
 
-//        if (principal.isTwoFactorEnrollmentRequired() && !allowedBeforeEnrollment(request)) {
-//            refuseUntilEnrolled(response);
-//            return;
-//        }
+        if (principal.isTwoFactorEnrollmentRequired() && !allowedBeforeEnrollment(request)) {
+            refuseUntilEnrolled(response);
+            return;
+        }
+
         var authentication = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
         authentication.setDetails(
                 new WebAuthenticationDetailsSource().buildDetails(request)

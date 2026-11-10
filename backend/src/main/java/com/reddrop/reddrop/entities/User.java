@@ -86,9 +86,6 @@ public class User {
     @Column(name = "next_eligible_date")
     private Instant nextEligibleDate;
 
-    @Column(name = "token_version", nullable = false)
-    private int tokenVersion = 0;
-
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private Instant createdAt;
@@ -100,11 +97,6 @@ public class User {
     /** True when the 90-day cooldown has elapsed (or the donor has never donated). */
     public boolean isEligibleOnCooldown(Instant now) {
         return nextEligibleDate == null || !nextEligibleDate.isAfter(now);
-    }
-
-    /** Signs the user out everywhere: every session token issued so far stops working. */
-    public void revokeSessions() {
-        tokenVersion++;
     }
 
     /** Staff and admins may not use the application until they have turned 2FA on. */
