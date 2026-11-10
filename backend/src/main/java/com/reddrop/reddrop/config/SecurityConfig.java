@@ -59,7 +59,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers/my").authenticated()
                         .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers", ApiPaths.V1 + "/centers/*").permitAll()
                         .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers/*/stock").permitAll()
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/ws/**").permitAll()
                         .anyRequest().authenticated()
                 )

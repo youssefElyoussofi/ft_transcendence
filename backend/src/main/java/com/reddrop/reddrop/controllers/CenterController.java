@@ -79,8 +79,18 @@ public class CenterController {
 
     @GetMapping("/{id}/staff")
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
-    @ResponseStatus(HttpStatus.OK)
     public List<CenterStaffResponse> listStaff(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable(name = "id") UUID centerId) {
         return centerService.listStaff(me.getId(), me.getRole(), centerId);
     }
+
+    @GetMapping("/search")
+    public List<CenterSearchResult> searchByCity(@RequestParam(required = false) String city) {
+        return centerSearchService.searchByCity(city);
+    }
+
+    @GetMapping("/cities")
+    public List<String> listCities() {
+        return centerService.listCities();
+    }
+
 }

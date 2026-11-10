@@ -1,9 +1,6 @@
 package com.reddrop.reddrop.services;
 
-import com.reddrop.reddrop.dtos.center.BloodStockResponse;
-import com.reddrop.reddrop.dtos.center.CenterRequest;
-import com.reddrop.reddrop.dtos.center.CenterResponse;
-import com.reddrop.reddrop.dtos.center.CenterStaffResponse;
+import com.reddrop.reddrop.dtos.center.*;
 import com.reddrop.reddrop.entities.BloodStock;
 import com.reddrop.reddrop.entities.CenterStaff;
 import com.reddrop.reddrop.entities.TransfusionCenter;
@@ -17,7 +14,7 @@ import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.repositories.BloodStockRepository;
 import com.reddrop.reddrop.repositories.CenterStaffRepository;
 import com.reddrop.reddrop.repositories.TransfusionCenterRepository;
-import com.reddrop.reddrop.repositories.UserRepository;
+import com.reddrop.reddrop.utils.TextSearch;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,8 +34,6 @@ public class CenterService {
     private final CenterStaffRepository centerStaffRepository;
     private final UserService userService;
     private final NotificationService notificationService;
-    private final UserRepository userRepository;
-
 
     private String blankToNull(String v) {
         return (v == null || v.isBlank()) ? null : v.trim();
@@ -193,4 +188,13 @@ public class CenterService {
                  .toList();
      }
 
+    public List<CenterResponse> findByCity(String city) {
+        return listAll().stream()
+                .filter(center -> TextSearch.contains(center.centerCityLocation(), city))
+                .toList();
+    }
+
+    public List<String> listCities() {
+        return transfusionCenterRepository.findDistinctCities();
+    }
 }

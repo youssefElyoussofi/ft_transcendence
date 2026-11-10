@@ -6,6 +6,7 @@ import com.reddrop.reddrop.dtos.center.CenterSearchResult;
 import com.reddrop.reddrop.dtos.slot.SlotResponse;
 import com.reddrop.reddrop.entities.Slot;
 import com.reddrop.reddrop.entities.TransfusionCenter;
+import com.reddrop.reddrop.utils.TextSearch;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,5 +29,12 @@ public class CenterSearchService {
         List<BloodStockResponse> stock = centerService.listStock(centerId);
 
         return new CenterSearchResult(center, nextAvailableSlot, availableSlotCount, stock);
+    }
+
+    public List<CenterSearchResult> searchByCity(String city) {
+        return centerService.findByCity(city)
+                .stream()
+                .map(center -> describe(center.id()))
+                .toList();
     }
 }
