@@ -10,7 +10,7 @@ public class TextSearch {
             return "";
 
         String decomposed = Normalizer.normalize(value, Normalizer.Form.NFD);
-        return decomposed.replaceAll("\\p{M}", "").toLowerCase();
+        return decomposed.replaceAll("\\p{M}", "").toLowerCase().trim();
     }
 
     public static boolean contains(String text, String term) {

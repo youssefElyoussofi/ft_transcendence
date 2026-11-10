@@ -87,10 +87,3 @@ management:
       show-details: when_authorized
       probes:
         enabled: true
-  metrics:
-    tags:
-      application: reddrop
-  prometheus:
-    metrics:
-      export:
-        enabled: true

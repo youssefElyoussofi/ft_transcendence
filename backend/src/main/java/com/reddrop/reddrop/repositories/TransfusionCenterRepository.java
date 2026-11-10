@@ -14,4 +14,7 @@ public interface TransfusionCenterRepository extends JpaRepository<TransfusionCe
 
     @Query("SELECT COUNT(a) FROM Appointment a WHERE a.center.id = :centerId")
     long countAppointments(@Param("centerId") UUID centerId);
+
+    @Query("SELECT DISTINCT c.centerCityLocation FROM TransfusionCenter c ORDER BY c.centerCityLocation")
+    List<String> findDistinctCities();
 }
