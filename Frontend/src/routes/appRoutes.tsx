@@ -8,6 +8,9 @@ import SignInError from "../pages/auth/sign_in_error"
 import BoardPage from "../pages/staff/BoardPage";
 import Slots from "../pages/staff/SlotsPage";
 import StockPage from "../pages/staff/StockPage";
+import Analytics from "../pages/staff/Analytics";
+
+// import OutcomesChart from "../pages/staff/charts";
 
 // import PrivacyPolicy from "../pages/legal/PrivacyPolicy";
 import MainLayout from "../shared_components/layouts/MainLayout";
@@ -25,7 +28,8 @@ export default function AppRoutes()
                 <Route path="/staffToday" element={<BoardPage/>}></Route>
                 <Route path="/staffSlot" element={<Slots/>}></Route>
                 <Route path="/stock" element={<StockPage/>}></Route>
-
+                <Route path="/Analytics" element={<Analytics/>}></Route>
+                {/* <Route path="/chr" element={<OutcomesChart/>}></Route> */}
                 {/* <Route path="/privacyPolicy" element={<PrivacyPolicy/>}></Route>
                 {/* <Route path="/"></Route> */}
             </Route>

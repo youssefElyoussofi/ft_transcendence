@@ -37,7 +37,7 @@ export default function Navbar() {
           </button>
           {
             isOpen &&
-            <div className="absolute h-80 w-72 rounded-2xl mt-1 right-0 top-full bg-white shadow-2xl border border-slate-200">
+            <div className="absolute z-10 h-80 w-72 rounded-2xl mt-1 right-0 top-full bg-white shadow-2xl border border-slate-200">
               <div className="w-full h-14 border-b border-slate-200 flex items-center justify-between px-7">
                 <span className="font-bold text-sm">Notifications</span>
                 <button className="text-xs  text-brand-600">Mark as read</button>
