@@ -3,6 +3,7 @@ package com.reddrop.reddrop.security;
 import com.reddrop.reddrop.enums.SystemRole;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Getter
-public class AuthenticatedUser {
+public class AuthenticatedUser implements AuthenticatedPrincipal  {
     final private UUID id;
     final private String email;
     final private SystemRole role;
@@ -30,5 +31,9 @@ public class AuthenticatedUser {
         this.twoFactorEnrollmentRequired = twoFactorEnrollmentRequired;
     }
 
+    @Override
+    public String getName() {
+        return id.toString();
+    }
 
 }
