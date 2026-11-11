@@ -11,6 +11,9 @@ import StockPage from "../pages/staff/StockPage";
 import Analytics from "../pages/staff/Analytics";
 import Homepage from "../pages/home/home";
 import PrivacyPolicy from "../pages/legal/PrivacyPolicy"
+import Dashboard from "../pages/donor/dashboard";
+import Centers from "../pages/donor/centersPage";
+
 
 // import OutcomesChart from "../pages/staff/charts";
 
@@ -33,6 +36,8 @@ export default function AppRoutes()
                 <Route path="/Analytics" element={<Analytics/>}></Route>
                 <Route path="/home" element={<Homepage/>}></Route>
                 <Route path="/PrivacyPolicy" element={<PrivacyPolicy/>}></Route>
+                <Route path="/Dashboard" element={<Dashboard/>}></Route>
+                <Route path="/centers" element={<Centers />}></Route>
                 {/* <Route path="/chr" element={<OutcomesChart/>}></Route> */}
                 {/* <Route path="/privacyPolicy" element={<PrivacyPolicy/>}></Route>
                 {/* <Route path="/"></Route> */}
