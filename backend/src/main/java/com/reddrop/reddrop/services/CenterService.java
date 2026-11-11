@@ -197,4 +197,18 @@ public class CenterService {
     public List<String> listCities() {
         return transfusionCenterRepository.findDistinctCities();
     }
+
+    @Transactional
+    public BloodStockResponse updateStock(UUID userId, SystemRole role, UUID centerId, UpdateBloodStockRequest request) {
+        TransfusionCenter center = requireStaffOf(userId, role, centerId);
+        BloodStock bloodStock = bloodStockRepository.findByCenterIdAndBloodType(centerId, request.bloodType()).orElseGet(() -> {
+            BloodStock b = new BloodStock();
+            b.setCenter(center);
+            b.setBloodType(request.bloodType());
+            return b;
+        });
+        bloodStock.setQuantity(request.quantity());
+        bloodStockRepository.save(bloodStock);
+        return BloodStockResponse.from(bloodStock);
+    }
 }
