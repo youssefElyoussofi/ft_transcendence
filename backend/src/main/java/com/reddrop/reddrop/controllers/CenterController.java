@@ -93,4 +93,17 @@ public class CenterController {
         return centerService.listCities();
     }
 
+    //
+//    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    @GetMapping("/{id}/stock")
+    public List<BloodStockResponse> listStock(@PathVariable(name = "id") UUID centerId) {
+        return centerService.listStock(centerId);
+    }
+
+    @PutMapping("/{id}/stock")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    public BloodStockResponse updateStock(@Valid @RequestBody UpdateBloodStockRequest request, @PathVariable(name = "id") UUID centerId, @AuthenticationPrincipal AuthenticatedUser me) {
+        return centerService.updateStock(me.getId(), me.getRole(), centerId, request);
+    }
+
 }
