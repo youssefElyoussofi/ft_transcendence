@@ -12,7 +12,7 @@ export default function Centers() {
                     <span className="text-3xl font-bold">Find a transfusion center</span>
                     <span className="text-sm text-slate-500">Enter your city to see the centers around you.</span>
                 </div>
-                <Card version="default" className="mt-8 p-6 w-full">
+                <Card version="default" className="mt-8 p-4 w-full">
                     <span className="text-slate-600 font-bold ml-1">Your City</span>
                     <div className="flex items-center gap-3 w-full">
 
@@ -32,7 +32,7 @@ export default function Centers() {
                 </Card>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 mt-10">
-                    <Card version="default" className="p-8">
+                    <Card version="default" className="p-4">
                         <div className="flex justify-between gap-4">
                             <div className="flex  gap-4">
                                 <div className="flex items-center justify-center w-12 h-12 bg-red-50 rounded-xl text-red-600 shrink-0">
@@ -47,12 +47,12 @@ export default function Centers() {
                                     <span className="text-sm text-slate-500">Casablanca</span>
                                 </div>
                             </div>
-                            <div className="bg-amber-100 text-green-700 py-1 rounded-xl text-xs font-bold mt-1 w-full h-full text-center">
+                            <div className="bg-amber-100 text-brand-500 py-1 rounded-xl text-xs font-bold mt-1 w-full h-full text-center">
                                 36 slots available
                             </div>
                         </div>
 
-                        <div className="mt-6 space-y-3">
+                        <div className="mt-6 flex  flex-col gap-3">
                             <div className="flex items-center gap-3 text-slate-600 text-sm">
                                 <svg className="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -82,7 +82,7 @@ export default function Centers() {
                         </div>
 
                         <div className="mt-8">
-                            <span className="text-xs font-bold text-slate-500">
+                            <span className="text-xs font-bold text-slate-600">
                                 CURRENT STOCK
                             </span>
                             <div className="grid grid-cols-5 gap-2 mt-3">
@@ -98,7 +98,7 @@ export default function Centers() {
                         </div>
 
                         <div className="mt-8">
-                            <Button version="primary" v_size="md" className="w-max px-6">
+                            <Button version="primary" v_size="md">
                                 Book at this center
                             </Button>
                         </div>
