@@ -13,7 +13,7 @@ import Homepage from "../pages/home/home";
 import PrivacyPolicy from "../pages/legal/PrivacyPolicy"
 import Dashboard from "../pages/donor/dashboard";
 import Centers from "../pages/donor/centersPage";
-
+import Booking from "../pages/donor/bookingPage";
 
 // import OutcomesChart from "../pages/staff/charts";
 
@@ -38,6 +38,7 @@ export default function AppRoutes()
                 <Route path="/PrivacyPolicy" element={<PrivacyPolicy/>}></Route>
                 <Route path="/Dashboard" element={<Dashboard/>}></Route>
                 <Route path="/centers" element={<Centers />}></Route>
+                <Route path="/booking" element={<Booking/>}></Route>
                 {/* <Route path="/chr" element={<OutcomesChart/>}></Route> */}
                 {/* <Route path="/privacyPolicy" element={<PrivacyPolicy/>}></Route>
                 {/* <Route path="/"></Route> */}
