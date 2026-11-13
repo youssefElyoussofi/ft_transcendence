@@ -3,7 +3,7 @@ package com.reddrop.reddrop.entities;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.reddrop.reddrop.enums.DonationAppointmentStatus;
+import com.reddrop.reddrop.enums.AppointmentStatus;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
@@ -50,7 +50,7 @@ public class Appointment {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "current_donation_status")
-    private DonationAppointmentStatus currentDonationStatus = DonationAppointmentStatus.PENDING_WAITING_FOR_DONOR;
+    private AppointmentStatus appointmentStatus = AppointmentStatus.PENDING_WAITING_FOR_DONOR;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "validated_by_user_id")
@@ -64,6 +64,6 @@ public class Appointment {
     private Instant createdAt;
 
     public boolean isPending() {
-        return currentDonationStatus == DonationAppointmentStatus.PENDING_WAITING_FOR_DONOR;
+        return appointmentStatus == AppointmentStatus.PENDING_WAITING_FOR_DONOR;
     }
 }

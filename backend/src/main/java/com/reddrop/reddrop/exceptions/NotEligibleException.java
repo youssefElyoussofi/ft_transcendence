@@ -12,9 +12,13 @@ public class NotEligibleException extends ApiException {
     private static final long serialVersionUID = 1L;
 
 
-    public NotEligibleException(List<String> failedRuleCodes) {
-        super(HttpStatus.UNPROCESSABLE_ENTITY, "NOT_ELIGIBLE",
-                "Donor is not eligible: " + String.join(", ", failedRuleCodes),
-                failedRuleCodes);
+    public NotEligibleException(List<String> failedRules) {
+
+        super(
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                "NOT_ELIGIBLE",
+                "Donor is not eligible cause failed rules",
+                failedRules
+        );
     }
 }
