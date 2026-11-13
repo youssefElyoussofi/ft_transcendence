@@ -44,6 +44,8 @@ public class SlotService {
 
     @Transactional
     public SlotResponse createSlot(UUID actorId, SystemRole actorRole, UUID centerId, CreateSlotRequest request){
+
+
         // this method check if super admin or center staff
          centerService.requireStaffOf(actorId,actorRole,centerId);
 
@@ -122,13 +124,12 @@ public class SlotService {
     }
 
     @Transactional
-    public Slot recordSeatTaken(Slot lockedSlot){
+    public void recordSeatTaken(Slot lockedSlot){
         if (lockedSlot.isFull())
             throw new ConflictException("SLOT_FULL", "cannot take seat this slot is already at maximum capacity");
         lockedSlot.setBookedCount(lockedSlot.getBookedCount() + 1);
         Slot saved = slotRepository.save(lockedSlot);
         broadcast(saved);
-        return saved;
     }
 
     @Transactional
