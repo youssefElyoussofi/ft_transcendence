@@ -16,11 +16,8 @@ import Centers from "../pages/donor/centersPage";
 import Booking from "../pages/donor/bookingPage";
 import Appointment from "../pages/donor/appointmentspage";
 import Badge from "../pages/donor/Badges";
-
-// import OutcomesChart from "../pages/staff/charts";
-
-// import PrivacyPolicy from "../pages/legal/PrivacyPolicy";
 import MainLayout from "../shared_components/layouts/MainLayout";
+import Profile from "../pages/donor/ProfilePage";
 
 export default function AppRoutes()
 {
@@ -43,6 +40,8 @@ export default function AppRoutes()
                 <Route path="/booking" element={<Booking/>}></Route>
                 <Route path="/Appointments" element={<Appointment/>}></Route>
                 <Route path="/badge" element={<Badge/>}></Route>
+                <Route path="/profile" element={<Profile/>}></Route>
+
                 {/* <Route path="/chr" element={<OutcomesChart/>}></Route> */}
                 {/* <Route path="/privacyPolicy" element={<PrivacyPolicy/>}></Route>
                 {/* <Route path="/"></Route> */}
