@@ -91,7 +91,7 @@ export default function Booking() {
                         <span className="text-sm font-medium text-slate-600">Confirm</span>
                     </div>
                 </div>
-                <div className="flex flex-col md:flex-row gap-4 mt-10">
+                <div className="flex flex-col md:flex-col lg:flex-col xl:flex-row gap-4 mt-10">
                     <div className="md:flex-1 min-w-0">
                         <Card id="left" version="default" className="p-4">
                             <div className="flex items-center gap-3 py-3">
@@ -105,7 +105,7 @@ export default function Booking() {
                             </div>
                             <div className="flex flex-row items-center gap-1">
                                 <button onClick={scrollLeft} className=" md:flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
                                     </svg>
                                 </button>
@@ -121,18 +121,18 @@ export default function Booking() {
                                             </Button></div>))}
                                 </div>
                                 <button  onClick={scrollRight} className="md:flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                                     </svg>
                                 </button>
                             </div>
                             <div className="p-4">
                                 <span className="text-slate-400 text-sm font-semibold">SLOTS ON OCT 15, 2026</span>
-                                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-2">
+                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mt-2">
                                     {
                                         dataTime.map((items) => (
                                             <div className="" key={items.timee} onClick={() => setSelectedTime(items.timee)}>
-                                            <Button version="secondary" className={selectedTime === items.timee? "flex flex-col items-start border border-brand-500! bg-brand-100! w-full" : "flex flex-col items-start w-full"  }>
+                                            <Button version="secondary" className={selectedTime === items.timee? "flex flex-col items-start lg:items-center border border-brand-500! bg-brand-100! w-full" : "flex flex-col items-start lg:items-center w-full"  }>
                                                 <span className="font-bold  text-slate-800">{items.timee}</span>
                                                 <span className="text-slate-400 text-sm">{items.places}</span>
                                             </Button>
