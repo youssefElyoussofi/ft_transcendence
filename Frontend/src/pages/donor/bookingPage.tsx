@@ -195,8 +195,8 @@ export default function Booking() {
 
                         </Card>
                     </div>
-                    <div className="md:shrink-0 md:w-lg">
-                        <Card id="right" version="default" className="p-4 flex flex-col">
+                    <div className="md:shrink-0 md:w-sm">
+                        <Card id="right" version="default" className="p-4 flex flex-col ">
                             <span className="font-bold text-lg">Summary</span>
                             <span className=" text-slate-400 font-bold mt-5">CENTER</span>
                             <span className=" font-semibold mt-0.5">Center de transfere samguiture Rabat</span>
