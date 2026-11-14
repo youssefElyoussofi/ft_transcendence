@@ -43,25 +43,33 @@ public class SlotService {
     }
 
     @Transactional
-    public SlotResponse createSlot(UUID actorId, SystemRole actorRole, UUID centerId, CreateSlotRequest request){
+    public List<SlotResponse> createSlot(UUID actorId, SystemRole actorRole, UUID centerId, CreateSlotRequest request){
 
+        TransfusionCenter center = centerService.requireStaffOf(actorId,actorRole,centerId);
 
-        // this method check if super admin or center staff
-         centerService.requireStaffOf(actorId,actorRole,centerId);
-
-        if(request.endsAt().compareTo(request.createdAt()) <= 0)
+        LocalTime strictStartsAt = LocalTime.of(request.startsAt().getHour(),0);
+        LocalTime strictEndsAt = LocalTime.of(request.endsAt().getHour(), 0);
+        if (LocalDateTime.of(request.date(),strictStartsAt).atZone(zoneId).toInstant().isBefore(Instant.now()))
+            throw new BadRequestException("SLOT_PAST","cannot create slot in the past");
+        if(strictEndsAt.isBefore(strictStartsAt) || strictEndsAt.equals(strictStartsAt))
             throw new BadRequestException("slot","cannot end before create");
 
-        Slot slot = new Slot();
-        slot.setCreatedAt(request.createdAt());
-        slot.setEndsAt(request.endsAt());
-        slot.setCenter(centerService.getEntity(centerId));
-        slot.setCapacity(request.capacity());
-        slot.setBookedCount(0);
-
-        Slot saved = slotRepository.save(slot);
-        broadcast(saved);
-        return SlotResponse.from(saved);
+        List<Slot> slots = new ArrayList<>();
+        for (LocalTime time = strictStartsAt; time.isBefore(strictEndsAt); time= time.plusHours(1)){
+            Instant start = LocalDateTime.of(request.date(),time).atZone(zoneId).toInstant();
+            Instant end = LocalDateTime.of(request.date(),time.plusHours(1)).atZone(zoneId).toInstant();
+            if (slotRepository.existsByStartsAt(start))
+                continue;
+            Slot slot = new Slot();
+            slot.setStartsAt(start);
+            slot.setEndsAt(end);
+            slot.setCenter(center);
+            slot.setCapacity(request.capacityPerHour());
+            slots.add(slot);
+        }
+        List<Slot> savedList = slotRepository.saveAll(slots);
+        // need to use broadcast(savedList) later to notify frontend that slots changed
+        return SlotResponse.toList(savedList);
     }
 
     @Transactional
