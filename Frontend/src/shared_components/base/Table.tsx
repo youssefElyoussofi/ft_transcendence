@@ -12,7 +12,7 @@ export default function Table({ headers, children }: TableProps) {
                     <tr className='bg-slate-100'>
                         {
                             headers.map((item) => (
-                                <td className='py-4 px-6 text-slate-500 text-xs'>{item}</td>
+                                <td className='py-4 px-6 text-slate-500 text-sm font-bold'>{item}</td>
                             ))
                         }
                     </tr>
