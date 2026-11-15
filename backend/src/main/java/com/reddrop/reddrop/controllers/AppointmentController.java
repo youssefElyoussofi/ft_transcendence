@@ -15,6 +15,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 @RestController
 @RequestMapping(ApiPaths.V1 + "/appointments")
@@ -34,4 +36,18 @@ public class AppointmentController {
         return ResponseEntity.ok(appointmentService.book(me.getId(),request));
     }
 
+    @PreAuthorize("hasRole('DONOR_USER')")
+    @GetMapping("/mine")
+    public ResponseEntity<List<AppointmentResponse>> allAppointments(@AuthenticationPrincipal AuthenticatedUser me){
+         return ResponseEntity.ok(appointmentService.getAllAppointments(me.getId()));
+    }
+
+    @PreAuthorize("hasRole('DONOR_USER')")
+    @GetMapping("/mine/pending")
+    public ResponseEntity<AppointmentResponse> pendingAppointment(@AuthenticationPrincipal AuthenticatedUser me){
+        AppointmentResponse pendingAppointment = appointmentService.getPendingAppointment(me.getId());
+        if (pendingAppointment == null)
+            return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(pendingAppointment);
+    }
 }

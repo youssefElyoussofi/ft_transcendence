@@ -8,9 +8,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface AppointmentRepository extends JpaRepository<Appointment,UUID> {
 
     boolean existsByUser_IdAndAppointmentStatus(UUID userId,AppointmentStatus appointmentStatus);
+
+    List<Appointment> findByUser_IdOrderByScheduledDateAndTimeDesc(UUID userId);
+
+    Optional<Appointment> findByUser_IdAndAppointmentStatus(UUID userId, AppointmentStatus appointmentStatus);
 }
