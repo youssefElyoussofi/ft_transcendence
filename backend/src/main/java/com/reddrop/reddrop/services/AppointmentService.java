@@ -49,7 +49,6 @@ public class AppointmentService {
         return AppointmentResponse.from(pending);
     }
 
-
     @Transactional(readOnly = true)
     public EligibilityResultResponse check(UUID donorId, EligibilityQuestionnaireRequest request) {
         List<String> failed = eligibilityRuleEngine.evaluate(userService.getEntity(donorId),request);
@@ -129,4 +128,13 @@ public class AppointmentService {
        List<Appointment> appointments = appointmentRepository.findByCenter_IdAndScheduledAtBetweenOrderByScheduledAtAsc(centerId,start,end);
        return AppointmentResponse.toList(appointments);
     }
+
+    public List<AppointmentResponse> getAppointmentsNoShow(UUID actorId,SystemRole actorRole,UUID centerId){
+        centerService.requireStaffOf(actorId,actorRole,centerId);
+
+        List<Appointment> appointments = appointmentRepository.findByCenter_IdAndAppointmentStatusAndScheduledAtBeforeOrderByScheduledAtAsc(centerId,
+                 AppointmentStatus.PENDING_WAITING_FOR_DONOR,Instant.now());
+        return AppointmentResponse.toList(appointments);
+    }
+
 }
