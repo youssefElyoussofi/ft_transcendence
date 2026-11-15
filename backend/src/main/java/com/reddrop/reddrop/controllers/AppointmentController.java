@@ -16,6 +16,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @RestController
@@ -49,5 +50,11 @@ public class AppointmentController {
         if (pendingAppointment == null)
             return ResponseEntity.noContent().build();
         return ResponseEntity.ok(pendingAppointment);
+    }
+
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasRole('DONOR_USER')")
+    public ResponseEntity<AppointmentResponse> cancel(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID id){
+        return ResponseEntity.ok(appointmentService.cancel(id,me.getId()));
     }
 }
