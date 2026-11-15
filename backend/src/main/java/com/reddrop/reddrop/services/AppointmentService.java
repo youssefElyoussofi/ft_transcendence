@@ -10,6 +10,7 @@ import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.AppointmentStatus;
 import com.reddrop.reddrop.enums.NotificationCategory;
+import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.*;
 import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
 import com.reddrop.reddrop.repositories.AppointmentRepository;
@@ -17,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
+import java.time.*;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,10 +32,12 @@ public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final NotificationService notificationService;
     private final RealtimeEventPublisher realtimeEventPublisher;
+    private final CenterService centerService;
+    public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
     @Transactional
     public List<AppointmentResponse> getAllAppointments(UUID donorId){
-        List<Appointment> appointments = appointmentRepository.findByUser_IdOrderByScheduledDateAndTimeDesc(donorId);
+        List<Appointment> appointments = appointmentRepository.findByUser_IdOrderByScheduledAtDesc(donorId);
         return AppointmentResponse.toList(appointments);
     }
 
@@ -81,7 +84,7 @@ public class AppointmentService {
         appointment.setAppointmentStatus(AppointmentStatus.PENDING_WAITING_FOR_DONOR);
         appointment.setUser(donor);
         appointment.setCenter(lockedSlot.getCenter());
-        appointment.setScheduledDateAndTime(lockedSlot.getStartsAt());
+        appointment.setScheduledAt(lockedSlot.getStartsAt());
         appointment.setCreatedAt(Instant.now());
         Appointment saved = appointmentRepository.save(appointment);
 
@@ -114,5 +117,16 @@ public class AppointmentService {
         realtimeEventPublisher.analyticsChanged(appointment.getCenter().getId());
 
         return response;
+    }
+
+    @Transactional
+    public List<AppointmentResponse> appointmentsOfDayForCenter(UUID actorId, SystemRole actorRole, UUID centerId, LocalDate day){
+       centerService.requireStaffOf(actorId,actorRole,centerId);
+
+       Instant start = day.atStartOfDay().atZone(zoneId).toInstant();
+       Instant end = day.plusDays(1).atStartOfDay(zoneId).toInstant();
+
+       List<Appointment> appointments = appointmentRepository.findByCenter_IdAndScheduledAtBetweenOrderByScheduledAtAsc(centerId,start,end);
+       return AppointmentResponse.toList(appointments);
     }
 }
