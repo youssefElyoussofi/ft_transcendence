@@ -61,13 +61,19 @@ public class AppointmentController {
 
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @GetMapping("/center/{centerId}")
-    public ResponseEntity<List<AppointmentResponse>> appointmentsOfDayForCenter(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @RequestParam LocalDate date){
-        return ResponseEntity.ok(appointmentService.appointmentsOfDayForCenter(me.getId(),me.getRole(),centerId,date));
+    public ResponseEntity<List<AppointmentResponse>> appointmentsDayForCenter(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @RequestParam LocalDate date){
+        return ResponseEntity.ok(appointmentService.appointmentsDayForCenter(me.getId(),me.getRole(),centerId,date));
     }
 
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @GetMapping("/center/{centerId}/no-show")
-    public ResponseEntity<List<AppointmentResponse>> getAppointmentsNoShow(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId){
-        return ResponseEntity.ok(appointmentService.getAppointmentsNoShow(me.getId(),me.getRole(),centerId));
+    public ResponseEntity<List<AppointmentResponse>> appointmentsPendingNoShow(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId){
+        return ResponseEntity.ok(appointmentService.appointmentsPendingNoShow(me.getId(),me.getRole(),centerId));
+    }
+
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    @PostMapping("/{id}/no-show")
+    public ResponseEntity<AppointmentResponse> setAppointmentNoShow(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID id){
+        return ResponseEntity.ok(appointmentService.markNoShow(id,me.getId(),me.getRole()));
     }
 }

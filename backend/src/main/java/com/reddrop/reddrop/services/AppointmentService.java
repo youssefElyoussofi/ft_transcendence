@@ -119,7 +119,7 @@ public class AppointmentService {
     }
 
     @Transactional
-    public List<AppointmentResponse> appointmentsOfDayForCenter(UUID actorId, SystemRole actorRole, UUID centerId, LocalDate day){
+    public List<AppointmentResponse> appointmentsDayForCenter(UUID actorId, SystemRole actorRole, UUID centerId, LocalDate day){
        centerService.requireStaffOf(actorId,actorRole,centerId);
 
        Instant start = day.atStartOfDay().atZone(zoneId).toInstant();
@@ -129,12 +129,37 @@ public class AppointmentService {
        return AppointmentResponse.toList(appointments);
     }
 
-    public List<AppointmentResponse> getAppointmentsNoShow(UUID actorId,SystemRole actorRole,UUID centerId){
+    @Transactional
+    public List<AppointmentResponse> appointmentsPendingNoShow(UUID actorId,SystemRole actorRole,UUID centerId){
         centerService.requireStaffOf(actorId,actorRole,centerId);
 
         List<Appointment> appointments = appointmentRepository.findByCenter_IdAndAppointmentStatusAndScheduledAtBeforeOrderByScheduledAtAsc(centerId,
                  AppointmentStatus.PENDING_WAITING_FOR_DONOR,Instant.now());
         return AppointmentResponse.toList(appointments);
+    }
+
+    @Transactional
+    public AppointmentResponse markNoShow(UUID appointmentId,UUID actorId,SystemRole actorRole){
+        Appointment lockedAppointment = lockForUpdate(appointmentId);
+         centerService.requireStaffOf(actorId,actorRole,lockedAppointment.getCenter().getId());
+        if (!lockedAppointment.isPending())
+            throw new ConflictException("APPOINTMENT_NOT_PENDING","only pending appointment can be marked no-show");
+        if (lockedAppointment.getScheduledAt().isAfter(Instant.now()))
+            throw new ConflictException("APPOINTMENT_NOT_PAST_YET","cannot mark incoming appointment no-show");
+        lockedAppointment.setAppointmentStatus(AppointmentStatus.DONOR_DID_NOT_SHOW_UP);
+        Appointment saved = appointmentRepository.save(lockedAppointment);
+        AppointmentResponse response = AppointmentResponse.from(saved);
+
+        notificationService.notify(saved.getUser(), NotificationCategory.APPOINTMENT_NO_SHOW, "notification.APPOINTMENT_NO_SHOW", saved.getCenter().getCenterName());
+        realtimeEventPublisher.appointmentChanged(saved.getCenter().getId(), response);
+        realtimeEventPublisher.analyticsChanged(saved.getCenter().getId());
+
+        return response;
+    }
+
+    @Transactional
+    public Appointment lockForUpdate(UUID appointmentId){
+        return appointmentRepository.findForUpdateById(appointmentId).orElseThrow(() -> new NotFoundException("APPOINTMENT_NOT_FOUND",appointmentId));
     }
 
 }
