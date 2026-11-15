@@ -64,4 +64,10 @@ public class AppointmentController {
     public ResponseEntity<List<AppointmentResponse>> appointmentsOfDayForCenter(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @RequestParam LocalDate date){
         return ResponseEntity.ok(appointmentService.appointmentsOfDayForCenter(me.getId(),me.getRole(),centerId,date));
     }
+
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    @GetMapping("/center/{centerId}/no-show")
+    public ResponseEntity<List<AppointmentResponse>> getAppointmentsNoShow(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId){
+        return ResponseEntity.ok(appointmentService.getAppointmentsNoShow(me.getId(),me.getRole(),centerId));
+    }
 }
