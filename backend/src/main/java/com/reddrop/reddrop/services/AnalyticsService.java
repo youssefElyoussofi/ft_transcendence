@@ -26,9 +26,6 @@ public class AnalyticsService {
             to = Instant.now().plus(1, ChronoUnit.DAYS);
         if (from == null)
             from = to.minus(365, ChronoUnit.DAYS);
-        System.out.println("Requested centerId: " + centerId);
-        System.out.println("Resolved center: " + center);
-        System.out.println("Resolved centerId: " + id);
         return new Dashboard(
                 analyticsRepository.summary(id, from, to),
                 analyticsRepository.donationsPerMonth(id, from, to),
