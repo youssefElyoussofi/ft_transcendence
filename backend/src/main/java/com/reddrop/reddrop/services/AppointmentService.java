@@ -13,6 +13,7 @@ import com.reddrop.reddrop.enums.NotificationCategory;
 import com.reddrop.reddrop.exceptions.BadRequestException;
 import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.NotEligibleException;
+import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
 import com.reddrop.reddrop.repositories.AppointmentRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +33,21 @@ public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final NotificationService notificationService;
     private final RealtimeEventPublisher realtimeEventPublisher;
+
+    @Transactional
+    public List<AppointmentResponse> getAllAppointments(UUID donorId){
+        List<Appointment> appointments = appointmentRepository.findByUser_IdOrderByScheduledDateAndTimeDesc(donorId);
+        return AppointmentResponse.toList(appointments);
+    }
+
+    @Transactional
+    public AppointmentResponse getPendingAppointment(UUID donorId){
+        Appointment pending = appointmentRepository.findByUser_IdAndAppointmentStatus(donorId,AppointmentStatus.PENDING_WAITING_FOR_DONOR).orElse(null);
+        if (pending == null)
+            return null;
+        return AppointmentResponse.from(pending);
+    }
+
 
     @Transactional(readOnly = true)
     public EligibilityResultResponse check(UUID donorId, EligibilityQuestionnaireRequest request) {
