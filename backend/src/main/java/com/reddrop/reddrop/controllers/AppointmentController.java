@@ -15,6 +15,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -56,5 +57,11 @@ public class AppointmentController {
     @PreAuthorize("hasRole('DONOR_USER')")
     public ResponseEntity<AppointmentResponse> cancel(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID id){
         return ResponseEntity.ok(appointmentService.cancel(id,me.getId()));
+    }
+
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    @GetMapping("/center/{centerId}")
+    public ResponseEntity<List<AppointmentResponse>> appointmentsOfDayForCenter(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @RequestParam LocalDate date){
+        return ResponseEntity.ok(appointmentService.appointmentsOfDayForCenter(me.getId(),me.getRole(),centerId,date));
     }
 }
