@@ -18,4 +18,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment,UUID> {
     List<Appointment> findByUser_IdOrderByScheduledDateAndTimeDesc(UUID userId);
 
     Optional<Appointment> findByUser_IdAndAppointmentStatus(UUID userId, AppointmentStatus appointmentStatus);
+
+    Optional<Appointment>  findByIdAndUser_Id(UUID appointmentId,UUID userId);
 }

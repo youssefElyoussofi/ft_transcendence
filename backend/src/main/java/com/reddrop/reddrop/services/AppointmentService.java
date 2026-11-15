@@ -10,10 +10,7 @@ import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.AppointmentStatus;
 import com.reddrop.reddrop.enums.NotificationCategory;
-import com.reddrop.reddrop.exceptions.BadRequestException;
-import com.reddrop.reddrop.exceptions.ConflictException;
-import com.reddrop.reddrop.exceptions.NotEligibleException;
-import com.reddrop.reddrop.exceptions.NotFoundException;
+import com.reddrop.reddrop.exceptions.*;
 import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
 import com.reddrop.reddrop.repositories.AppointmentRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -96,5 +94,25 @@ public class AppointmentService {
         realtimeEventPublisher.analyticsChanged(center.getId());
 
         return appointmentResponse;
+    }
+
+    @Transactional
+    public AppointmentResponse cancel(UUID appointmentId,UUID donorId){
+        Appointment appointment = appointmentRepository.findByIdAndUser_Id(appointmentId,donorId)
+                .orElseThrow(() -> new NotFoundException("APPOINTMENT_NOT_FOUND","appointment not found or you do not have permission to view it"));
+        if (!appointment.isPending())
+            throw new  ForbiddenException("APPOINTMENT_NOT_PENDING","you can cancel only pending appointment");
+        appointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
+        Appointment saved = appointmentRepository.save(appointment);
+        AppointmentResponse response = AppointmentResponse.from(saved);
+
+        Slot lockedSlot = slotService.lockForBooking(appointment.getSlot().getId());
+        slotService.recordSeatReleased(lockedSlot);
+
+        notificationService.notify(appointment.getUser(),NotificationCategory.APPOINTMENT_CANCELLED,"Appointment canceled",appointment.getCenter().getCenterName());
+        realtimeEventPublisher.appointmentChanged(appointment.getCenter().getId(), response);
+        realtimeEventPublisher.analyticsChanged(appointment.getCenter().getId());
+
+        return response;
     }
 }
