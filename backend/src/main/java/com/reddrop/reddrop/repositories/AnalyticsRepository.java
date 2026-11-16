@@ -7,7 +7,10 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
@@ -132,5 +135,18 @@ public class AnalyticsRepository {
                 centers,
                 upcomingAppointments,
                 noShowRatePercent);
+    }
+
+    public List<Object[]> donationRowsForExport(Instant from, Instant to, UUID centerId) {
+        Query query = entityManager.createNativeQuery("SELECT a.id, a.scheduled_date_and_time, a.current_donation_status, a.validated_at, c.center_name, c.center_city_location, u.name, u.email, u.blood_type " +
+                "FROM appointments a " +
+                "JOIN transfusion_centers c ON a.center_id = c.id " +
+                "JOIN users u ON a.user_id = u.id " +
+                "WHERE (CAST(:centerId AS UUID) IS NULL OR :centerId = a.center_id) AND a.scheduled_date_and_time BETWEEN :from AND :to " +
+                "ORDER BY a.scheduled_date_and_time DESC");
+
+        setCommonParameters(query, centerId, from, to);
+
+        return query.getResultList();
     }
 }
