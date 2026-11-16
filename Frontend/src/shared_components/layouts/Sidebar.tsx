@@ -57,7 +57,7 @@ export default function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     ]
     return (
 
-        <aside className={`flex flex-col justify-between z-10 bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`flex flex-col justify-between z-10 bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0 ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
             <div className="px-3">
                 <div className="flex items-center px-6 py-6 justify-between">
                     <div className="flex gap-2">
@@ -68,7 +68,7 @@ export default function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
                     </div>
                     <button
                         onClick={toggleSidebar}
-                        className="flex items-center justify-center w-8 h-8 text-gray-400 bg-transparent rounded-md hover:bg-gray-700 hover:text-white transition-colors focus:outline-none"
+                        className="md:hidden  flex items-center justify-center w-8 h-8 text-gray-400 bg-transparent rounded-md hover:bg-gray-700 hover:text-white transition-colors focus:outline-none"
                         aria-label="Close sidebar">
                         <span className="font-bold text-3xl ">X</span>
                     </button>
