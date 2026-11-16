@@ -1,13 +1,11 @@
-import Sidebar from "../../shared_components/layouts/Sidebar";
-import Navbar from "../../shared_components/layouts/NavbarB";
 import Card from "../../shared_components/base/Card";
+import SideNav from "../../shared_components/layouts/SideNav";
 
 export default function Badge() {
 
     return (
+        <SideNav>
         <div className="min-h-screen bg-slate-50">
-            <Navbar></Navbar>
-            <Sidebar></Sidebar>
             <div className="md:ml-64 p-8">
                     <div className="flex flex-col">
                         <span className="text-3xl font-bold">My badges</span>
@@ -45,5 +43,6 @@ export default function Badge() {
                     </div>             
             </div>
         </div>
+        </SideNav>
     )
 }

@@ -1,12 +1,11 @@
-
 import Dropdown from "../base/DropDwon"
 import { useState } from "react";
 
-// interface NavbarProps {
-//   onMenuClick: () => void;
-// }
+interface NavbarProps {
+  toggleSidebar: () => void;
+}
 
-export default function Navbar() {
+export default function Navbar({ toggleSidebar }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const LanguageIcon = (
     <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -17,7 +16,7 @@ export default function Navbar() {
   return (
     <nav className="flex items-center justify-between px-3 md:px-20 py-4 bg-white border-b border-slate-100 md:ml-64">
 
-      <button className="md:hidden text-slate-500 hover:text-slate-700 focus:outline-none">
+      <button onClick={toggleSidebar} className="md:hidden text-slate-500 hover:text-slate-700 focus:outline-none">
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
