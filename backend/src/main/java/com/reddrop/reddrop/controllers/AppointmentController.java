@@ -25,7 +25,7 @@ import java.util.UUID;
 public class AppointmentController {
     private final AppointmentService appointmentService;
 
-    @RequestMapping("/eligibility-check")
+    @PostMapping("/eligibility-check")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<EligibilityResultResponse> checkEligibility(@AuthenticationPrincipal AuthenticatedUser me, @Valid @RequestBody EligibilityQuestionnaireRequest request){
         return ResponseEntity.ok(appointmentService.check(me.getId(),request));
@@ -66,7 +66,7 @@ public class AppointmentController {
     }
 
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
-    @GetMapping("/center/{centerId}/no-show")
+    @GetMapping("/center/{centerId}/overdue")
     public ResponseEntity<List<AppointmentResponse>> appointmentsPendingNoShow(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId){
         return ResponseEntity.ok(appointmentService.appointmentsPendingNoShow(me.getId(),me.getRole(),centerId));
     }
