@@ -12,9 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public record AppointmentResponse(UUID id, UUID userId, String donorName, String donorEmail, String donorPhone, BloodType bloodType,
+public record AppointmentResponse(UUID id, UUID userId, String donorName, String donorEmail, String donorPhoneNumber, BloodType donorBloodType,
                                   UUID centerId, String centerName, String centerCity, String centerAddress,
-                                  UUID slotId, Instant scheduledDateAndTime, Instant slotEndsAt, AppointmentStatus donationStatus,
+                                  UUID slotId, Instant scheduledDateAndTime, Instant slotEndsAt, AppointmentStatus currentDonationStatus,
                                   String validatedByName, Instant validatedAt, Instant createdAt) {
 
     public static AppointmentResponse from(Appointment appointment){

@@ -6,9 +6,9 @@ import jakarta.validation.constraints.NotNull;
 
 public record EligibilityQuestionnaireRequest(
         @NotNull @Min(30) @Max(250) int weightKg,
-        @NotNull boolean recentlyTattoo,
-        @NotNull boolean currentlySick,
-        @NotNull boolean pregnantOrRecentChildBirth,
+        @NotNull boolean recentTattooOrPiercing,
+        @NotNull boolean currentIllnessOrFever,
+        @NotNull boolean pregnantOrRecentChildbirth,
         @NotNull boolean takingDisqualifyingMedication,
-        @NotNull boolean recentlySurgery) {
+        @NotNull boolean surgeryInLastSixMonths) {
 }

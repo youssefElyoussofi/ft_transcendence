@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public record SlotResponse(UUID slotId, UUID centerId, String centerName, Instant startsAt, Instant endsAt,
+public record SlotResponse(UUID id, UUID centerId, String centerName, Instant startsAt, Instant endsAt,
                            int capacity, int bookedCount, int remainingSeats, boolean full) {
 
     public static SlotResponse from(Slot slot){
