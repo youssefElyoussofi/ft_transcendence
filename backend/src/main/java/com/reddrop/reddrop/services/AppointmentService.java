@@ -49,10 +49,12 @@ public class AppointmentService {
         return AppointmentResponse.from(pending);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public EligibilityResultResponse check(UUID donorId, EligibilityQuestionnaireRequest request) {
-        List<String> failed = eligibilityRuleEngine.evaluate(userService.getEntity(donorId),request);
-        return new EligibilityResultResponse(failed.isEmpty(),failed);
+        List<String> failedList = eligibilityRuleEngine.evaluate(userService.getEntity(donorId),request);
+        if (!failedList.isEmpty())
+            throw new NotEligibleException(failedList);
+        return new EligibilityResultResponse(true,failedList);
     }
 
     public void releasePendingSeat(UUID userId) {

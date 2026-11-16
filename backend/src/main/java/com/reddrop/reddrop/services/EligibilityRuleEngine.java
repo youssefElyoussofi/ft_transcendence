@@ -17,7 +17,7 @@ public class EligibilityRuleEngine {
     public List<String> evaluate(User donor, EligibilityQuestionnaireRequest questionnaire){
         List<String> failed = new ArrayList<>();
 
-        if (donor.isEligibleOnCooldown(Instant.now()))
+        if (!donor.isEligibleOnCooldown(Instant.now()))
             failed.add("WITHIN_COOLDOWN");
 
         int Age = Period.between(donor.getDateOfBirth(),LocalDate.now()).getYears();

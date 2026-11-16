@@ -9,8 +9,6 @@ import java.util.List;
  * failed rule code (not just the first one) so the donor sees the full picture.
  */
 public class NotEligibleException extends ApiException {
-    private static final long serialVersionUID = 1L;
-
 
     public NotEligibleException(List<String> failedRules) {
 
