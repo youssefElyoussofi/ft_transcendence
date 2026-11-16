@@ -1,5 +1,4 @@
-import Sidebar from "../../shared_components/layouts/Sidebar";
-import Navbar from "../../shared_components/layouts/NavbarB";
+import SideNav from "../../shared_components/layouts/SideNav";
 import Table from "../../shared_components/base/Table";
 import Button from "../../shared_components/base/Button";
 
@@ -7,9 +6,8 @@ export default function Appointment() {
 
 
     return (
+        <SideNav>
         <div className="min-h-screen bg-slate-50">
-            <Navbar></Navbar>
-            <Sidebar></Sidebar>
             <div className="md:ml-64 p-8">
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
@@ -40,5 +38,6 @@ export default function Appointment() {
                     </Table>
             </div>
         </div>
+        </SideNav>
     )
 }
