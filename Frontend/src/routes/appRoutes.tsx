@@ -20,6 +20,8 @@ import MainLayout from "../shared_components/layouts/MainLayout";
 import Profile from "../pages/donor/ProfilePage";
 import CentersAdmin from "../pages/admin/centers";
 import UsersBoard from "../pages/admin/users";
+import CancelAppointmentDialog from "../dialog/cancelAppointment";
+import ConfirmDonation from "../dialog/confirmDonation";
 
 export default function AppRoutes()
 {
@@ -45,6 +47,9 @@ export default function AppRoutes()
                 <Route path="/profile" element={<Profile/>}></Route>
                 <Route path="/centersAdmin" element={<CentersAdmin/>}></Route>
                 <Route path="/users" element={<UsersBoard/>}></Route>
+                <Route path="/cancel_appointment" element={<CancelAppointmentDialog/>}></Route>
+                <Route path="/confirm_donation" element={<ConfirmDonation/>}></Route>
+
 
                 {/* <Route path="/chr" element={<OutcomesChart/>}></Route> */}
                 {/* <Route path="/privacyPolicy" element={<PrivacyPolicy/>}></Route>
