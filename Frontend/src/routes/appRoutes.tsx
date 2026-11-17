@@ -20,8 +20,12 @@ import MainLayout from "../shared_components/layouts/MainLayout";
 import Profile from "../pages/donor/ProfilePage";
 import CentersAdmin from "../pages/admin/centers";
 import UsersBoard from "../pages/admin/users";
-import CancelAppointmentDialog from "../dialog/cancelAppointment";
-import ConfirmDonation from "../dialog/confirmDonation";
+import CancelAppointmentDialog from "../dialog/dialog_msg/cancelAppointment";
+import ConfirmDonation from "../dialog/dialog_msg/confirmDonation";
+import EditUser from "../dialog/dialog_forms/Edit_user";
+import AddCenter from "../dialog/dialog_forms/Add_center";
+import EditCenter from "../dialog/dialog_forms/Edit_center";
+import AddUser from "../dialog/dialog_forms/Add_user";
 
 export default function AppRoutes()
 {
@@ -49,6 +53,12 @@ export default function AppRoutes()
                 <Route path="/users" element={<UsersBoard/>}></Route>
                 <Route path="/cancel_appointment" element={<CancelAppointmentDialog/>}></Route>
                 <Route path="/confirm_donation" element={<ConfirmDonation/>}></Route>
+                <Route path="/edit_user" element={<EditUser/>}></Route>
+                <Route path="/add_center" element={<AddCenter/>}></Route>
+                <Route path="/edit_center" element={<EditCenter/>}></Route>
+                <Route path="/add_user" element={<AddUser/>}></Route>
+
+
 
 
                 {/* <Route path="/chr" element={<OutcomesChart/>}></Route> */}
