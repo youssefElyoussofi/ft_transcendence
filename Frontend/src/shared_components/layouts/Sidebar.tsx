@@ -66,10 +66,7 @@ export default function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
                         </div>
                         <span className="font-bold text-lg text-slate-900">RedDeop</span>
                     </div>
-                    <button
-                        onClick={toggleSidebar}
-                        className="md:hidden  flex items-center justify-center w-8 h-8 text-gray-400 bg-transparent rounded-md hover:bg-gray-700 hover:text-white transition-colors focus:outline-none"
-                        aria-label="Close sidebar">
+                    <button onClick={toggleSidebar} className="md:hidden  flex items-center justify-center w-8 h-8 text-gray-400 bg-transparent rounded-md hover:bg-gray-700 hover:text-white transition-colors focus:outline-none" aria-label="Close sidebar">
                         <span className="font-bold text-3xl ">X</span>
                     </button>
                 </div>
@@ -77,9 +74,7 @@ export default function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
                 <nav className="">
                     {
                         topMenu.map((item) => (
-                            <button key={item.title}
-                                onClick={() => setAchtiveItem(item.title)} type="button"
-                                className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
+                            <button key={item.title} onClick={() => setAchtiveItem(item.title)} type="button" className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
                                 <span className={activeItem === item.title ? "text-brand-700" : "text-slate-500"}>
                                     {item.icon}
                                 </span>{item.title}</button>
@@ -91,9 +86,7 @@ export default function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
                 <nav>
                     {
                         staffMenu.map((item) => (
-                            <button key={item.title} onClick={() => setAchtiveItem(item.title)} type="button"
-                                className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
-                                <span>{item.icon}</span>
+                            <button key={item.title} onClick={() => setAchtiveItem(item.title)} type="button" className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}> <span>{item.icon}</span>
                                 {item.title}
                             </button>
                         ))
@@ -105,9 +98,7 @@ export default function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
                 <nav>
                     {
                         Administration.map((item) => (
-                            <button key={item.title} type="button" onClick={() => setAchtiveItem(item.title)}
-                                className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
-                                <span>{item.icon}</span>
+                            <button key={item.title} type="button" onClick={() => setAchtiveItem(item.title)} className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}> <span>{item.icon}</span>
                                 {item.title}
                             </button>
                         ))

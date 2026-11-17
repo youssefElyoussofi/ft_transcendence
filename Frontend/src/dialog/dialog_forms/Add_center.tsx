@@ -6,7 +6,7 @@ export default function AddCenter() {
         <div className="bg-slate-100 min-h-screen pt-36 px-10 md:px-44 lg:px-64">
             <Card className="px-5 py-3 mx-auto flex flex-col gap-5">
                 <div className="flex justify-between items-center">
-                    <span className="text-xl font-bold text-slate-800">Edit</span>
+                    <span className="text-xl font-bold text-slate-800">Add</span>
                     <Button version="secondary" className="px-3! py-2!">
                         <span className="text-slate-800">X</span>
                     </Button>

@@ -1,5 +1,3 @@
-import Sidebar from "../../shared_components/layouts/Sidebar";
-import Navbar from "../../shared_components/layouts/NavbarB";
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
 import SideNav from "../../shared_components/layouts/SideNav";
@@ -56,6 +54,7 @@ export default function Booking() {
             scrollContainerRef.current.scrollBy({ left: 250, behavior: 'smooth' });
         }
     };
+    
     return (
         <SideNav>
             <div className="min-h-screen bg-slate-50">
@@ -114,12 +113,12 @@ export default function Booking() {
                                     <div ref={scrollContainerRef} className="flex flex-row gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden ">
 
                                         {daysData.map((items) => (
-                                            <div key={items.id} onClick={() => setSelectedDate(items.id)} className="shrink-0">
-                                                <Button version={selectedDate === items.id ? "primary" : "secondary"} className={"flex flex-col min-w-20 text-slate-800 "}>
+                                                <Button key={items.id} onClick={() => setSelectedDate(items.id)} version={selectedDate === items.id ? "primary" : "secondary"} className={"flex flex-col min-w-20 text-slate-800 "}>
                                                     <span>{items.dayName}</span>
                                                     <span>{items.dayNum}</span>
                                                     <span>{items.month}</span>
-                                                </Button></div>))}
+                                                </Button>
+                                            ))}
                                     </div>
                                     <button onClick={scrollRight} className="md:flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
                                         <svg className="w-4 h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -132,12 +131,10 @@ export default function Booking() {
                                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mt-2">
                                         {
                                             dataTime.map((items) => (
-                                                <div className="" key={items.timee} onClick={() => setSelectedTime(items.timee)}>
-                                                    <Button version="secondary" className={selectedTime === items.timee ? "flex flex-col items-start lg:items-center border border-brand-500! bg-brand-100! w-full" : "flex flex-col items-start lg:items-center w-full"}>
+                                                    <Button key={items.timee} onClick={() => setSelectedTime(items.timee)} version="secondary" className={selectedTime === items.timee ? "flex flex-col items-start lg:items-center border border-brand-500! bg-brand-100! w-full" : "flex flex-col items-start lg:items-center w-full"}>
                                                         <span className="font-bold  text-slate-800">{items.timee}</span>
                                                         <span className="text-slate-400 text-sm">{items.places}</span>
                                                     </Button>
-                                                </div>
                                             ))
                                         }
 

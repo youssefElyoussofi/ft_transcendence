@@ -1,6 +1,7 @@
+import type { HTMLAttributes } from "react";
 import type React from "react";
 
-interface CardProps extends React.HtmlHTMLAttributes<HTMLDivElement>
+interface CardProps extends HTMLAttributes<HTMLDivElement>
 {
     children : React.ReactNode;
     version? : "default" | "bordered" | "feature" | "custom";
