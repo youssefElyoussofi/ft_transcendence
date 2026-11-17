@@ -6,6 +6,15 @@ import SideNav from "../../shared_components/layouts/SideNav";
 import { useState } from "react";
 
 export default function Profile() {
+      const LANG_OPTIONS = [
+        { value: 'en', label: 'English' },
+        { value: 'fr', label: 'Français' },
+        { value: 'ar', label: 'Arab' }
+    ]
+     const BLOOD_OPTIONS = [
+        { value: 'A_POS', label: 'A+' },
+        { value: 'B_NEG', label: 'B-' },
+    ]
     const [blood, setBlood] = useState("A+")
     const [lang, setLang] = useState("English")
     return (
@@ -49,11 +58,11 @@ export default function Profile() {
 
                                 <div>
                                     <label className="text-sm font-bold text-slate-600">Blood type</label>
-                                    <Dropdown options={["A+", "B+"]} value={blood} changement={(blood) => setBlood(blood)} className="w-full"></Dropdown>
+                                    <Dropdown options={BLOOD_OPTIONS} value={blood} changement={(blood) => setBlood(blood)} className="w-full"></Dropdown>
                                 </div>
                                 <div>
                                     <label className="text-sm font-bold text-slate-600">Preffered language</label>
-                                    <Dropdown value={lang} changement={(newLang) => setLang(newLang)} options={["English", "Francais", "Arab"]} className="w-full"></Dropdown>
+                                    <Dropdown value={lang} changement={(newLang) => setLang(newLang)} options={LANG_OPTIONS} className="w-full"></Dropdown>
                                 </div>
                             </div>
                             <Button version="primary" className="mt-5">Save</Button>

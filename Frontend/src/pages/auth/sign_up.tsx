@@ -4,6 +4,15 @@ import Dropdown from "../../shared_components/base/DropDwon"
 import { useState } from "react";
 
 export default function SignUp() {
+      const LANG_OPTIONS = [
+        { value: 'en', label: 'English' },
+        { value: 'fr', label: 'Français' },
+        { value: 'ar', label: 'Arab' }
+    ]
+     const BLOOD_OPTIONS = [
+        { value: 'A_POS', label: 'A+' },
+        { value: 'B_NEG', label: 'B-' },
+    ]
     const [blood, setBlood] = useState("A+")
     const [lang, setLang] = useState("English")
     return (
@@ -73,11 +82,11 @@ export default function SignUp() {
                         </div>
                         <div>
                             <label htmlFor="" className="text-sm font-medium text-slate-700">Blood type</label>
-                            <Dropdown options={["A+", "B+"]} value={blood} changement={(blood) => setBlood(blood)} className="w-full"></Dropdown>
+                            <Dropdown options={BLOOD_OPTIONS} value={blood} changement={(blood) => setBlood(blood)} className="w-full"></Dropdown>
                         </div>
                         <div>
                             <label htmlFor="" className="text-sm font-medium text-slate-700">Preffered language</label>
-                            <Dropdown value={lang} changement={(newLang) => setLang(newLang)} options={["English", "Francais", "Arab"]} className="w-full"></Dropdown>
+                            <Dropdown value={lang} changement={(newLang) => setLang(newLang)} options={LANG_OPTIONS} className="w-full"></Dropdown>
                         </div>
                         <Button type="submit" version="primary" className="w-full mt-3 md:col-span-2">Create account</Button>
                     </form>

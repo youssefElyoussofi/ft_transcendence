@@ -4,20 +4,25 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
   version?: 'primary' | 'secondary' | 'danger' | 'delete' | 'custom';
   v_size?: 'sm' | 'md' | 'lg';
+  busy?: boolean;
 }
 
 export default function Button({ 
   children,
   version = 'primary', 
   v_size = 'md', 
-  className = ''
+  className = '',
+  busy = false,
+  type = 'button',
+  disabled,
+  ...rest
 }: ButtonProps) {
   
   const baseStyles = "font-semibold rounded-xl transition-colors duration-200 cursor-pointer flex items-center justify-center";
 
   const colorsV = {
     primary: "bg-brand-600 text-white shadow-lg shadow-brand-600/40 hover:bg-brand-700",
-    secondary: "bg-white text-ink border text-slate-800  border-slate-200 hover:bg-brand-50",
+    secondary: "bg-white border text-slate-800  border-slate-200 hover:bg-brand-50",
     danger: "bg-red-600 text-white hover:bg-red-700",
     delete : "bg-surface-2 text-brand-600 border  border-slate-200 hover:bg-brand-100",
     custom : "bg-surface-2 border  border-slate-200 hover:bg-brand-50"
@@ -30,10 +35,9 @@ export default function Button({
   };
 
   return (
-    <button
-      className={`${baseStyles} ${colorsV[version]} ${sizes[v_size]} ${className}`}
-    >
-      {children}
+    <button type={type} disabled={disabled || busy} aria-busy={busy}
+      className={`${baseStyles} ${colorsV[version]} ${sizes[v_size]} ${className} `} {...rest}>
+        { busy ? '…' : children}
     </button>
   );
 }
