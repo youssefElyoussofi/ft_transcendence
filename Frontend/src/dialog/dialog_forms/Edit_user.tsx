@@ -24,7 +24,6 @@ export default function EditUser() {
     const [blood, setBlood] = useState("A+")
     const [lang, setLang] = useState("English")
     const [role, setRole] = useState("Role1")
-    const [currCenter, setCenter] = useState("Role1")
 
     return (
         <div className="bg-slate-100 min-h-screen pt-36 px-10 md:px-44 lg:px-64">
