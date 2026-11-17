@@ -36,7 +36,7 @@ export default function Dashboard() {
                         <Card version="default" className="p-4 flex flex-col">
                             <div className="flex justify-between">
                                 <span className="text-slate-400">Badges</span>
-                                <div className="flex items-center justify-center w-10 h-10 bg-red-50 rounded-xl text-brand-600 flex-shrink-0">
+                                <div className="flex items-center justify-center w-10 h-10 bg-red-50 rounded-xl text-brand-600 shrink-0">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7.21 15L2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" />
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 12L5.12 2.2" />
@@ -56,7 +56,7 @@ export default function Dashboard() {
                         <span className="font-bold text-xl">Your next appointment</span>
                         <Card version="default" className="p-3 md:p8  mt-5 flex  flex-col md:flex-row justify-between">
                             <div className="flex gap-4 items-center">
-                                <div className="flex items-center justify-center w-10 h-10 bg-red-50full rounded-xl text-brand-600 flex-shrink-0">
+                                <div className="flex items-center justify-center w-10 h-10 bg-red-50full rounded-xl text-brand-600 shrink-0">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" />
