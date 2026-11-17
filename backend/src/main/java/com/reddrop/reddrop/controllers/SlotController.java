@@ -26,8 +26,8 @@ public class SlotController {
 
     @PostMapping("/centers/{centerId}/slots")
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
-    public ResponseEntity<List<SlotResponse> > createSlot(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @Valid @RequestBody CreateSlotRequest request){
-        return ResponseEntity.ok(slotService.createSlot(me.getId(),me.getRole(),centerId,request));
+    public ResponseEntity<List<SlotResponse> > create(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @Valid @RequestBody CreateSlotRequest request){
+        return ResponseEntity.ok(slotService.create(me.getId(),me.getRole(),centerId,request));
     }
 
     @DeleteMapping("/slots/{slotId}")
