@@ -5,8 +5,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.Instant;
 
-public record CreateSlotRequest(@NotNull LocalDate date, @NotNull LocalTime startsAt, @NotNull LocalTime endsAt, @NotNull @Min(1) @Max(50) int capacityPerHour) {
+public record CreateSlotRequest(@NotNull @Future Instant startsAt, @NotNull Instant endsAt, @NotNull @Min(1) @Max(100) Integer capacity) {
 }
