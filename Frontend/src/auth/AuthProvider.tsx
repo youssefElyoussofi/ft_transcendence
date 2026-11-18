@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { api } from '../api'
 import type { User } from '../api/types'
 import { AuthContext } from './useAuth'
+import { setSessionLostHandler } from '../api/http'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
+
+    setSessionLostHandler(() => setUser(null))
     api.auth.me()
       .then(setUser)
       .catch(() => setUser(null))

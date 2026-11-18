@@ -1,7 +1,12 @@
 import { mockApi } from './mock/mockApi'
-// later: import { httpApi } from './httpApi'
-//        export const api: Api = import.meta.env.VITE_API === 'http' ? httpApi : mockApi
+import { httpApi } from './httpApi'
 
-export const api = mockApi
-export type Api = typeof mockApi       // httpApi must satisfy this type: TypeScript tells you what is missing
+export type Api = typeof mockApi
+
+
+const choice = import.meta.env.VITE_API ?? (import.meta.env.DEV ? 'mock' : 'http')
+
+export const isMock = choice !== 'http'
+
+export const api: Api = isMock ? mockApi : httpApi
 export { ApiError } from './errors'
