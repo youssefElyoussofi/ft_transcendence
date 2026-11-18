@@ -55,14 +55,17 @@ public class SlotService {
             throw new BadRequestException("SLOT_END_BEFORE_START",
                     "The slot must end after it starts");
         }
-        if (request.startsAt().isBefore(Instant.now()))
-            throw new BadRequestException("SLOT_PAST","cannot create slot in the past");
+
+        if (slotRepository.existsByCenterIdAndStartsAt(centerId, LocalDateTime.of(slotDate,strictStartAtHour).atZone(zoneId).toInstant())) {
+            throw new ConflictException("SLOT_ALREADY_EXISTS",
+                    "This center already has a slot starting at that time");
+        }
 
         List<Slot> slots = new ArrayList<>();
         for (LocalTime time = strictStartAtHour; time.isBefore(strictEndAtHour); time= time.plusHours(1)){
             Instant start = LocalDateTime.of(slotDate,time).atZone(zoneId).toInstant();
             Instant end = LocalDateTime.of(slotDate,time.plusHours(1)).atZone(zoneId).toInstant();
-            if (slotRepository.existsByStartsAt(start))
+            if (slotRepository.existsByCenterIdAndStartsAt(centerId,start))
                 continue;
             Slot slot = new Slot();
             slot.setStartsAt(start);
@@ -72,8 +75,11 @@ public class SlotService {
             slot.setBookedCount(0);
             slots.add(slot);
         }
-        List<Slot> savedList = slotRepository.saveAll(slots);
-        return SlotResponse.toList(savedList);
+        slotRepository.saveAll(slots);
+        List<Slot> responseSlots = slotRepository.findByCenterIdAndStartsAtBetween(centerId,
+                LocalDateTime.of(slotDate,strictStartAtHour).atZone(zoneId).toInstant(),
+                LocalDateTime.of(slotDate,strictEndAtHour).atZone(zoneId).toInstant());
+        return SlotResponse.toList(responseSlots);
     }
 
     @Transactional
