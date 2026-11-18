@@ -2,6 +2,7 @@ package com.reddrop.reddrop.repositories;
 
 import com.reddrop.reddrop.entities.Slot;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -24,4 +25,8 @@ public interface SlotRepository extends JpaRepository<Slot,UUID> {
 
     @Query("SELECT s FROM Slot s WHERE s.center.id = :centerId AND s.startsAt BETWEEN :start AND :end ORDER BY s.startsAt ASC")
     List<Slot> getSlotsBetween(@Param("centerId") UUID centerId, @Param("start") Instant start, @Param("end") Instant end);
+
+    boolean existsByCenterIdAndStartsAt(UUID centerId,Instant startsAt);
+
+    List<Slot> findByCenterIdAndStartsAtBetween(UUID centerId, Instant startsAt, Instant endsAt);
 }
