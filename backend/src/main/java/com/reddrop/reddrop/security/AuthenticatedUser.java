@@ -22,9 +22,11 @@ public class AuthenticatedUser implements AuthenticatedPrincipal  {
         this.id = id;
         this.email = email;
         this.role = role;
-        this.authorities = twoFactorEnrollmentRequired
-                ? List.of()
-                : List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
+        this.authorities =
+//                twoFactorEnrollmentRequired
+//                ? List.of()
+//                :
+                List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
         this.twoFactorEnrollmentRequired = twoFactorEnrollmentRequired;
     }
 
