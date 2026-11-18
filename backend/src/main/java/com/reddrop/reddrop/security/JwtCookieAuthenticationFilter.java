@@ -62,10 +62,10 @@ public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
                 hold
         );
 
-        if (principal.isTwoFactorEnrollmentRequired() && !allowedBeforeEnrollment(request)) {
-            refuseUntilEnrolled(response);
-            return;
-        }
+//        if (principal.isTwoFactorEnrollmentRequired() && !allowedBeforeEnrollment(request)) {
+//            refuseUntilEnrolled(response);
+//            return;
+//        }
 
         var authentication = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
         authentication.setDetails(

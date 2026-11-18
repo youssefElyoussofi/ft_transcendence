@@ -84,14 +84,13 @@ public class SlotService {
 
     @Transactional
     public void deleteSlot(UUID actorId ,UUID slotId, SystemRole actorRole){
-
         Slot slot = getEntity(slotId);
-        centerService.requireStaffOf(actorId,actorRole,slot.getCenter().getId());
-
+        UUID centerId = slot.getCenter().getId();
+        centerService.requireStaffOf(actorId,actorRole,centerId);
         if (slot.getBookedCount() > 0)
-            throw new ConflictException("SLOT_BOOKED","cannot delete slot have already donors book on it");
-
+            throw new ConflictException("SLOT_HAS_BOOKINGS","cannot delete slot have already donors book on it");
         slotRepository.deleteById(slotId);
+        realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
     }
 
     public List<SlotResponse> generateSlots(UUID actorId,SystemRole actorRole,UUID centerId,GenerateSlotsRequest request){
@@ -141,29 +140,29 @@ public class SlotService {
         return day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY;
     }
 
-    @Transactional
-    public void recordSeatTaken(Slot lockedSlot){
-        if (lockedSlot.isFull())
-            throw new ConflictException("SLOT_FULL", "cannot take seat this slot is already at maximum capacity");
-        lockedSlot.setBookedCount(lockedSlot.getBookedCount() + 1);
-        Slot saved = slotRepository.save(lockedSlot);
-        broadcast(saved);
+    Slot lockForBooking(UUID slotId){
+        return slotRepository.findForUpdateById(slotId).orElseThrow(() -> new NotFoundException("Slot",slotId));
+    }
+
+    Slot getEntity(UUID slotId){
+        return slotRepository.findById(slotId).orElseThrow(() -> new NotFoundException("Slot",slotId));
     }
 
     @Transactional
-    public void recordSeatReleased(Slot lockedSlot){
+    public Slot recordSeatTaken(Slot lockedSlot){
+        lockedSlot.setBookedCount(lockedSlot.getBookedCount() + 1);
+        Slot saved = slotRepository.save(lockedSlot);
+        broadcast(saved);
+        return saved;
+    }
+
+    @Transactional
+    public Slot recordSeatReleased(Slot lockedSlot){
         if (lockedSlot.getBookedCount() > 0)
             lockedSlot.setBookedCount(lockedSlot.getBookedCount() - 1);
         Slot saved = slotRepository.save(lockedSlot);
         broadcast(saved);
-    }
-
-    Slot lockForBooking(UUID slotId){
-        return slotRepository.findForUpdateById(slotId).orElseThrow(() -> new NotFoundException("SLOT_NOT_FOUND",slotId));
-    }
-
-    Slot getEntity(UUID slotId){
-        return slotRepository.findById(slotId).orElseThrow(() -> new NotFoundException("SLOT_NOT_FOUND",slotId));
+        return saved;
     }
 
     void broadcast(Slot slot){
