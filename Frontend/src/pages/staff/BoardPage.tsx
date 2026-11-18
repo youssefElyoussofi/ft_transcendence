@@ -3,7 +3,7 @@ import SideNav from '../../shared_components/layouts/SideNav';
 
 export default function BoardPage() {
     return (
-        <SideNav>
+        
         <div className='min-h-screen bg-slate-50'>
 
             <div className='md:ml-64 p-8'>
@@ -54,6 +54,6 @@ export default function BoardPage() {
                 </div>
             </div>
         </div>
-        </SideNav>
+        
     )
 }

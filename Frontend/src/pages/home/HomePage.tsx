@@ -1,12 +1,9 @@
-import Footer from "../../shared_components/layouts/Footer"
-import Navbar from "../../shared_components/layouts/Navbar"
 import Button from "../../shared_components/base/Button"
 import Card from "../../shared_components/base/Card"
 
 export default function Homepage() {
     return (
         <div className="min-h-screen">
-            <Navbar></Navbar>
             <div className="bg-slate-100 flex flex-col">
                 <div className="w-screen flex flex-row mt-5">
                     <div className="w-max md:w-1/2 p-10 md:p-20">
@@ -115,7 +112,6 @@ export default function Homepage() {
                     </div>
                 </div>
             </div>
-            <Footer></Footer>
         </div>
     )
 }
