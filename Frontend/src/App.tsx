@@ -2,6 +2,7 @@ import { RouterProvider } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
 import { useAuth } from './auth/useAuth'
 import { router } from './routes/router'
+import { NotificationsProvider } from './realtime/NotificationsProvider'
 
 function Gate() {
   const { ready } = useAuth()
@@ -12,7 +13,9 @@ function Gate() {
 export default function App() {
   return (
     <AuthProvider>
-      <Gate />
+      <NotificationsProvider>
+        <Gate />
+      </NotificationsProvider>
     </AuthProvider>
   )
 }
