@@ -4,7 +4,7 @@ import SideNav from "../../shared_components/layouts/SideNav";
 
 export default function Dashboard() {
     return (
-        <SideNav>
+        
             <div className="min-h-screen bg-slate-50">
                 <div className="md:ml-64 p-8">
                     <div className="flex justify-between">
@@ -82,6 +82,6 @@ export default function Dashboard() {
                     </div>
                 </div>
             </div>
-        </SideNav>
+        
     )
 }

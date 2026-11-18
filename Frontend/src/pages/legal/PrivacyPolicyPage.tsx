@@ -4,7 +4,6 @@ import Footer from "../../shared_components/layouts/Footer";
 export default function PrivacyPolicy() {
     return (
         <div>
-            <Navbar></Navbar>
             <div className="min-h-screen bg-slate-50 py-12 px-6">
                 <div className="mb-8 text-center">
                     <h1 className="text-3xl font-extrabold text-slate-900">Privacy Policy</h1>
@@ -97,7 +96,6 @@ export default function PrivacyPolicy() {
                     </div>
                 </div>
             </div>
-            <Footer></Footer>
         </div>
     );
 }

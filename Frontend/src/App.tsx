@@ -1,11 +1,18 @@
-import AppRoutes from "./routes/appRoutes"
-// import Not_Found from "./pages"
+import { RouterProvider } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthProvider'
+import { useAuth } from './auth/useAuth'
+import { router } from './routes/router'
 
-export default function App()
-{
+function Gate() {
+  const { ready } = useAuth()
+  if (!ready) return <div className="min-h-screen grid place-items-center text-slate-400">Loading…</div>
+  return <RouterProvider router={router} />
+}
+
+export default function App() {
   return (
-    <AppRoutes></AppRoutes>
-    // <Dropdown options={["test1", "test2", "test3"]}/>
-    // <Dropdown></Dropdown>
-  );
+    <AuthProvider>
+      <Gate />
+    </AuthProvider>
+  )
 }

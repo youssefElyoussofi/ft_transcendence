@@ -4,7 +4,7 @@ import Button from '../../shared_components/base/Button'
 
 export default function StockPage() {
     return (
-        <SideNav>
+        
             <div className='min-h-screen bg-slate-50'>
                 <div className='md:ml-64 p-8 '>
                     <div className='flex flex-col md:flex-row justify-between'>
@@ -146,6 +146,6 @@ export default function StockPage() {
                     </div>
                 </div>
             </div>
-        </SideNav>
+        
     )
 }

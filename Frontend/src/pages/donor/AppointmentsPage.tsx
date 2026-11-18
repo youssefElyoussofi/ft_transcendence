@@ -6,7 +6,7 @@ export default function Appointment() {
 
 
     return (
-        <SideNav>
+        
         <div className="min-h-screen bg-slate-50">
             <div className="md:ml-64 p-8">
                 <div className="flex flex-row justify-between">
@@ -38,6 +38,6 @@ export default function Appointment() {
                     </Table>
             </div>
         </div>
-        </SideNav>
+        
     )
 }

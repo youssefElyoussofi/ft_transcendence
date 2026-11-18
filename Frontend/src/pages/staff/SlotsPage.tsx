@@ -6,7 +6,7 @@ import Table from "../../shared_components/base/Table"
 import SideNav from "../../shared_components/layouts/SideNav"
 export default function Slots() {
     return (
-        <SideNav>
+        
             <div className="min-h-screen bg-slate-100">
                 <div className="md:ml-64 p-8">
                     <div className="flex flex-col">
@@ -155,6 +155,6 @@ export default function Slots() {
                     </div>
                 </div>
             </div>
-        </SideNav>
+        
     )
 }

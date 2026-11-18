@@ -1,7 +1,6 @@
 
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
-import SideNav from "../../shared_components/layouts/SideNav";
 
 import { useState } from "react";
 
@@ -11,7 +10,6 @@ export default function CentersAdmin() {
         { id: 1, name: "Youssef Benali", email: "staff.rabat@reddrop.ma" }
     ];
     return (
-        <SideNav>
             <div className="min-h-screen bg-slate-50">
                 <div className="md:ml-64 p-8">
                     <div className="flex justify-between">
@@ -130,6 +128,5 @@ export default function CentersAdmin() {
                 </div>
 
             </div>
-        </SideNav>
     )
 }
