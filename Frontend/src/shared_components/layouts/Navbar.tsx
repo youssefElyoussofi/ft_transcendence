@@ -31,8 +31,8 @@ const LanguageIcon = (
       <div className="flex items-center gap-1.5 md:gap-3">
         <Dropdown value={lang} changement={(newLang) => setLang(newLang)} icon={LanguageIcon} options={LANG_OPTIONS}></Dropdown>
 
-        <Link to="/signin"><Button version="secondary" className="hidden md:inline-flex" v_size="md">Sign in</Button></Link>
-        <Button version="primary">Sign up</Button>
+        <Link to="/auth/login"><Button version="secondary" className="hidden md:inline-flex" v_size="md">Sign in</Button></Link>
+        <Link to="/auth/register"><Button version="primary">Sign up</Button></Link>
 
       </div>
     </nav>
