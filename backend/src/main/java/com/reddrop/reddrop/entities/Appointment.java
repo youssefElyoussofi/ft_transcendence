@@ -46,7 +46,7 @@ public class Appointment {
     private Slot slot;
 
     @Column(name = "scheduled_date_and_time")
-    private Instant scheduledDateAndTime;
+    private Instant scheduledAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "current_donation_status")

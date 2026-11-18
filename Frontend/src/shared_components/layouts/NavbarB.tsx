@@ -1,12 +1,16 @@
-
 import Dropdown from "../base/DropDwon"
 import { useState } from "react";
 
-// interface NavbarProps {
-//   onMenuClick: () => void;
-// }
+interface NavbarProps {
+  toggleSidebar: () => void;
+}
 
-export default function Navbar() {
+export default function Navbar({ toggleSidebar }: NavbarProps) {
+    const LANG_OPTIONS = [
+        { value: 'en', label: 'English' },
+        { value: 'fr', label: 'Français' },
+        { value: 'ar', label: 'Arab' }
+    ]
   const [isOpen, setIsOpen] = useState(false)
   const LanguageIcon = (
     <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -17,7 +21,7 @@ export default function Navbar() {
   return (
     <nav className="flex items-center justify-between px-3 md:px-20 py-4 bg-white border-b border-slate-100 md:ml-64">
 
-      <button className="md:hidden text-slate-500 hover:text-slate-700 focus:outline-none">
+      <button onClick={toggleSidebar} className="md:hidden text-slate-500 hover:text-slate-700 focus:outline-none">
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
@@ -28,7 +32,7 @@ export default function Navbar() {
       </div>
 
       <div className="flex items-center gap-1.5 md:gap-3">
-        <Dropdown value={lang} changement={(newLang) => setLang(newLang)} icon={LanguageIcon} options={["English", "Francais", "Arab"]}></Dropdown>
+        <Dropdown value={lang} changement={(newLang) => setLang(newLang)} icon={LanguageIcon} options={LANG_OPTIONS}></Dropdown>
         <div className="relative flex items-center justify-center  px-3 py-2 border border-slate-300 hover:bg-slate-50 rounded-lg">
           <button onClick={() => setIsOpen(!isOpen)}>
             <svg className="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

@@ -10,17 +10,17 @@ import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.AppointmentStatus;
 import com.reddrop.reddrop.enums.NotificationCategory;
-import com.reddrop.reddrop.exceptions.BadRequestException;
-import com.reddrop.reddrop.exceptions.ConflictException;
-import com.reddrop.reddrop.exceptions.NotEligibleException;
+import com.reddrop.reddrop.enums.SystemRole;
+import com.reddrop.reddrop.exceptions.*;
 import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
 import com.reddrop.reddrop.repositories.AppointmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
+import java.time.*;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -32,11 +32,29 @@ public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final NotificationService notificationService;
     private final RealtimeEventPublisher realtimeEventPublisher;
+    private final CenterService centerService;
+    public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
-    @Transactional(readOnly = true)
+    @Transactional
+    public List<AppointmentResponse> getAllAppointments(UUID donorId){
+        List<Appointment> appointments = appointmentRepository.findByUser_IdOrderByScheduledAtDesc(donorId);
+        return AppointmentResponse.toList(appointments);
+    }
+
+    @Transactional
+    public AppointmentResponse getPendingAppointment(UUID donorId){
+        Appointment pending = appointmentRepository.findByUser_IdAndAppointmentStatus(donorId,AppointmentStatus.PENDING_WAITING_FOR_DONOR).orElse(null);
+        if (pending == null)
+            return null;
+        return AppointmentResponse.from(pending);
+    }
+
+    @Transactional
     public EligibilityResultResponse check(UUID donorId, EligibilityQuestionnaireRequest request) {
-        List<String> failed = eligibilityRuleEngine.evaluate(userService.getEntity(donorId),request);
-        return new EligibilityResultResponse(failed.isEmpty(),failed);
+        List<String> failedList = eligibilityRuleEngine.evaluate(userService.getEntity(donorId),request);
+        if (!failedList.isEmpty())
+            throw new NotEligibleException(failedList);
+        return new EligibilityResultResponse(true,failedList);
     }
 
     public void releasePendingSeat(UUID userId) {
@@ -67,7 +85,7 @@ public class AppointmentService {
         appointment.setAppointmentStatus(AppointmentStatus.PENDING_WAITING_FOR_DONOR);
         appointment.setUser(donor);
         appointment.setCenter(lockedSlot.getCenter());
-        appointment.setScheduledDateAndTime(lockedSlot.getStartsAt());
+        appointment.setScheduledAt(lockedSlot.getStartsAt());
         appointment.setCreatedAt(Instant.now());
         Appointment saved = appointmentRepository.save(appointment);
 
@@ -81,4 +99,69 @@ public class AppointmentService {
 
         return appointmentResponse;
     }
+
+    @Transactional
+    public AppointmentResponse cancel(UUID appointmentId,UUID donorId){
+        Appointment appointment = appointmentRepository.findByIdAndUser_Id(appointmentId,donorId)
+                .orElseThrow(() -> new NotFoundException("APPOINTMENT_NOT_FOUND","appointment not found or you do not have permission to view it"));
+        if (!appointment.isPending())
+            throw new  ForbiddenException("APPOINTMENT_NOT_PENDING","you can cancel only pending appointment");
+        appointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
+        Appointment saved = appointmentRepository.save(appointment);
+        AppointmentResponse response = AppointmentResponse.from(saved);
+
+        Slot lockedSlot = slotService.lockForBooking(appointment.getSlot().getId());
+        slotService.recordSeatReleased(lockedSlot);
+
+        notificationService.notify(appointment.getUser(),NotificationCategory.APPOINTMENT_CANCELLED,"Appointment canceled",appointment.getCenter().getCenterName());
+        realtimeEventPublisher.appointmentChanged(appointment.getCenter().getId(), response);
+        realtimeEventPublisher.analyticsChanged(appointment.getCenter().getId());
+
+        return response;
+    }
+
+    @Transactional
+    public List<AppointmentResponse> appointmentsDayForCenter(UUID actorId, SystemRole actorRole, UUID centerId, LocalDate day){
+       centerService.requireStaffOf(actorId,actorRole,centerId);
+
+       Instant start = day.atStartOfDay().atZone(zoneId).toInstant();
+       Instant end = day.plusDays(1).atStartOfDay(zoneId).toInstant();
+
+       List<Appointment> appointments = appointmentRepository.findByCenter_IdAndScheduledAtBetweenOrderByScheduledAtAsc(centerId,start,end);
+       return AppointmentResponse.toList(appointments);
+    }
+
+    @Transactional
+    public List<AppointmentResponse> appointmentsPendingNoShow(UUID actorId,SystemRole actorRole,UUID centerId){
+        centerService.requireStaffOf(actorId,actorRole,centerId);
+
+        List<Appointment> appointments = appointmentRepository.findByCenter_IdAndAppointmentStatusAndScheduledAtBeforeOrderByScheduledAtAsc(centerId,
+                 AppointmentStatus.PENDING_WAITING_FOR_DONOR,Instant.now());
+        return AppointmentResponse.toList(appointments);
+    }
+
+    @Transactional
+    public AppointmentResponse markNoShow(UUID appointmentId,UUID actorId,SystemRole actorRole){
+        Appointment lockedAppointment = lockForUpdate(appointmentId);
+         centerService.requireStaffOf(actorId,actorRole,lockedAppointment.getCenter().getId());
+        if (!lockedAppointment.isPending())
+            throw new ConflictException("APPOINTMENT_NOT_PENDING","only pending appointment can be marked no-show");
+        if (lockedAppointment.getScheduledAt().isAfter(Instant.now()))
+            throw new ConflictException("APPOINTMENT_NOT_PAST_YET","cannot mark incoming appointment no-show");
+        lockedAppointment.setAppointmentStatus(AppointmentStatus.DONOR_DID_NOT_SHOW_UP);
+        Appointment saved = appointmentRepository.save(lockedAppointment);
+        AppointmentResponse response = AppointmentResponse.from(saved);
+
+        notificationService.notify(saved.getUser(), NotificationCategory.APPOINTMENT_NO_SHOW, "notification.APPOINTMENT_NO_SHOW", saved.getCenter().getCenterName());
+        realtimeEventPublisher.appointmentChanged(saved.getCenter().getId(), response);
+        realtimeEventPublisher.analyticsChanged(saved.getCenter().getId());
+
+        return response;
+    }
+
+    @Transactional
+    public Appointment lockForUpdate(UUID appointmentId){
+        return appointmentRepository.findForUpdateById(appointmentId).orElseThrow(() -> new NotFoundException("APPOINTMENT_NOT_FOUND",appointmentId));
+    }
+
 }

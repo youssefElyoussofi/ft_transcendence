@@ -8,11 +8,13 @@ import com.reddrop.reddrop.enums.AppointmentStatus;
 import com.reddrop.reddrop.enums.BloodType;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
-public record AppointmentResponse(UUID id, UUID userId, String donorName, String donorEmail, String donorPhone, BloodType bloodType,
+public record AppointmentResponse(UUID id, UUID userId, String donorName, String donorEmail, String donorPhoneNumber, BloodType donorBloodType,
                                   UUID centerId, String centerName, String centerCity, String centerAddress,
-                                  UUID slotId, Instant scheduledDateAndTime, Instant slotEndsAt, AppointmentStatus donationStatus,
+                                  UUID slotId, Instant scheduledDateAndTime, Instant slotEndsAt, AppointmentStatus currentDonationStatus,
                                   String validatedByName, Instant validatedAt, Instant createdAt) {
 
     public static AppointmentResponse from(Appointment appointment){
@@ -25,5 +27,14 @@ public record AppointmentResponse(UUID id, UUID userId, String donorName, String
                 donor.getBloodType(),center.getId(), center.getCenterName(), center.getCenterCityLocation(), center.getPhysicalAddress(),
                 slot.getId(),slot.getStartsAt(),slot.getEndsAt(),appointment.getAppointmentStatus(),appointment.getValidatedByUser().getName(),
                 appointment.getValidatedAt(),appointment.getCreatedAt());
+    }
+
+    public static List<AppointmentResponse> toList(List<Appointment> appointments){
+        List<AppointmentResponse> appointmentResponseList = new ArrayList<>(appointments.size());
+        for (Appointment appointment : appointments){
+            appointmentResponseList.add(AppointmentResponse.from(appointment));
+        }
+
+        return appointmentResponseList;
     }
 }

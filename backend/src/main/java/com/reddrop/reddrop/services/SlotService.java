@@ -157,12 +157,11 @@ public class SlotService {
     }
 
     @Transactional
-    public Slot recordSeatReleased(Slot lockedSlot){
+    public void recordSeatReleased(Slot lockedSlot){
         if (lockedSlot.getBookedCount() > 0)
             lockedSlot.setBookedCount(lockedSlot.getBookedCount() - 1);
         Slot saved = slotRepository.save(lockedSlot);
         broadcast(saved);
-        return saved;
     }
 
     void broadcast(Slot slot){

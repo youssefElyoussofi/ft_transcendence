@@ -51,7 +51,7 @@ public class SlotController {
         return slotService.listBookable(centerId);
     }
 
-    @GetMapping("centers/{centerId}/slots/manage?from=&to=")
+    @GetMapping("centers/{centerId}/slots/manage")
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     public List<SlotResponse> getSlotsForManagement(@AuthenticationPrincipal AuthenticatedUser me,
                                                     @PathVariable UUID centerId,

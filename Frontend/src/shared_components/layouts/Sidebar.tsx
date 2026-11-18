@@ -1,7 +1,11 @@
-// import { title } from "process";
 import { useState } from "react";
 
-export default function Sidebar() {
+interface SidebarProps {
+    isOpen: boolean;
+    toggleSidebar: () => void;
+}
+
+export default function Sidebar({ isOpen, toggleSidebar }: SidebarProps) {
     const [activeItem, setAchtiveItem] = useState("Today")
     const topMenu = [
         {
@@ -52,21 +56,25 @@ export default function Sidebar() {
         }
     ]
     return (
-        <aside className="hidden md:flex flex-col justify-between bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0">
-            <div className="px-3">
 
-                <div className="flex items-center gap-3 px-6 py-6">
-                    <div className="flex items-center justify-center rounded-lg sha bg-brand-500 w-8 h-8 text-white">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" /></svg>
+        <aside className={`flex flex-col justify-between z-10 bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0 ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+            <div className="px-3">
+                <div className="flex items-center px-6 py-6 justify-between">
+                    <div className="flex gap-2">
+                        <div className="flex items-center justify-center rounded-lg sha bg-brand-500 w-8 h-8 text-white">
+                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" /></svg>
+                        </div>
+                        <span className="font-bold text-lg text-slate-900">RedDeop</span>
                     </div>
-                    <span className="font-bold text-lg text-slate-900">RedDeop</span>
+                    <button onClick={toggleSidebar} className="md:hidden  flex items-center justify-center w-8 h-8 text-gray-400 bg-transparent rounded-md hover:bg-gray-700 hover:text-white transition-colors focus:outline-none" aria-label="Close sidebar">
+                        <span className="font-bold text-3xl ">X</span>
+                    </button>
                 </div>
+
                 <nav className="">
                     {
                         topMenu.map((item) => (
-                            <button key={item.title}
-                                onClick={() => setAchtiveItem(item.title)} type="button"
-                                className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
+                            <button key={item.title} onClick={() => setAchtiveItem(item.title)} type="button" className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
                                 <span className={activeItem === item.title ? "text-brand-700" : "text-slate-500"}>
                                     {item.icon}
                                 </span>{item.title}</button>
@@ -78,9 +86,7 @@ export default function Sidebar() {
                 <nav>
                     {
                         staffMenu.map((item) => (
-                            <button key={item.title} onClick={() => setAchtiveItem(item.title)} type="button"
-                                className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
-                                <span>{item.icon}</span>
+                            <button key={item.title} onClick={() => setAchtiveItem(item.title)} type="button" className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}> <span>{item.icon}</span>
                                 {item.title}
                             </button>
                         ))
@@ -92,9 +98,7 @@ export default function Sidebar() {
                 <nav>
                     {
                         Administration.map((item) => (
-                            <button key={item.title} type="button" onClick={() => setAchtiveItem(item.title)}
-                                className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}>
-                                <span>{item.icon}</span>
+                            <button key={item.title} type="button" onClick={() => setAchtiveItem(item.title)} className={`w-full flex items-center px-6 py-3 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-50 hover:rounded-xl gap-1.5 ${activeItem === item.title ? "text-brand-700! bg-red-50/50 border-brand-500 rounded-xl" : ""}`}> <span>{item.icon}</span>
                                 {item.title}
                             </button>
                         ))

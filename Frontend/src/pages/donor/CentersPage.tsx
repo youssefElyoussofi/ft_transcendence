@@ -1,29 +1,34 @@
-import Sidebar from "../../shared_components/layouts/Sidebar";
-import Navbar from "../../shared_components/layouts/NavbarB";
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
-import { useState } from "react";
+import SideNav from "../../shared_components/layouts/SideNav";
 
-export default function CentersAdmin() {
-    const [currFlag, setFlag] = useState(false)
-    const staffList = [
-        { id: 1, name: "Youssef Benali", email: "staff.rabat@reddrop.ma" }
-    ];
+export default function Centers() {
     return (
+        
         <div className="min-h-screen bg-slate-50">
-            <Navbar></Navbar>
-            <Sidebar></Sidebar>
             <div className="md:ml-64 p-8">
-                <div className="flex justify-between">
-                    <div className="flex flex-col">
-                        <span className="text-3xl font-bold">Transfusion centers</span>
-                        <span className="text-sm text-slate-500">Add centers, edit their details, and assign staff.</span>
-                    </div>
-                    <div>
-                        <Button>Add center</Button>
-                    </div>
+                <div className="flex flex-col">
+                    <span className="text-3xl font-bold">Find a transfusion center</span>
+                    <span className="text-sm text-slate-500">Enter your city to see the centers around you.</span>
                 </div>
+                <Card version="default" className="mt-8 p-4 w-full">
+                    <span className="text-slate-600 font-bold ml-1">Your City</span>
+                    <div className="flex items-center gap-3 w-full">
 
+                        <div className="relative flex-1">
+                            <div className="absolute pl-4 flex items-center pointer-events-none h-full">
+                                <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </div>
+                            <input
+                                type="text"
+                                placeholder="e.g. Rabat, Salé, Casablanca, Fès"
+                                className="pl-11 w-full pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-brand-200 transition-all" />
+                        </div>
+                        <Button version="primary" v_size="md" className="shrink-0">Search</Button>
+                    </div>
+                </Card>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 mt-10">
                     <Card version="default" className="p-4">
@@ -41,21 +46,8 @@ export default function CentersAdmin() {
                                     <span className="text-sm text-slate-500">Casablanca</span>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-3">
-
-                                <Button version="secondary" className="flex items-center gap-2 px-4 py-2">
-                                    <svg className="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                    </svg>
-                                    <span className="font-semibold text-slate-800">Edit</span>
-                                </Button>
-
-                                <Button version="secondary" className="text-brand-600 border-brand-200!">
-                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                </Button>
-
+                            <div className="bg-amber-100 text-brand-500 py-1 rounded-xl text-xs font-bold mt-1 w-full h-full text-center">
+                                36 slots available
                             </div>
                         </div>
 
@@ -88,30 +80,27 @@ export default function CentersAdmin() {
                             </div>
                         </div>
 
+                        <div className="mt-8">
+                            <span className="text-xs font-bold text-slate-600">
+                                CURRENT STOCK
+                            </span>
+                            <div className="grid grid-cols-5 gap-2 mt-3">
+                                <span className="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-sm font-bold">A+ · 31</span>
+                                <span className="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-sm font-bold">A- · 12</span>
+                                <span className="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-sm font-bold">B+ · 20</span>
+                                <span className="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-sm font-bold">B- · 6</span>
+                                <span className="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-sm font-bold">AB+ · 9</span>
+                                <span className="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-sm font-bold">AB- · 2</span>
+                                <span className="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-sm font-bold">O+ · 40</span>
+                                <span className="bg-red-50 text-red-700 px-3 py-1 rounded-lg text-sm font-bold">O- · 8</span>
+                            </div>
+                        </div>
 
-
-                        <div className="mt-8" onClick={() => (setFlag(!currFlag))}>
+                        <div className="mt-8">
                             <Button version="primary" v_size="md">
                                 Book at this center
                             </Button>
                         </div>
-                        {
-                            currFlag &&
-                            <div className="mt-4 px-2 flex flex-col gap-4">
-                                {staffList.map((staff) => (
-                                    <div key={staff.id} className="flex items-center justify-between">
-                                        <div className="flex flex-col">
-                                            <span className="text-slate-800 font-medium">{staff.name}</span>
-                                            <span className="text-slate-400 text-sm">{staff.email}</span>
-                                        </div>
-
-                                        <Button version="secondary" className="text-brand-600 border-brand-300!">
-                                            Remove
-                                        </Button>
-                                    </div>
-                                ))}
-                            </div>
-                        }
                     </Card>
 
 
@@ -119,5 +108,6 @@ export default function CentersAdmin() {
             </div>
 
         </div>
+        
     )
 }

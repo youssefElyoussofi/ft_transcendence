@@ -1,13 +1,11 @@
-import Navbar from '../../shared_components/layouts/NavbarB'
-import Sidebar from '../../shared_components/layouts/Sidebar'
 import Table from '../../shared_components/base/Table'
+import SideNav from '../../shared_components/layouts/SideNav';
 
 export default function BoardPage() {
-    // const [isOpenSidebar, SetIsOpenSidebar] = useState(false)
     return (
+        
         <div className='min-h-screen bg-slate-50'>
-            <Navbar></Navbar>
-            <Sidebar></Sidebar>
+
             <div className='md:ml-64 p-8'>
                 <div className='flex flex-col md:flex-row justify-between'>
                     <div className='flex flex-col'>
@@ -56,5 +54,6 @@ export default function BoardPage() {
                 </div>
             </div>
         </div>
+        
     )
 }
