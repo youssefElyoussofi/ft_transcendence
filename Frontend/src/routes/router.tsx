@@ -40,17 +40,20 @@ export const router = createBrowserRouter([
 //   { path: '/auth/oauth/callback', element: <OAuthCallbackPage /> },
 
   {
-    element: <RequireRole roles={ALL}><AppLayout /></RequireRole>,
+    // element: <RequireRole roles={ALL}><AppLayout /></RequireRole>,
+     element: <AppLayout />,
     children: [
       { path: '/donor/dashboard', element: <DashboardPage /> },
       { path: '/donor/centers', element: <CentersPage /> },
-      { path: '/donor/centers/:centerId/book', element: <RequireRole roles={DONOR}><BookingPage /></RequireRole> },
+      // { path: '/donor/centers/:centerId/book', element: <RequireRole roles={DONOR}><BookingPage /></RequireRole> },
+      { path: '/donor/centers/:centerId/book', element: <BookingPage /> },
       { path: '/donor/appointments', element: <AppointmentsPage /> },
       { path: '/donor/badges', element: <BadgesPage /> },
       { path: '/donor/profile', element: <ProfilePage /> },
 
       {
-        element: <RequireRole roles={STAFF}><Outlet /></RequireRole>,
+        // element: <RequireRole roles={STAFF}><Outlet /></RequireRole>,
+        element: <Outlet />,
         children: [
           { path: '/staff/board', element: <BoardPage /> },
           { path: '/staff/slots', element: <SlotsPage /> },
@@ -59,7 +62,8 @@ export const router = createBrowserRouter([
         ]
       },
       {
-        element: <RequireRole roles={ADMIN}><Outlet /></RequireRole>,
+        // element: <RequireRole roles={ADMIN}><Outlet /></RequireRole>,
+        element: <Outlet />,
         children: [
           { path: '/admin/users', element: <UsersPage /> },
           { path: '/admin/centers', element: <CentersAdminPage /> }

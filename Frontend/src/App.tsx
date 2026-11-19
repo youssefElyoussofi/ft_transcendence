@@ -1,4 +1,4 @@
-import { RouterProvider } from 'react-router-dom'
+import {  RouterProvider } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
 import { useAuth } from './auth/useAuth'
 import { router } from './routes/router'

@@ -5,8 +5,7 @@ import SideNav from "../../shared_components/layouts/SideNav";
 export default function Centers() {
     return (
         
-        <div className="min-h-screen bg-slate-50">
-            <div className="md:ml-64 p-8">
+        <>
                 <div className="flex flex-col">
                     <span className="text-3xl font-bold">Find a transfusion center</span>
                     <span className="text-sm text-slate-500">Enter your city to see the centers around you.</span>
@@ -105,9 +104,7 @@ export default function Centers() {
 
 
                 </div>
-            </div>
-
-        </div>
+         </>
         
     )
 }

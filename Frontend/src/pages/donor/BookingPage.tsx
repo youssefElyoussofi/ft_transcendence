@@ -57,8 +57,7 @@ export default function Booking() {
     
     return (
         
-            <div className="min-h-screen bg-slate-50">
-                <div className="md:ml-64 p-8">
+            <>
                     <div className="flex flex-row justify-between">
                         <div className="flex flex-col">
                             <span className="text-3xl font-bold">Book a donation at center Rabat</span>
@@ -206,8 +205,7 @@ export default function Booking() {
                             </Card>
                         </div>
                     </div>
-                </div>
-            </div>
+           </>
         
     )
 }

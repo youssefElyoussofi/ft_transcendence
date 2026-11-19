@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function Footer() {
   return (
     <footer className="bg-white border-t border-slate-100 justify-between grid grid-cols-1 md:grid-cols-2 px-4 md:px-8 py-8 md:py-12 mt-auto" >
@@ -13,8 +15,8 @@ export default function Footer() {
         <p className="text-sm text-slate-500">RedDrop — connecting blood donors with transfusion centers across Morocco.</p>
       </div>
       <div className="flex items-center gap-5 md:justify-end py-4">
-        <a href="#" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">privacy policy</a>
-        <a href="#" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Terms of Service</a>
+        <Link to="/legal/privacy" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">privacy policy</Link>
+        <Link to="/legal/privacy" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Terms of Service</Link>
       </div>
       <div className="py-4">
         <p className="text-xs text-slate-400"> © 2026 RedDrop — a 1337 Common Core project</p>

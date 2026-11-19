@@ -19,8 +19,7 @@ export default function Profile() {
     const [lang, setLang] = useState("English")
     return (
         
-            <div className="min-h-screen bg-slate-50">
-                <div className="md:ml-64 p-8">
+            <>
                     <div className="max-w-2xl mx-auto">
                         <div className="flex flex-col">
                             <span className="text-3xl font-bold">My profile</span>
@@ -105,8 +104,7 @@ export default function Profile() {
                             <Button className="w-max">Turn on</Button>
                         </Card>
                     </div>
-                </div>
-            </div>
+                </>
         
     )
 
