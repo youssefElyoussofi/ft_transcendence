@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface SlotRepository extends JpaRepository<Slot,UUID> {
@@ -29,4 +30,7 @@ public interface SlotRepository extends JpaRepository<Slot,UUID> {
     boolean existsByCenterIdAndStartsAt(UUID centerId,Instant startsAt);
 
     List<Slot> findByCenterIdAndStartsAtBetween(UUID centerId, Instant startsAt, Instant endsAt);
+
+    @Query("SELECT s.startsAt FROM Slot s WHERE s.center.id = :centerId AND s.startsAt >= :start AND s.startsAt < :end")
+    Set<Instant> findExistingStartTimes(UUID centerId,Instant start,Instant end);
 }
