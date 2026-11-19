@@ -4,9 +4,7 @@ import SideNav from '../../shared_components/layouts/SideNav';
 export default function BoardPage() {
     return (
         
-        <div className='min-h-screen bg-slate-50'>
-
-            <div className='md:ml-64 p-8'>
+        <>
                 <div className='flex flex-col md:flex-row justify-between'>
                     <div className='flex flex-col'>
                         <span className='text-[27px] font-bold'>Today at Transfusion centre Sanguine at Rabat</span>
@@ -52,8 +50,7 @@ export default function BoardPage() {
                         </tr>
                     </Table>
                 </div>
-            </div>
-        </div>
+        </>
         
     )
 }

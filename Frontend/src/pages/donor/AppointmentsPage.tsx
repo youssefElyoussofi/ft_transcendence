@@ -1,4 +1,3 @@
-import SideNav from "../../shared_components/layouts/SideNav";
 import Table from "../../shared_components/base/Table";
 import Button from "../../shared_components/base/Button";
 
@@ -6,9 +5,7 @@ export default function Appointment() {
 
 
     return (
-        
-        <div className="min-h-screen bg-slate-50">
-            <div className="md:ml-64 p-8">
+        <>
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-col">
                         <span className="text-3xl font-bold">My appointments</span>
@@ -36,8 +33,7 @@ export default function Appointment() {
                             </td>
                         </tr>
                     </Table>
-            </div>
-        </div>
+            </>
         
     )
 }

@@ -1,12 +1,10 @@
 import Card from "../../shared_components/base/Card";
-import SideNav from "../../shared_components/layouts/SideNav";
 
 export default function Badge() {
 
     return (
         
-        <div className="min-h-screen bg-slate-50">
-            <div className="md:ml-64 p-8">
+        <>
                     <div className="flex flex-col">
                         <span className="text-3xl font-bold">My badges</span>
                         <span className="text-sm text-slate-500">Every donation counts. keep going!</span>
@@ -41,8 +39,7 @@ export default function Badge() {
                         </Card>
 
                     </div>             
-            </div>
-        </div>
+         </>
         
     )
 }

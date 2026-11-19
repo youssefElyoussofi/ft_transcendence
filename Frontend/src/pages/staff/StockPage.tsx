@@ -5,8 +5,7 @@ import Button from '../../shared_components/base/Button'
 export default function StockPage() {
     return (
         
-            <div className='min-h-screen bg-slate-50'>
-                <div className='md:ml-64 p-8 '>
+        <>
                     <div className='flex flex-col md:flex-row justify-between'>
                         <div className='flex flex-col'>
                             <span className='text-[27px] font-bold'>Blood stock at Transfusion Centre Sanguine Rabat</span>
@@ -144,8 +143,7 @@ export default function StockPage() {
                             </Card>
                         </div>
                     </div>
-                </div>
-            </div>
+        </>
         
     )
 }

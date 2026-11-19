@@ -10,8 +10,7 @@ export default function CentersAdmin() {
         { id: 1, name: "Youssef Benali", email: "staff.rabat@reddrop.ma" }
     ];
     return (
-            <div className="min-h-screen bg-slate-50">
-                <div className="md:ml-64 p-8">
+            <>
                     <div className="flex justify-between">
                         <div className="flex flex-col">
                             <span className="text-3xl font-bold">Transfusion centers</span>
@@ -122,11 +121,7 @@ export default function CentersAdmin() {
                                 </div>
                             }
                         </Card>
-
-
                     </div>
-                </div>
-
-            </div>
+        </>
     )
 }

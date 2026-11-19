@@ -7,8 +7,7 @@ import SideNav from "../../shared_components/layouts/SideNav"
 export default function Slots() {
     return (
         
-            <div className="min-h-screen bg-slate-100">
-                <div className="md:ml-64 p-8">
+            <>
                     <div className="flex flex-col">
                         <span className="text-3xl font-bold">Slots at Centre nameCentre at Rabat</span>
                         <span className="text-sm text-slate-500">Create the times donors can book.</span>
@@ -153,8 +152,7 @@ export default function Slots() {
                             </tr>
                         </Table>
                     </div>
-                </div>
-            </div>
+            </>
         
     )
 }

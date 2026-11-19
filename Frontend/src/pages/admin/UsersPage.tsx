@@ -1,13 +1,11 @@
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
 import Table from "../../shared_components/base/Table";
-import SideNav from "../../shared_components/layouts/SideNav";
 
 export default function UsersBoard() {
     return (
         
-            <div className="min-h-screen bg-slate-50">
-                <div className="md:ml-64 p-8">
+            <>
                     <div className="flex flex-row justify-between">
                         <div className="flex flex-col">
                             <span className="text-3xl font-bold">Users and roles</span>
@@ -71,9 +69,7 @@ export default function UsersBoard() {
                             </td>
                         </tr>
                     </Table>
-                </div>
-
-            </div>
+            </>
         
     )
 }

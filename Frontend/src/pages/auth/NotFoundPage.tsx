@@ -1,4 +1,5 @@
 // import Card from "../../components/base/Card";
+import { Link } from "react-router-dom";
 import Button from "../../shared_components/base/Button";
 
 export default function SignIn() {
@@ -10,7 +11,7 @@ export default function SignIn() {
                         <h2 className="text-3xl font-bold text-slate-900">Page not found</h2>
                         <p className="text-slate-500 mt-5">The page you were looking for does not exist, or has moved.</p>
 
-                        <Button version="primary" className="mt-10 mx-auto">Back to RedDrop</Button>
+                        <Link to="/"><Button version="primary" className="mt-10 mx-auto">Back to RedDrop</Button></Link>
                 </div>
         </div>
     );
