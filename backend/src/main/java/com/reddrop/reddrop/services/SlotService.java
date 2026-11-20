@@ -27,9 +27,6 @@ public class SlotService {
     private final RealtimeEventPublisher realtimeEventPublisher;
     public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
-    public List<SlotResponse> listBookable(UUID centerId) {
-        return SlotResponse.toList(slotRepository.getUpComingSlotsByCenterId(centerId,Instant.now()));
-    }
 
     public List<SlotResponse> listForManagement(UUID actorId,SystemRole actorRole,UUID centerId, LocalDate startDay, LocalDate endDay){
         centerService.requireStaffOf(actorId,actorRole,centerId);
@@ -181,5 +178,10 @@ public class SlotService {
 
     void broadcast(Slot slot){
         realtimeEventPublisher.slotChanged(slot.getCenter().getId(),SlotResponse.from(slot));
+    }
+
+    public List<SlotResponse> listBookable(UUID centerId) {
+        Instant currHour = ZonedDateTime.now(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
+        return SlotResponse.toList(slotRepository.findByCenterIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(centerId,currHour));
     }
 }

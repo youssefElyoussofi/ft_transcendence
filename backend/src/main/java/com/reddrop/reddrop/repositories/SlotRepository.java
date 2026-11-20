@@ -21,13 +21,12 @@ public interface SlotRepository extends JpaRepository<Slot,UUID> {
 
     boolean existsByStartsAt(Instant startsAt);
 
-    @Query("SELECT s FROM Slot s WHERE s.center.id = :centerId AND s.startsAt > :now ORDER BY s.startsAt ASC")
-    List<Slot> getUpComingSlotsByCenterId(@Param("centerId") UUID centerId, @Param("now") Instant now);
-
     @Query("SELECT s FROM Slot s WHERE s.center.id = :centerId AND s.startsAt BETWEEN :start AND :end ORDER BY s.startsAt ASC")
     List<Slot> getSlotsBetween(@Param("centerId") UUID centerId, @Param("start") Instant start, @Param("end") Instant end);
 
     boolean existsByCenterIdAndStartsAt(UUID centerId,Instant startsAt);
 
     List<Slot> findByCenterIdAndStartsAtBetweenOrderByStartsAt(UUID centerId, Instant startsAt, Instant endsAt);
+
+    List<Slot> findByCenterIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(UUID centerId, Instant currHour);
 }
