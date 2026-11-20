@@ -73,7 +73,10 @@ public class SlotService {
             slot.setBookedCount(0);
             slots.add(slot);
         }
-        slotRepository.saveAll(slots);
+        List<Slot> saved = slotRepository.saveAll(slots);
+        for(Slot slot: saved){
+            realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
+        }
         List<Slot> responseSlots = slotRepository.findByCenterIdAndStartsAtBetweenOrderByStartsAt(centerId,
                 LocalDateTime.of(slotDate,strictStartAtHour).atZone(zoneId).toInstant(),
                 LocalDateTime.of(slotDate,strictEndAtHour.minusHours(1)).atZone(zoneId).toInstant());
