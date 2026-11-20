@@ -1,6 +1,5 @@
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
-import SideNav from "../../shared_components/layouts/SideNav";
 
 export default function Centers() {
     return (

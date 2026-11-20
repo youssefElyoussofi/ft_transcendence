@@ -1,6 +1,4 @@
 import { createBrowserRouter, Outlet } from 'react-router-dom'
-import { RequireRole } from './guards'
-import { ALL, DONOR, STAFF, ADMIN } from './roles'
 import PublicLayout from '../shared_components/layouts/PublicLayout'
 import AppLayout from '../shared_components/layouts/AppLayout'
 
