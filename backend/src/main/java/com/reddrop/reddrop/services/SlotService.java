@@ -27,16 +27,6 @@ public class SlotService {
     private final RealtimeEventPublisher realtimeEventPublisher;
     public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
-
-    public List<SlotResponse> listForManagement(UUID actorId,SystemRole actorRole,UUID centerId, LocalDate startDay, LocalDate endDay){
-        centerService.requireStaffOf(actorId,actorRole,centerId);
-
-        Instant startInstant = startDay.atStartOfDay().atZone(zoneId).toInstant();
-        Instant endInstant = endDay.atTime(LocalTime.MAX).atZone(zoneId).toInstant();
-
-        return SlotResponse.toList(slotRepository.getSlotsBetween(centerId,startInstant,endInstant));
-    }
-
     @Transactional
     public List<SlotResponse> create(UUID actorId, SystemRole actorRole, UUID centerId, CreateSlotRequest request){
 
@@ -146,6 +136,20 @@ public class SlotService {
         return SlotResponse.toList(slots);
     }
 
+    public List<SlotResponse> listBookable(UUID centerId) {
+        Instant currHour = ZonedDateTime.now(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
+        return SlotResponse.toList(slotRepository.findByCenterIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(centerId,currHour));
+    }
+
+    public List<SlotResponse> listForCenterBetween(UUID actorId,SystemRole actorRole,UUID centerId, Instant from, Instant to){
+        centerService.requireStaffOf(actorId,actorRole,centerId);
+        Instant start = from.atZone(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
+        Instant end = to.atZone(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
+        if (!end.isAfter(start))
+            throw new BadRequestException("DATE_RANGE_INVALID", "provided dates 'from' cannot be after 'to'");
+        return SlotResponse.toList(slotRepository.findByCenterIdAndStartsAtBetweenOrderByStartsAt(centerId,start,end));
+    }
+
     private boolean isWeekendDay(LocalDate date){
         DayOfWeek day = date.getDayOfWeek();
         return day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY;
@@ -178,10 +182,5 @@ public class SlotService {
 
     void broadcast(Slot slot){
         realtimeEventPublisher.slotChanged(slot.getCenter().getId(),SlotResponse.from(slot));
-    }
-
-    public List<SlotResponse> listBookable(UUID centerId) {
-        Instant currHour = ZonedDateTime.now(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
-        return SlotResponse.toList(slotRepository.findByCenterIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(centerId,currHour));
     }
 }

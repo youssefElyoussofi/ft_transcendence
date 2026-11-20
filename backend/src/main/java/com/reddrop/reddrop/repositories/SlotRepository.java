@@ -19,11 +19,6 @@ public interface SlotRepository extends JpaRepository<Slot,UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Slot> findForUpdateById(UUID slotId);
 
-    boolean existsByStartsAt(Instant startsAt);
-
-    @Query("SELECT s FROM Slot s WHERE s.center.id = :centerId AND s.startsAt BETWEEN :start AND :end ORDER BY s.startsAt ASC")
-    List<Slot> getSlotsBetween(@Param("centerId") UUID centerId, @Param("start") Instant start, @Param("end") Instant end);
-
     boolean existsByCenterIdAndStartsAt(UUID centerId,Instant startsAt);
 
     List<Slot> findByCenterIdAndStartsAtBetweenOrderByStartsAt(UUID centerId, Instant startsAt, Instant endsAt);

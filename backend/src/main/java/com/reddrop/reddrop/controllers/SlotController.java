@@ -8,14 +8,13 @@ import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.SlotService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -57,10 +56,11 @@ public class SlotController {
 
     @GetMapping("/centers/{centerId}/slots/manage")
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    @ResponseStatus(HttpStatus.OK)
     public List<SlotResponse> slotsBetween(@AuthenticationPrincipal AuthenticatedUser me,
-                                                    @PathVariable UUID centerId,
-                                                    @RequestParam LocalDate from,
-                                                    @RequestParam LocalDate to){
-        return slotService.listForManagement(me.getId(),me.getRole(),centerId,from,to);
+                                           @PathVariable UUID centerId,
+                                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+                                           @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to){
+        return slotService.listForCenterBetween(me.getId(),me.getRole(),centerId,from,to);
     }
 }
