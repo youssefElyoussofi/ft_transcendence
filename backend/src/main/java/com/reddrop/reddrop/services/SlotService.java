@@ -16,10 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -100,19 +97,25 @@ public class SlotService {
         TransfusionCenter center = centerService.requireStaffOf(actorId,actorRole,centerId);
         if (request.toDate().isBefore(request.fromDate()))
             throw new BadRequestException("DATE_RANGE_INVALID", "the end date is before the start date");
-        if (request.fromDate().plusDays(89).isBefore(request.toDate()))
-            throw new BadRequestException("DATE_RANGE_TOO_LONG", "cannot generate slots for more than 90 days");
+        if (request.fromDate().plusDays(29).isBefore(request.toDate()))
+            throw new BadRequestException("DATE_RANGE_TOO_LONG", "cannot generate slots for more than 30 days");
+        if (LocalDate.now(zoneId).plusDays(29).isBefore(request.toDate()))
+            throw new BadRequestException("DATE_RANGE_TOO_LONG", "cannot generate slots that pass next 30 days");
 
         LocalTime strictDailyStart = LocalTime.of(request.dailyStart().getHour(),0);
         LocalTime strictDailyEnd = LocalTime.of(request.dailyEnd().getHour(),0);
         if(!strictDailyEnd.isAfter(strictDailyStart))
             throw new BadRequestException("SLOT_END_BEFORE_START", "the daily end time must be after the start time");
 
-        Set<Instant> existTimes = slotRepository.findExistingStartTimes(centerId,
+        List<Slot> dataSlots = slotRepository.findByCenterIdAndStartsAtBetween(centerId,
                 LocalDateTime.of(request.fromDate(),strictDailyStart).atZone(zoneId).toInstant(),
                 LocalDateTime.of(request.toDate(),strictDailyEnd).atZone(zoneId).toInstant());
-
-        List<Slot> slots = new ArrayList<>();
+        Set<Instant> existTimes = new HashSet<>(dataSlots.size());
+        for (Slot slot : dataSlots){
+            existTimes.add(slot.getStartsAt());
+        }
+        List<Slot> created = new ArrayList<>();
+        Instant now = Instant.now();
         for (LocalDate day = request.fromDate();!day.isAfter(request.toDate());day = day.plusDays(1)){
             if (request.skipWeekends() && isWeekendDay(day))
                 continue;
@@ -121,7 +124,7 @@ public class SlotService {
                 Instant start = LocalDateTime.of(day,time).atZone(zoneId).toInstant();
                 Instant end = LocalDateTime.of(day,time.plusHours(1)).atZone(zoneId).toInstant();
 
-                if (start.isBefore(Instant.now()) || existTimes.contains(start))
+                if (start.isBefore(now) || existTimes.contains(start))
                     continue;
                 Slot slot = new Slot();
                 slot.setStartsAt(start);
@@ -129,17 +132,18 @@ public class SlotService {
                 slot.setCapacity(request.capacity());
                 slot.setBookedCount(0);
                 slot.setCenter(center);
-                slots.add(slot);
+                created.add(slot);
             }
         }
-        slotRepository.saveAll(slots);
-        List<SlotResponse> responses = SlotResponse.toList(slotRepository.findByCenterIdAndStartsAtBetween(centerId,
-                LocalDateTime.of(request.fromDate(),strictDailyStart).atZone(zoneId).toInstant(),
-                LocalDateTime.of(request.toDate(),strictDailyEnd).atZone(zoneId).toInstant()));
-        for(SlotResponse slotResponse: responses){
-            realtimeEventPublisher.slotChanged(centerId,slotResponse);
+        List<Slot> saved = slotRepository.saveAll(created);
+        for(Slot slot: saved){
+            realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
         }
-        return responses;
+        List<Slot> slots = slotRepository.findByCenterIdAndStartsAtBetween(centerId,
+                LocalDateTime.of(request.fromDate(),strictDailyStart).atZone(zoneId).toInstant(),
+                LocalDateTime.of(request.toDate(),strictDailyEnd).atZone(zoneId).toInstant());
+
+        return SlotResponse.toList(slots);
     }
 
     private boolean isWeekendDay(LocalDate date){
