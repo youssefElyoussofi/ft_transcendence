@@ -10,7 +10,7 @@ export default function AppLayout() {
         <>
             <Navbar toggleSidebar={toggleSidebar} ></Navbar>
             <Sidebar isOpen={isSidebarOpen} toggleSidebar={toggleSidebar}></Sidebar>
-            <main id="main" className="md:ml-64 p-8 bg-slate-50 min-h-screen">
+            <main id="main" className="md:ml-64 p-8 bg-slate-100 min-h-screen">
                 <Outlet />
             </main>
         </>

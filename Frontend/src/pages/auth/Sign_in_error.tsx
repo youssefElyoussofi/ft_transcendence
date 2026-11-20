@@ -1,7 +1,7 @@
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
 
-export default function SignIn() {
+export default function OAuthUnverified() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4 md:p-8">
             <Card version="default" className="mb-20 w-full max-w-5xl flex flex-col md:flex-row overflow-hidden">
@@ -35,9 +35,6 @@ export default function SignIn() {
                         <span className="text-sm font-medium text-white/80"> one donation can save up to three lives</span>
                     </div>
                 </div>
-
-
-
 
                 <div className="w-full md:w-1/2 p-2 md:p-12 lg:px-16">
                     <div>

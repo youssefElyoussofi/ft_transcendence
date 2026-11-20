@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import Button from "../../shared_components/base/Button";
 
-export default function SignIn() {
+export default function NotFound() {
     return (
         <div className="min-h-screen flex items-center bg-slate-100">
                 <div className="w-full p-2 md:p-12 lg:px-16 text-center">

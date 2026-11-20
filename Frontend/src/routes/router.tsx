@@ -23,6 +23,10 @@ import StockPage from '../pages/staff/StockPage'
 import AnalyticsPage from '../pages/staff/AnalyticsPage'
 import UsersPage from '../pages/admin/UsersPage'
 import CentersAdminPage from '../pages/admin/CentersAdminPage'
+import AddUser from '../dialog/dialog_forms/Add_user'
+import AddCenter from '../dialog/dialog_forms/Add_center'
+import EditCenter from '../dialog/dialog_forms/Edit_center'
+import EditUser from '../dialog/dialog_forms/Edit_user'
 
 export const router = createBrowserRouter([
   {
@@ -46,7 +50,7 @@ export const router = createBrowserRouter([
       { path: '/donor/dashboard', element: <DashboardPage /> },
       { path: '/donor/centers', element: <CentersPage /> },
       // { path: '/donor/centers/:centerId/book', element: <RequireRole roles={DONOR}><BookingPage /></RequireRole> },
-      { path: '/donor/centers/:centerId/book', element: <BookingPage /> },
+      { path: '/donor/centers/book', element: <BookingPage /> },
       { path: '/donor/appointments', element: <AppointmentsPage /> },
       { path: '/donor/badges', element: <BadgesPage /> },
       { path: '/donor/profile', element: <ProfilePage /> },
@@ -67,6 +71,16 @@ export const router = createBrowserRouter([
         children: [
           { path: '/admin/users', element: <UsersPage /> },
           { path: '/admin/centers', element: <CentersAdminPage /> }
+        ]
+      },
+      {
+        element : <Outlet/>,
+        children: [
+          {path: 'addUser', element: <AddUser/>},
+          {path: 'addCenter', element: <AddCenter/>},
+          {path: 'editUser', element: <EditUser/>},
+          {path: 'editCenter', element: <EditCenter/>}
+
         ]
       }
     ]

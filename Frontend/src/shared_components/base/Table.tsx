@@ -1,26 +1,42 @@
 import type React from "react";
 
-interface TableProps extends React.TableHTMLAttributes<HTMLDivElement> {
-    headers: string[]
-    children: React.ReactNode;
+interface TableProps {
+  headers: string[];
+  children: React.ReactNode;
+  empty?: string;
+  isEmpty?: boolean;
 }
-export default function Table({ headers, children }: TableProps) {
-    return (
-        <div className="rounded-2xl overflow-hidden border border-slate-200 mt-5 overflow-x-auto" >
-            <table className='w-full'>
-                <thead >
-                    <tr className='bg-slate-100'>
-                        {
-                            headers.map((item) => (
-                                <td className='py-4 px-6 text-slate-500 text-sm font-bold'>{item}</td>
-                            ))
-                        }
-                    </tr>
-                </thead>
-                <tbody>
-                    {children}
-                </tbody>
-            </table>
-        </div >
-    )
+
+export default function Table({
+  headers,
+  children,
+  empty = "Nothing here yet.",
+  isEmpty = false,
+}: TableProps) {
+  return (
+    <div className="rounded-2xl overflow-hidden border border-slate-200 mt-5 overflow-x-auto">
+      <table className="w-full">
+        <thead>
+          <tr className="bg-slate-100">
+            {headers.map((item) => (
+              <th key={item} scope="col" className="py-4 px-6 text-left text-slate-500 text-sm font-bold">
+                {item}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {isEmpty ? (
+            <tr>
+              <td colSpan={headers.length} className="py-10 text-center text-slate-400 text-sm">
+                {empty}
+              </td>
+            </tr>
+          ) : (
+            children
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
 }
