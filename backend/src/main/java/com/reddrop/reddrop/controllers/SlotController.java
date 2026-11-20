@@ -48,15 +48,16 @@ public class SlotController {
         return slotService.generate(me.getId(),me.getRole(),centerId,request);
     }
 
-    @GetMapping("centers/{centerId}/slots")
+    @GetMapping("/centers/{centerId}/slots")
     @PreAuthorize("isAuthenticated()")
-    public List<SlotResponse> getUpComingSlots(@PathVariable UUID centerId){
+    @ResponseStatus(HttpStatus.OK)
+    public List<SlotResponse> futureSlots(@PathVariable UUID centerId){
         return slotService.listBookable(centerId);
     }
 
-    @GetMapping("centers/{centerId}/slots/manage")
+    @GetMapping("/centers/{centerId}/slots/manage")
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
-    public List<SlotResponse> getSlotsForManagement(@AuthenticationPrincipal AuthenticatedUser me,
+    public List<SlotResponse> slotsBetween(@AuthenticationPrincipal AuthenticatedUser me,
                                                     @PathVariable UUID centerId,
                                                     @RequestParam LocalDate from,
                                                     @RequestParam LocalDate to){
