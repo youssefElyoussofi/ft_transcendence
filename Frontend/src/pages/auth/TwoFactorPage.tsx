@@ -1,7 +1,9 @@
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
+import { Field, inputClass } from "../../shared_components/base/Firld";
+import { Link } from "react-router-dom";
 
-export default function SignIn() {
+export default function TwoFactor() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4 md:p-8">
             <Card version="default" className="mb-20 w-full max-w-5xl flex flex-col md:flex-row overflow-hidden">
@@ -45,15 +47,18 @@ export default function SignIn() {
                         <p className="text-sm text-slate-500 mt-3">One more step, confirm it's really you</p>
                     </div>
 
-                    <form action="" className="space-y-4 mt-5">
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">Authentication code</label>
-                            <input type="text" placeholder="Enter the code" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#E82B4B]" />
-                        </div>
+                    <form onSubmit={e => e.preventDefault()} className="space-y-4 mt-5">
+                        <Field id="auth-code" label="Authentication code">
+                            <input id="auth-code" type="text" inputMode="numeric" placeholder="Enter the code" className={inputClass}/>
+                        </Field>
 
-                        <a href="#" className="text-brand-500 font-semibold hover:underline text-sm">Lost your phone? Use a backup code</a>
-                        <Button type="submit" version="primary" className="w-full mt-3">Verify</Button>
+                        <Link to="/" className="block text-brand-500 font-semibold hover:underline text-sm">
+                            Lost your phone? Use a backup code
+                        </Link>
 
+                        <Button type="submit" version="primary" className="w-full mt-3">
+                            Verify
+                        </Button>
                     </form>
                 </div>
             </Card>

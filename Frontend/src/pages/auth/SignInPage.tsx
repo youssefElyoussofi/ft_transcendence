@@ -1,5 +1,6 @@
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
+import { Field, inputClass } from "../../shared_components/base/Firld";
 
 export default function SignIn() {
     return (
@@ -45,17 +46,18 @@ export default function SignIn() {
                         <p className="text-sm text-slate-500 mt-2">Welcome back</p>
                     </div>
 
-                    <form action="" className="space-y-4">
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">E-mail Adress</label>
-                            <input type="email" placeholder="exemple@gmail.com" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#E82B4B]" />
-                        </div>
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">Password</label>
-                            <input type="password" placeholder="********" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none  focus:border-[#E82B4B]" />
-                        </div>
+                    <form onSubmit={e => e.preventDefault()} className="space-y-4">
+                        <Field id="signin-email" label="E-mail Adress">
+                            <input id="signin-email" type="email" autoComplete="email" placeholder="exemple@gmail.com" className={inputClass}/>
+                        </Field>
 
-                        <Button type="submit" version="primary" className="w-full mt-3">sign in</Button>
+                        <Field id="signin-password" label="Password">
+                            <input id="signin-password" type="password" autoComplete="current-password" placeholder="********" className={inputClass}/>
+                        </Field>
+
+                        <Button type="submit" version="primary" className="w-full mt-3">
+                            sign in
+                        </Button>
                     </form>
                     <div className="flex items-center gap-4 my-8">
                         <div className="flex-1 h-px bg-slate-300"></div>

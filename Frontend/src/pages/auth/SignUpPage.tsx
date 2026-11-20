@@ -2,14 +2,15 @@ import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
 import Dropdown from "../../shared_components/base/DropDwon"
 import { useState } from "react";
+import { Field, inputClass } from "../../shared_components/base/Firld";
 
 export default function SignUp() {
-      const LANG_OPTIONS = [
+    const LANG_OPTIONS = [
         { value: 'en', label: 'English' },
         { value: 'fr', label: 'Français' },
         { value: 'ar', label: 'Arab' }
     ]
-     const BLOOD_OPTIONS = [
+    const BLOOD_OPTIONS = [
         { value: 'A_POS', label: 'A+' },
         { value: 'B_NEG', label: 'B-' },
     ]
@@ -55,40 +56,42 @@ export default function SignUp() {
                         <p className="text-sm text-slate-500 mt-2">it takes less that 1 min</p>
                     </div>
 
-                    <form action="" className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">E-mail Adress</label>
-                            <input type="email" placeholder="exemple@gmail.com" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#E82B4B]" />
-                        </div>
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">Password</label>
-                            <input type="password" placeholder="********" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none  focus:border-[#E82B4B]" />
-                        </div>
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">Full name</label>
-                            <input type="email" placeholder="Your name" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#E82B4B]" />
-                        </div>
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">Date of birth</label>
-                            <input type="date" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#E82B4B]" />
-                        </div>
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">City</label>
-                            <input type="email" placeholder="Your city" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#E82B4B]" />
-                        </div>
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">Phone number</label>
-                            <input type="number" placeholder="Your number" className="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:border-[#E82B4B]" />
-                        </div>
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">Blood type</label>
-                            <Dropdown options={BLOOD_OPTIONS} value={blood} changement={(blood) => setBlood(blood)} className="w-full"></Dropdown>
-                        </div>
-                        <div>
-                            <label htmlFor="" className="text-sm font-medium text-slate-700">Preffered language</label>
-                            <Dropdown value={lang} changement={(newLang) => setLang(newLang)} options={LANG_OPTIONS} className="w-full"></Dropdown>
-                        </div>
-                        <Button type="submit" version="primary" className="w-full mt-3 md:col-span-2">Create account</Button>
+                    <form onSubmit={e => e.preventDefault()} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <Field id="signup-email" label="E-mail Adress">
+                            <input id="signup-email" type="email" placeholder="exemple@gmail.com" className={inputClass}/>
+                        </Field>
+
+                        <Field id="signup-password" label="Password">
+                            <input id="signup-password" type="password" placeholder="********" className={inputClass}/>
+                        </Field>
+
+                        <Field id="signup-full-name" label="Full name">
+                            <input id="signup-full-name" type="text"  placeholder="Your name" className={inputClass}/>
+                        </Field>
+
+                        <Field id="signup-dob" label="Date of birth">
+                            <input id="signup-dob" type="date" className={inputClass} />
+                        </Field>
+
+                        <Field id="signup-city" label="City">
+                            <input id="signup-city" type="text" placeholder="Your city" className={inputClass} />
+                        </Field>
+
+                        <Field id="signup-phone" label="Phone number">
+                            <input id="signup-phone" type="tel"  placeholder="Your number" className={inputClass} />
+                        </Field>
+
+                        <Field id="signup-blood" label="Blood type">
+                            <Dropdown options={BLOOD_OPTIONS} value={blood} changement={(blood) => setBlood(blood)} className="w-full" />
+                        </Field>
+
+                        <Field id="signup-lang" label="Preffered language">
+                            <Dropdown value={lang} changement={(newLang) => setLang(newLang)} options={LANG_OPTIONS} className="w-full"/>
+                        </Field>
+
+                        <Button type="submit" version="primary" className="w-full mt-3 md:col-span-2">
+                            Create account
+                        </Button>
                     </form>
                 </div>
             </Card>
