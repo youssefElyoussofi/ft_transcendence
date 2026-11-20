@@ -29,5 +29,5 @@ public interface SlotRepository extends JpaRepository<Slot,UUID> {
 
     boolean existsByCenterIdAndStartsAt(UUID centerId,Instant startsAt);
 
-    List<Slot> findByCenterIdAndStartsAtBetween(UUID centerId, Instant startsAt, Instant endsAt);
+    List<Slot> findByCenterIdAndStartsAtBetweenOrderByStartsAt(UUID centerId, Instant startsAt, Instant endsAt);
 }

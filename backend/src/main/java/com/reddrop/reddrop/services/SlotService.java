@@ -49,15 +49,15 @@ public class SlotService {
         LocalTime strictStartAtHour = LocalTime.of(request.startsAt().atZone(zoneId).getHour(),0);
         LocalTime strictEndAtHour = LocalTime.of(request.endsAt().atZone(zoneId).getHour(),0);
 
-        if (!strictEndAtHour.isAfter(strictStartAtHour)) {
-            throw new BadRequestException("SLOT_END_BEFORE_START",
-                    "The slot must end after it starts");
-        }
-
-        if (slotRepository.existsByCenterIdAndStartsAt(centerId, LocalDateTime.of(slotDate,strictStartAtHour).atZone(zoneId).toInstant())) {
-            throw new ConflictException("SLOT_ALREADY_EXISTS",
-                    "This center already has a slot starting at that time");
-        }
+        Instant actualStart = LocalDateTime.of(slotDate, strictStartAtHour).atZone(zoneId).toInstant();
+        if (!actualStart.isAfter(Instant.now()))
+            throw new BadRequestException("SLOT_IN_PAST", "Cannot create slots in the past");
+        if (!strictEndAtHour.isAfter(strictStartAtHour))
+            throw new BadRequestException("SLOT_END_BEFORE_START", "The slot must end after it starts");
+        if (LocalDate.now(zoneId).plusDays(29).isBefore(slotDate))
+            throw new BadRequestException("DATE_RANGE_TOO_LONG", "cannot create slots for date pass next 30 days");
+        if (slotRepository.existsByCenterIdAndStartsAt(centerId, LocalDateTime.of(slotDate,strictStartAtHour).atZone(zoneId).toInstant()))
+            throw new ConflictException("SLOT_ALREADY_EXISTS", "This center already has a slot starting at that time");
 
         List<Slot> slots = new ArrayList<>();
         for (LocalTime time = strictStartAtHour; time.isBefore(strictEndAtHour); time= time.plusHours(1)){
@@ -74,9 +74,9 @@ public class SlotService {
             slots.add(slot);
         }
         slotRepository.saveAll(slots);
-        List<Slot> responseSlots = slotRepository.findByCenterIdAndStartsAtBetween(centerId,
+        List<Slot> responseSlots = slotRepository.findByCenterIdAndStartsAtBetweenOrderByStartsAt(centerId,
                 LocalDateTime.of(slotDate,strictStartAtHour).atZone(zoneId).toInstant(),
-                LocalDateTime.of(slotDate,strictEndAtHour).atZone(zoneId).toInstant());
+                LocalDateTime.of(slotDate,strictEndAtHour.minusHours(1)).atZone(zoneId).toInstant());
         return SlotResponse.toList(responseSlots);
     }
 
@@ -92,7 +92,7 @@ public class SlotService {
     }
 
     @Transactional
-    public List<SlotResponse> generateSlots(UUID actorId,SystemRole actorRole,UUID centerId,GenerateSlotsRequest request){
+    public List<SlotResponse> generate(UUID actorId,SystemRole actorRole,UUID centerId,GenerateSlotsRequest request){
 
         TransfusionCenter center = centerService.requireStaffOf(actorId,actorRole,centerId);
         if (request.toDate().isBefore(request.fromDate()))
@@ -107,7 +107,7 @@ public class SlotService {
         if(!strictDailyEnd.isAfter(strictDailyStart))
             throw new BadRequestException("SLOT_END_BEFORE_START", "the daily end time must be after the start time");
 
-        List<Slot> dataSlots = slotRepository.findByCenterIdAndStartsAtBetween(centerId,
+        List<Slot> dataSlots = slotRepository.findByCenterIdAndStartsAtBetweenOrderByStartsAt(centerId,
                 LocalDateTime.of(request.fromDate(),strictDailyStart).atZone(zoneId).toInstant(),
                 LocalDateTime.of(request.toDate(),strictDailyEnd).atZone(zoneId).toInstant());
         Set<Instant> existTimes = new HashSet<>(dataSlots.size());
@@ -139,10 +139,10 @@ public class SlotService {
         for(Slot slot: saved){
             realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
         }
-        List<Slot> slots = slotRepository.findByCenterIdAndStartsAtBetween(centerId,
-                LocalDateTime.of(request.fromDate(),strictDailyStart).atZone(zoneId).toInstant(),
-                LocalDateTime.of(request.toDate(),strictDailyEnd).atZone(zoneId).toInstant());
 
+        Instant startFrom = request.fromDate().atStartOfDay(zoneId).toInstant();
+        Instant endAt = request.toDate().atStartOfDay(zoneId).plusDays(1).minusMinutes(1).toInstant();
+        List<Slot> slots = slotRepository.findByCenterIdAndStartsAtBetweenOrderByStartsAt(centerId,startFrom,endAt);
         return SlotResponse.toList(slots);
     }
 
