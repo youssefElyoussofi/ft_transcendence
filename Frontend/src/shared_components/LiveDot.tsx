@@ -1,17 +1,10 @@
-// TODO(i18n): uncomment when react-i18next is installed
-// import { useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { isMock } from '../api'
 import { useSocketConnected } from '../realtime/useTopic'
 
 /** Green and pulsing while the socket is connected, grey otherwise. */
 export default function LiveDot() {
-  // TODO(i18n): TEMPORARY English stand-in for t(). When i18n is in,
-  // delete this block and uncomment the useTranslation() line below.
-  const t = (key: string) => ({
-    'header.live': 'Live updates connected',
-    'header.offline': 'Live updates disconnected',
-  } as Record<string, string>)[key] ?? key
-  // const { t } = useTranslation()
+  const { t } = useTranslation()
   const connected = useSocketConnected()
   if (isMock) return <span />                 // fake data: nothing to connect to
   return (
