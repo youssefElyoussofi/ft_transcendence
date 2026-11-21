@@ -34,7 +34,7 @@ export default function TwoFactorPage() {
 
         <button
           type="button"
-          onClick={() => { setUseBackup((b) => !b), setCode(''), setError(null)}}
+          onClick={() => { setUseBackup((b) => !b); setCode(''); setError(null)}}
           className="block text-brand-500 font-semibold hover:underline text-sm">
           {useBackup ? 'Use authenticator app code instead' : 'Lost your phone? Use a backup code'}
         </button>

@@ -54,11 +54,11 @@ export default function Profile() {
                             </Field>
 
                             <Field id="account-blood" label="Blood type">
-                                <Dropdown options={BLOOD_OPTIONS} value={blood} changement={(blood) => setBlood(blood)} className="w-full" />
+                                <Dropdown options={BLOOD_OPTIONS} value={blood} onChange={(blood) => setBlood(blood)} className="w-full" />
                             </Field>
 
                             <Field id="account-lang" label="Preffered language">
-                                <Dropdown value={lang} changement={(newLang) => setLang(newLang)} options={LANG_OPTIONS} className="w-full" />
+                                <Dropdown value={lang} onChange={(newLang) => setLang(newLang)} options={LANG_OPTIONS} className="w-full" />
                             </Field>
                         </div>
 

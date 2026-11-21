@@ -70,25 +70,25 @@ export default function AddUser() {
 
                     <div>
                         <Field id="blood-type" label="Blood type">
-                            <Dropdown options={BLOOD_OPTIONS} value={blood} changement={(blood) => setBlood(blood)} className="w-full"/>
+                            <Dropdown options={BLOOD_OPTIONS} value={blood} onChange={(blood) => setBlood(blood)} className="w-full"/>
                         </Field>
                     </div>
 
                     <div>
                         <Field id="preferred-language" label="Preffered language">
-                            <Dropdown value={lang} changement={(newLang) => setLang(newLang)} options={LANG_OPTIONS} className="w-full"/>
+                            <Dropdown value={lang} onChange={(newLang) => setLang(newLang)} options={LANG_OPTIONS} className="w-full"/>
                         </Field>
                     </div>
 
                     <div>
                         <Field id="role" label="Role">
-                            <Dropdown value={role} changement={(newRole) => setRole(newRole)} options={ROLE_OPTIONS} className="w-full"/>
+                            <Dropdown value={role} onChange={(newRole) => setRole(newRole)} options={ROLE_OPTIONS} className="w-full"/>
                         </Field>
                     </div>
 
                     <div>
                         <Field id="center" label="Center" hint="Choose the center this staff member works at">
-                            <Dropdown value={currCenter} changement={(newCenter) => setCenter(newCenter)} options={CENTERS_OPTIONS} className="w-full"/>
+                            <Dropdown value={currCenter} onChange={(newCenter) => setCenter(newCenter)} options={CENTERS_OPTIONS} className="w-full"/>
                         </Field>
                     </div>
 
