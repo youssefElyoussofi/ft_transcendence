@@ -6,7 +6,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement>
     children : React.ReactNode;
     version? : "default" | "bordered" | "feature" | "custom";
 }
-export default function Card({children, version = 'default', className=''}: CardProps)
+export default function Card({children, version = 'default', className='', ...rest}: CardProps)
 {
   const baseStyles = "rounded-3xl transition-all duration-300 relative";
   const variants = {
@@ -18,6 +18,7 @@ export default function Card({children, version = 'default', className=''}: Card
   return (
     <div
       className={`${baseStyles} ${variants[version]} ${className}`}
+      {...rest}
     >
       {children}
     </div>
