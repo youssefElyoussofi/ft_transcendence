@@ -1,3 +1,6 @@
+import { useEffect } from 'react'
+
+
 interface ModalProps {
   isOpen: boolean
   onClose: () => void
@@ -6,8 +9,13 @@ interface ModalProps {
 }
 
 export function Modal({ isOpen, onClose, title, children }: ModalProps) {
+  
+   useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    if (isOpen) document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  }, [isOpen, onClose])
   if (!isOpen) return null
-
   return (
     <div onClick={onClose} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
       <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl border border-slate-100">
