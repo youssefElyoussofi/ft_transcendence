@@ -155,6 +155,7 @@ public class SlotService {
         return day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY;
     }
 
+    @Transactional
     Slot lockForBooking(UUID slotId){
         return slotRepository.findForUpdateById(slotId).orElseThrow(() -> new NotFoundException("Slot",slotId));
     }

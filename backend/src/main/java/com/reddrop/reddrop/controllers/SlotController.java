@@ -51,6 +51,7 @@ public class SlotController {
     @PreAuthorize("isAuthenticated()")
     @ResponseStatus(HttpStatus.OK)
     public List<SlotResponse> futureSlots(@PathVariable UUID centerId){
+        System.out.println("test");
         return slotService.listBookable(centerId);
     }
 
