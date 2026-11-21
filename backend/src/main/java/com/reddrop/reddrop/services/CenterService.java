@@ -95,7 +95,7 @@ public class CenterService {
 
     private void notifyStaff(List<CenterStaff> staffs, String centerName) {
         for (CenterStaff staff : staffs) {
-            notificationService.notify(staff.getUser(), NotificationCategory.CENTER_UPDATED, "notification.CENTER_UPDATED", centerName);
+            notificationService.notify(staff.getUser().getId(), NotificationCategory.CENTER_UPDATED, "notification.CENTER_UPDATED", centerName,"");
         }
     }
 

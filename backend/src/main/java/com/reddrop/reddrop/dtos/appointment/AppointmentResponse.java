@@ -23,10 +23,24 @@ public record AppointmentResponse(UUID id, UUID userId, String donorName, String
         TransfusionCenter center = appointment.getCenter();
         Slot slot = appointment.getSlot();
 
-        return new AppointmentResponse(appointment.getId(), donor.getId(), donor.getName(), donor.getEmail(),donor.getPhoneNumber(),
-                donor.getBloodType(),center.getId(), center.getCenterName(), center.getCenterCityLocation(), center.getPhysicalAddress(),
-                slot.getId(),slot.getStartsAt(),slot.getEndsAt(),appointment.getAppointmentStatus(),appointment.getValidatedByUser().getName(),
-                appointment.getValidatedAt(),appointment.getCreatedAt());
+        return new AppointmentResponse(
+                appointment.getId(),
+                donor.getId(),
+                donor.getName(),
+                donor.getEmail(),
+                donor.getPhoneNumber(),
+                donor.getBloodType(),
+                center.getId(),
+                center.getCenterName(),
+                center.getCenterCityLocation(),
+                center.getPhysicalAddress(),
+                slot.getId(),
+                appointment.getScheduledAt(),
+                slot.getEndsAt(),
+                appointment.getAppointmentStatus(),
+                appointment.getValidatedByUser() == null ? null: appointment.getValidatedByUser().getName(),
+                appointment.getValidatedAt(),
+                appointment.getCreatedAt());
     }
 
     public static List<AppointmentResponse> toList(List<Appointment> appointments){

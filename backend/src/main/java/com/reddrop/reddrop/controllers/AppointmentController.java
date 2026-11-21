@@ -10,6 +10,7 @@ import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -33,9 +34,9 @@ public class AppointmentController {
 
     @PostMapping
     @PreAuthorize("hasRole('DONOR_USER')")
-    public ResponseEntity<AppointmentResponse> bookAppointment(@AuthenticationPrincipal AuthenticatedUser me, @Valid @RequestBody BookAppointmentRequest request){
-
-        return ResponseEntity.ok(appointmentService.book(me.getId(),request));
+    @ResponseStatus(HttpStatus.CREATED)
+    public AppointmentResponse book(@AuthenticationPrincipal AuthenticatedUser me, @Valid @RequestBody BookAppointmentRequest request){
+        return appointmentService.book(me.getId(),request);
     }
 
     @PreAuthorize("hasRole('DONOR_USER')")

@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,7 +34,9 @@ public class AppointmentService {
     private final NotificationService notificationService;
     private final RealtimeEventPublisher realtimeEventPublisher;
     private final CenterService centerService;
-    public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
+
+    private static final ZoneId zoneId = ZoneId.of("Africa/Casablanca");
+    private static final DateTimeFormatter HUMAN_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(zoneId);
 
     @Transactional
     public List<AppointmentResponse> getAllAppointments(UUID donorId){
@@ -67,14 +70,14 @@ public class AppointmentService {
 
         Slot lockedSlot = slotService.lockForBooking(request.slotId());
 
-        if (lockedSlot.getStartsAt().isBefore(Instant.now()))
+        if (!lockedSlot.getStartsAt().isAfter(Instant.now()))
             throw new BadRequestException("SLOT_IN_THE_PAST","That slot has already passed you cannot book slot in the past");
 
         if (lockedSlot.isFull())
-            throw new ConflictException("SLOT_FULL", "cannot take seat this slot is already at maximum capacity");
+            throw new ConflictException("SLOT_FULL", "cannot book this slot is already at maximum capacity");
 
         if (appointmentRepository.existsByUser_IdAndAppointmentStatus(donorId, AppointmentStatus.PENDING_WAITING_FOR_DONOR))
-            throw new ConflictException("ALREADY_HAS_PENDING_APPOINTMENT", "You already have an appointment waiting. Cancel it before booking another.");
+            throw new ConflictException("ALREADY_HAS_PENDING_APPOINTMENT", "you already have an appointment waiting cancel it before booking new one");
 
         List<String> failedRules = eligibilityRuleEngine.evaluate(donor,request.questionnaire());
         if (!failedRules.isEmpty())
@@ -93,7 +96,8 @@ public class AppointmentService {
         AppointmentResponse appointmentResponse = AppointmentResponse.from(saved);
 
         TransfusionCenter center = saved.getCenter();
-        notificationService.notify(donor, NotificationCategory.APPOINTMENT_BOOKED,"Appointment booked",center.getCenterName());
+        notificationService.notify(donor.getId(), NotificationCategory.APPOINTMENT_BOOKED, "notification.APPOINTMENT_BOOKED",
+                center.getCenterName(),HUMAN_DATE.format(saved.getScheduledAt()));
         realtimeEventPublisher.appointmentChanged(center.getId(),appointmentResponse);
         realtimeEventPublisher.analyticsChanged(center.getId());
 
@@ -113,7 +117,7 @@ public class AppointmentService {
         Slot lockedSlot = slotService.lockForBooking(appointment.getSlot().getId());
         slotService.recordSeatReleased(lockedSlot);
 
-        notificationService.notify(appointment.getUser(),NotificationCategory.APPOINTMENT_CANCELLED,"Appointment canceled",appointment.getCenter().getCenterName());
+//        notificationService.notify(appointment.getUser(),NotificationCategory.APPOINTMENT_CANCELLED,"Appointment canceled",appointment.getCenter().getCenterName());
         realtimeEventPublisher.appointmentChanged(appointment.getCenter().getId(), response);
         realtimeEventPublisher.analyticsChanged(appointment.getCenter().getId());
 
@@ -152,7 +156,7 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(lockedAppointment);
         AppointmentResponse response = AppointmentResponse.from(saved);
 
-        notificationService.notify(saved.getUser(), NotificationCategory.APPOINTMENT_NO_SHOW, "notification.APPOINTMENT_NO_SHOW", saved.getCenter().getCenterName());
+//        notificationService.notify(saved.getUser(), NotificationCategory.APPOINTMENT_NO_SHOW, "notification.APPOINTMENT_NO_SHOW", saved.getCenter().getCenterName());
         realtimeEventPublisher.appointmentChanged(saved.getCenter().getId(), response);
         realtimeEventPublisher.analyticsChanged(saved.getCenter().getId());
 
