@@ -1,6 +1,6 @@
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
-import { Field, inputClass } from "../../shared_components/base/Firld";
+import { Field, inputClass } from "../../shared_components/base/Field";
 
 export default function EditCenter() {
     return (

@@ -1,7 +1,7 @@
 import Card from "../../shared_components/base/Card"
 import Button from "../../shared_components/base/Button"
 import Table from "../../shared_components/base/Table"
-import { Field, inputClass } from "../../shared_components/base/Firld"
+import { Field, inputClass } from "../../shared_components/base/Field"
 
 export default function Analytics() {
     return (
