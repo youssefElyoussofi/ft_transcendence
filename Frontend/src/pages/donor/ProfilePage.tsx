@@ -1,7 +1,7 @@
 import Button from "../../shared_components/base/Button";
 import Card from "../../shared_components/base/Card";
-import Dropdown from "../../shared_components/base/DropDwon";
-import { Field, inputClass } from "../../shared_components/base/Firld";
+import Dropdown from "../../shared_components/base/Select";
+import { Field, inputClass } from "../../shared_components/base/Field";
 import { useState } from "react";
 
 export default function Profile() {

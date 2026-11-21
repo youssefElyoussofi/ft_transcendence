@@ -1,4 +1,4 @@
-import Dropdown from "../base/DropDwon"
+import Dropdown from "../base/Select"
 import { useState } from "react";
 
 interface NavbarProps {
@@ -32,7 +32,7 @@ export default function Navbar({ toggleSidebar }: NavbarProps) {
       </div>
 
       <div className="flex items-center gap-1.5 md:gap-3">
-        <Dropdown value={lang} changement={(newLang) => setLang(newLang)} icon={LanguageIcon} options={LANG_OPTIONS}></Dropdown>
+        <Dropdown value={lang} onChange={(newLang) => setLang(newLang)} icon={LanguageIcon} options={LANG_OPTIONS}></Dropdown>
         <div className="relative flex items-center justify-center  px-3 py-2 border border-slate-300 hover:bg-slate-50 rounded-lg">
           <button onClick={() => setIsOpen(!isOpen)}>
             <svg className="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

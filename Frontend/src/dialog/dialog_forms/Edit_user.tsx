@@ -1,8 +1,8 @@
 import Card from "../../shared_components/base/Card";
 import Button from "../../shared_components/base/Button";
 import { useState } from "react";
-import Dropdown from "../../shared_components/base/DropDwon";
-import { Field, inputClass } from "../../shared_components/base/Firld";
+import Dropdown from "../../shared_components/base/Select";
+import { Field, inputClass } from "../../shared_components/base/Field";
 
 export default function EditUser() {
     const LANG_OPTIONS = [
