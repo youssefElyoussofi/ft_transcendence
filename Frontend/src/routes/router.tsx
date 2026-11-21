@@ -1,6 +1,7 @@
 import { createBrowserRouter, Outlet } from 'react-router-dom'
-import { RequireRole, GuestOnly } from './guards'
-import { ALL, DONOR, STAFF, ADMIN } from './roles'
+import { GuestOnly } from './guards'
+// import { RequireRole } from './guards'
+// import { ALL, DONOR, STAFF, ADMIN } from './roles'
 import PublicLayout from '../shared_components/layouts/PublicLayout'
 import AppLayout from '../shared_components/layouts/AppLayout'
 
@@ -10,7 +11,7 @@ import NotFoundPage from '../pages/errors/NotFoundPage'
 import SignInPage from '../pages/auth/SignInPage'
 import SignUpPage from '../pages/auth/SignUpPage'
 import TwoFactorPage from '../pages/auth/TwoFactorPage'
-import SignInErrorPage from '../pages/auth/Sign_in_error'
+// import SignInErrorPage from '../pages/auth/Sign_in_error'
 import DashboardPage from '../pages/donor/DashboardPage'
 import CentersPage from '../pages/donor/CentersPage'
 import BookingPage from '../pages/donor/BookingPage'
@@ -46,7 +47,7 @@ export const router = createBrowserRouter([
       { path: '/auth/2fa', element: <TwoFactorPage /> },
     ],
   },
-  { path: '/auth/oauth/callback', element: <SignInErrorPage /> },
+  // { path: '/auth/oauth/callback', element: <SignInErrorPage /> },
   {
     element: (
       // <RequireRole roles={ALL}>

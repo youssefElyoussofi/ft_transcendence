@@ -1,5 +1,5 @@
-import Navbar from "../../shared_components/layouts/Navbar";
-import Footer from "../../shared_components/layouts/Footer";
+// import Navbar from "../../shared_components/layouts/Navbar";
+// import Footer from "../../shared_components/layouts/Footer";
 
 export default function PrivacyPolicy() {
     return (
