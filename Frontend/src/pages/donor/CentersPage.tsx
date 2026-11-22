@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import Card from '../../shared_components/base/Card'
 import Button from '../../shared_components/base/Button'
 import { BLOOD_TYPES } from '../../lib/constants'
@@ -41,7 +40,6 @@ const MOCK_CENTERS: MockPublicCenter[] = [
 ]
 
 export default function CentersPage() {
-  const navigate = useNavigate()
   const [cityQuery, setCityQuery] = useState('')
 
   const filtered = MOCK_CENTERS.filter((c) => {
