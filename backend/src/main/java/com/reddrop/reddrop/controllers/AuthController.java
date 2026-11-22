@@ -18,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 import java.util.Map;
@@ -79,9 +78,7 @@ public class AuthController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<?> setPassword(
             @Valid @RequestBody SetPasswordRequest request,
-            @AuthenticationPrincipal AuthenticatedUser me,
-            HttpServletResponse response
-
+            @AuthenticationPrincipal AuthenticatedUser me
     ) {
         authService.setPassword(me.getId(), request);
         return ResponseEntity.ok(Map.of("status", "password-updated"));
@@ -90,8 +87,8 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<LoginResponse> refresh(
             @CookieValue(name = "${reddrop.refreshCookieName:refreshToken}", required = false) String refreshToken,
-            HttpServletResponse response,
-            RedirectAttributes redirectAttributes) {
+            HttpServletResponse response
+    ) {
         try {
             var authOutcome = authService.refresh(refreshToken);
             addCookies(response, authOutcome.getCookies());
