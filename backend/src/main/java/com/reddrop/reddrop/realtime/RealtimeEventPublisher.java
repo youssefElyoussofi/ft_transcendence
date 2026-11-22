@@ -8,6 +8,7 @@ import java.util.UUID;
 
 @Component
 public class RealtimeEventPublisher {
+    public record AnalyticsChangedEvent (UUID centerId) {}
 
     public void slotChanged(UUID centerId, SlotResponse slotResponse){
         // just a stub right now
