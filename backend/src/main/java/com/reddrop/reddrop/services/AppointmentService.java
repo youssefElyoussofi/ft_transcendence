@@ -39,14 +39,15 @@ public class AppointmentService {
     private static final DateTimeFormatter HUMAN_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(zoneId);
 
     @Transactional
-    public List<AppointmentResponse> getAllAppointments(UUID donorId){
+    public List<AppointmentResponse> listMine(UUID donorId){
         List<Appointment> appointments = appointmentRepository.findByUser_IdOrderByScheduledAtDesc(donorId);
         return AppointmentResponse.toList(appointments);
     }
 
     @Transactional
-    public AppointmentResponse getPendingAppointment(UUID donorId){
-        Appointment pending = appointmentRepository.findByUser_IdAndAppointmentStatus(donorId,AppointmentStatus.PENDING_WAITING_FOR_DONOR).orElse(null);
+    public AppointmentResponse myPending(UUID donorId){
+        Appointment pending = appointmentRepository.findByUser_IdAndAppointmentStatus(donorId,
+                AppointmentStatus.PENDING_WAITING_FOR_DONOR).orElse(null);
         if (pending == null)
             return null;
         return AppointmentResponse.from(pending);
