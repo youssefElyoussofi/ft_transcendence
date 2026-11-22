@@ -39,16 +39,16 @@ public class AppointmentController {
         return appointmentService.book(me.getId(),request);
     }
 
-    @PreAuthorize("hasRole('DONOR_USER')")
     @GetMapping("/mine")
-    public ResponseEntity<List<AppointmentResponse>> allAppointments(@AuthenticationPrincipal AuthenticatedUser me){
-         return ResponseEntity.ok(appointmentService.getAllAppointments(me.getId()));
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<AppointmentResponse>> listMine(@AuthenticationPrincipal AuthenticatedUser me){
+         return ResponseEntity.ok(appointmentService.listMine(me.getId()));
     }
 
-    @PreAuthorize("hasRole('DONOR_USER')")
     @GetMapping("/mine/pending")
-    public ResponseEntity<AppointmentResponse> pendingAppointment(@AuthenticationPrincipal AuthenticatedUser me){
-        AppointmentResponse pendingAppointment = appointmentService.getPendingAppointment(me.getId());
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<AppointmentResponse> myPending(@AuthenticationPrincipal AuthenticatedUser me){
+        AppointmentResponse pendingAppointment = appointmentService.myPending(me.getId());
         if (pendingAppointment == null)
             return ResponseEntity.noContent().build();
         return ResponseEntity.ok(pendingAppointment);
