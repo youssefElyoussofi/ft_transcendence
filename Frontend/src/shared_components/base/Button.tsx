@@ -18,8 +18,7 @@ export default function Button({
   ...rest
 }: ButtonProps) {
   
-  const baseStyles = "font-semibold rounded-xl transition-colors duration-200 cursor-pointer flex items-center justify-center";
-
+const baseStyles = "font-semibold rounded-xl transition-colors duration-200 cursor-pointer flex items-center justify-center whitespace-nowrap shrink-0";
   const colorsV = {
     primary: "bg-brand-600 text-white shadow-lg shadow-brand-600/40 hover:bg-brand-700",
     secondary: "bg-white border text-slate-800  border-slate-200 hover:bg-brand-50",
