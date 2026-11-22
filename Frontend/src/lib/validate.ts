@@ -16,6 +16,8 @@ export const rules = {
     v === '' || /^[+0-9 ()-]{8,20}$/.test(v) ? null : 'Enter a valid phone number',
   past: (): Rule => (v) =>
     v && new Date(v) < new Date() ? null : 'Enter a date in the past',
+  code6: (): Rule => v => (/^\d{6}$/.test(v.trim()) ? null : 'Enter a valid code'),
+  code8: (): Rule => v => (/^[A-Za-z0-9]{8}$/.test(v.trim()) ? null : 'Enter a valid code')
 }
 
 export function validate<F extends Record<string, string>>(

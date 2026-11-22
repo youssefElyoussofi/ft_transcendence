@@ -141,6 +141,8 @@
     "twoFactorCode": "Code d'authentification",
     "backupCode": "Code de secours",
     "backupCodeHint": "L'un des codes à 8 caractères conservés lors de l'activation. Chacun ne fonctionne qu'une fois.",
+    "twoFactorCodePlaceholder": "Saisissez le code à 6 chiffres",
+    "backupCodePlaceholder": "Saisissez un code de secours à 8 caractères",
     "useBackupCode": "Téléphone perdu ? Utilisez un code de secours",
     "useAuthenticator": "Utiliser plutôt le code de l'application",
     "twoFactorVerify": "Vérifier",

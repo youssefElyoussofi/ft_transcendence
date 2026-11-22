@@ -141,6 +141,8 @@
     "twoFactorCode": "رمز المصادقة",
     "backupCode": "رمز الطوارئ",
     "backupCodeHint": "أحد الرموز المكونة من 8 خانات التي احتفظت بها عند التفعيل. كل رمز يُستعمل مرة واحدة.",
+    "twoFactorCodePlaceholder": "أدخل الرمز المكون من 6 أرقام",
+    "backupCodePlaceholder": "أدخل رمزا احتياطيا من 8 خانات",
     "useBackupCode": "فقدت هاتفك؟ استعمل رمز طوارئ",
     "useAuthenticator": "استعمل رمز التطبيق بدلا من ذلك",
     "twoFactorVerify": "تحقق",
