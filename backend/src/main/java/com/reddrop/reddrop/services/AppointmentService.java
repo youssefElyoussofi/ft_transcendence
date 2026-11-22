@@ -139,13 +139,16 @@ public class AppointmentService {
     }
 
     @Transactional
-    public List<AppointmentResponse> appointmentsDayForCenter(UUID actorId, SystemRole actorRole, UUID centerId, LocalDate day){
+    public List<AppointmentResponse> listForCenterBetween(UUID actorId, SystemRole actorRole, UUID centerId, Instant from, Instant to){
        centerService.requireStaffOf(actorId,actorRole,centerId);
 
-       Instant start = day.atStartOfDay().atZone(zoneId).toInstant();
-       Instant end = day.plusDays(1).atStartOfDay(zoneId).toInstant();
+       Instant strictFrom = from.atZone(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
+       Instant strictTo = to.atZone(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
+       if (!strictTo.isAfter(strictFrom))
+           throw new BadRequestException("DATE_RANGE_INVALID", "provided dates 'from' cannot be after 'to'");
 
-       List<Appointment> appointments = appointmentRepository.findByCenter_IdAndScheduledAtBetweenOrderByScheduledAtAsc(centerId,start,end);
+       List<Appointment> appointments = appointmentRepository
+               .findByCenter_IdAndScheduledAtBetweenOrderByScheduledAtAsc(centerId,strictFrom,strictTo);
        return AppointmentResponse.toList(appointments);
     }
 

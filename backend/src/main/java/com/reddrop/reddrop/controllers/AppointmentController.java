@@ -10,12 +10,14 @@ import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.AppointmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -67,8 +69,11 @@ public class AppointmentController {
 
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @GetMapping("/center/{centerId}")
-    public ResponseEntity<List<AppointmentResponse>> appointmentsDayForCenter(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @RequestParam LocalDate date){
-        return ResponseEntity.ok(appointmentService.appointmentsDayForCenter(me.getId(),me.getRole(),centerId,date));
+    @ResponseStatus(HttpStatus.OK)
+    public List<AppointmentResponse> listForCenter(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId,
+                                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+                                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to){
+        return appointmentService.listForCenterBetween(me.getId(),me.getRole(),centerId,from,to);
     }
 
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
