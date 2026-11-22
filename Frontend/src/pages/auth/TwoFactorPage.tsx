@@ -21,7 +21,6 @@ export default function TwoFactorPage() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
-  // The challenge token is dead: only a new sign-in with the password can make a new one
   const [expired, setExpired] = useState(false)
   const isEmpty = (obj: Record<string, string>) => Object.keys(obj).length === 0;
 
