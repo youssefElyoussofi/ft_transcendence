@@ -117,21 +117,24 @@ public class AppointmentService {
 
     @Transactional
     public AppointmentResponse cancel(UUID appointmentId,UUID donorId){
-        Appointment appointment = appointmentRepository.findByIdAndUser_Id(appointmentId,donorId)
-                .orElseThrow(() -> new NotFoundException("APPOINTMENT_NOT_FOUND","appointment not found or you do not have permission to view it"));
-        if (!appointment.isPending())
-            throw new  ForbiddenException("APPOINTMENT_NOT_PENDING","you can cancel only pending appointment");
-        appointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
-        Appointment saved = appointmentRepository.save(appointment);
-        AppointmentResponse response = AppointmentResponse.from(saved);
+        Appointment lockedAppointment = lockForUpdate(appointmentId);
+        if(!lockedAppointment.getUser().getId().equals(donorId))
+            throw new ForbiddenException("NOT_YOUR_APPOINTMENT","that is not your appointment");
+        if (!lockedAppointment.isPending())
+            throw new ConflictException("APPOINTMENT_NOT_PENDING","you can cancel only pending appointment");
+        if (Instant.now().isAfter(lockedAppointment.getScheduledAt()))
+            throw new ConflictException("CANCELLATION_TOO_LATE", "you cannot cancel past appointment");
 
-        Slot lockedSlot = slotService.lockForUpdate(appointment.getSlot().getId());
+        lockedAppointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
+        Appointment saved = appointmentRepository.save(lockedAppointment);
+        AppointmentResponse response = AppointmentResponse.from(saved);
+        Slot lockedSlot = slotService.lockForUpdate(saved.getSlot().getId());
         slotService.recordSeatReleased(lockedSlot);
 
-        notificationService.notify(appointment.getUser(),NotificationCategory.APPOINTMENT_CANCELLED,"Appointment canceled",appointment.getCenter().getCenterName());
-        realtimeEventPublisher.appointmentChanged(appointment.getCenter().getId(), response);
-        realtimeEventPublisher.analyticsChanged(appointment.getCenter().getId());
-
+        notificationService.notify(saved.getUser().getId(), NotificationCategory.APPOINTMENT_CANCELLED, "notification.APPOINTMENT_CANCELLED",
+                saved.getCenter().getCenterName(), HUMAN_DATE.format(saved.getScheduledAt()));
+        realtimeEventPublisher.appointmentChanged(saved.getCenter().getId(), response);
+        realtimeEventPublisher.analyticsChanged(saved.getCenter().getId());
         return response;
     }
 
