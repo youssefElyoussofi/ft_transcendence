@@ -28,21 +28,25 @@ public class AppointmentController {
 
     @PostMapping("/eligibility-check")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<EligibilityResultResponse> checkEligibility(@AuthenticationPrincipal AuthenticatedUser me, @Valid @RequestBody EligibilityQuestionnaireRequest request){
-        return ResponseEntity.ok(appointmentService.check(me.getId(),request));
+    @ResponseStatus(HttpStatus.OK)
+    public EligibilityResultResponse checkEligibility(@AuthenticationPrincipal AuthenticatedUser me,
+                                                      @Valid @RequestBody EligibilityQuestionnaireRequest request){
+        return appointmentService.check(me.getId(),request);
     }
 
     @PostMapping
     @PreAuthorize("hasRole('DONOR_USER')")
     @ResponseStatus(HttpStatus.CREATED)
-    public AppointmentResponse book(@AuthenticationPrincipal AuthenticatedUser me, @Valid @RequestBody BookAppointmentRequest request){
+    public AppointmentResponse book(@AuthenticationPrincipal AuthenticatedUser me,
+                                    @Valid @RequestBody BookAppointmentRequest request){
         return appointmentService.book(me.getId(),request);
     }
 
     @GetMapping("/mine")
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<List<AppointmentResponse>> listMine(@AuthenticationPrincipal AuthenticatedUser me){
-         return ResponseEntity.ok(appointmentService.listMine(me.getId()));
+    @ResponseStatus(HttpStatus.OK)
+    public List<AppointmentResponse> listMine(@AuthenticationPrincipal AuthenticatedUser me){
+         return appointmentService.listMine(me.getId());
     }
 
     @GetMapping("/mine/pending")
@@ -55,9 +59,10 @@ public class AppointmentController {
     }
 
     @PostMapping("/{id}/cancel")
-    @PreAuthorize("hasRole('DONOR_USER')")
-    public ResponseEntity<AppointmentResponse> cancel(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID id){
-        return ResponseEntity.ok(appointmentService.cancel(id,me.getId()));
+    @PreAuthorize("isAuthenticated()")
+    @ResponseStatus(HttpStatus.OK)
+    public AppointmentResponse cancel(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID id){
+        return appointmentService.cancel(id,me.getId());
     }
 
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
