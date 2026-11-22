@@ -141,6 +141,8 @@
     "twoFactorCode": "Authentication code",
     "backupCode": "Backup code",
     "backupCodeHint": "One of the 8-character codes you saved when you turned this on. Each works once.",
+    "twoFactorCodePlaceholder": "Enter the 6-digit code",
+    "backupCodePlaceholder": "Enter an 8-character backup code",
     "useBackupCode": "Lost your phone? Use a backup code",
     "useAuthenticator": "Use the code from your app instead",
     "twoFactorVerify": "Verify",
