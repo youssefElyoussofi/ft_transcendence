@@ -60,15 +60,25 @@ public class AppointmentService {
         return new EligibilityResultResponse(true,failedList);
     }
 
+    @Transactional
     public void releasePendingSeat(UUID userId) {
-
+        Appointment pendingAppointment = appointmentRepository.findByUser_IdAndAppointmentStatus(userId,
+                AppointmentStatus.PENDING_WAITING_FOR_DONOR).orElse(null);
+        if (pendingAppointment == null)
+            return;
+        lockForUpdate(pendingAppointment.getId());
+        if (!pendingAppointment.isPending())
+            return;
+        Slot lockedSlot = slotService.lockForUpdate(pendingAppointment.getSlot().getId());
+        slotService.recordSeatReleased(lockedSlot);
+        pendingAppointment.setAppointmentStatus(AppointmentStatus.DONOR_DID_NOT_SHOW_UP);
     }
 
     @Transactional
     public AppointmentResponse book(UUID donorId, BookAppointmentRequest request){
         User donor = userService.getEntity(donorId);
 
-        Slot lockedSlot = slotService.lockForBooking(request.slotId());
+        Slot lockedSlot = slotService.lockForUpdate(request.slotId());
 
         if (!lockedSlot.getStartsAt().isAfter(Instant.now()))
             throw new BadRequestException("SLOT_IN_THE_PAST","That slot has already passed you cannot book slot in the past");
@@ -114,10 +124,10 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(appointment);
         AppointmentResponse response = AppointmentResponse.from(saved);
 
-        Slot lockedSlot = slotService.lockForBooking(appointment.getSlot().getId());
+        Slot lockedSlot = slotService.lockForUpdate(appointment.getSlot().getId());
         slotService.recordSeatReleased(lockedSlot);
 
-//        notificationService.notify(appointment.getUser(),NotificationCategory.APPOINTMENT_CANCELLED,"Appointment canceled",appointment.getCenter().getCenterName());
+        notificationService.notify(appointment.getUser(),NotificationCategory.APPOINTMENT_CANCELLED,"Appointment canceled",appointment.getCenter().getCenterName());
         realtimeEventPublisher.appointmentChanged(appointment.getCenter().getId(), response);
         realtimeEventPublisher.analyticsChanged(appointment.getCenter().getId());
 
@@ -156,7 +166,7 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(lockedAppointment);
         AppointmentResponse response = AppointmentResponse.from(saved);
 
-//        notificationService.notify(saved.getUser(), NotificationCategory.APPOINTMENT_NO_SHOW, "notification.APPOINTMENT_NO_SHOW", saved.getCenter().getCenterName());
+        notificationService.notify(saved.getUser(), NotificationCategory.APPOINTMENT_NO_SHOW, "notification.APPOINTMENT_NO_SHOW", saved.getCenter().getCenterName());
         realtimeEventPublisher.appointmentChanged(saved.getCenter().getId(), response);
         realtimeEventPublisher.analyticsChanged(saved.getCenter().getId());
 

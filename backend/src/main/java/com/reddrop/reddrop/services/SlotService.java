@@ -156,29 +156,27 @@ public class SlotService {
     }
 
     @Transactional
-    Slot lockForBooking(UUID slotId){
+    public Slot lockForUpdate(UUID slotId){
         return slotRepository.findForUpdateById(slotId).orElseThrow(() -> new NotFoundException("Slot",slotId));
     }
 
-    Slot getEntity(UUID slotId){
+    public Slot getEntity(UUID slotId){
         return slotRepository.findById(slotId).orElseThrow(() -> new NotFoundException("Slot",slotId));
     }
 
     @Transactional
-    public Slot recordSeatTaken(Slot lockedSlot){
+    public void recordSeatTaken(Slot lockedSlot){
         lockedSlot.setBookedCount(lockedSlot.getBookedCount() + 1);
         Slot saved = slotRepository.save(lockedSlot);
         broadcast(saved);
-        return saved;
     }
 
     @Transactional
-    public Slot recordSeatReleased(Slot lockedSlot){
+    public void recordSeatReleased(Slot lockedSlot){
         if (lockedSlot.getBookedCount() > 0)
             lockedSlot.setBookedCount(lockedSlot.getBookedCount() - 1);
         Slot saved = slotRepository.save(lockedSlot);
         broadcast(saved);
-        return saved;
     }
 
     void broadcast(Slot slot){
