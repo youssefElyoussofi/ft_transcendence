@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import Card from '../../shared_components/base/Card'
 import Button from '../../shared_components/base/Button'
 import { Field, inputClass } from '../../shared_components/base/Field'
@@ -38,7 +37,6 @@ const ELIGIBILITY_QUESTIONS = [
 ]
 
 export default function BookingPage() {
-    const navigate = useNavigate()
     const [selectedDate, setSelectedDate] = useState(DAYS_DATA[0].id)
     const [selectedTime, setSelectedTime] = useState(TIME_SLOTS[0].time)
     const [weight, setWeight] = useState('68')
