@@ -78,13 +78,15 @@ public class AppointmentController {
 
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @GetMapping("/center/{centerId}/overdue")
-    public ResponseEntity<List<AppointmentResponse>> appointmentsPendingNoShow(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId){
-        return ResponseEntity.ok(appointmentService.appointmentsPendingNoShow(me.getId(),me.getRole(),centerId));
+    @ResponseStatus(HttpStatus.OK)
+    public List<AppointmentResponse> listOverdue(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId){
+        return appointmentService.listOverdue(me.getId(),me.getRole(),centerId);
     }
 
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @PostMapping("/{id}/no-show")
-    public ResponseEntity<AppointmentResponse> setAppointmentNoShow(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID id){
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<AppointmentResponse> markNoShow(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID id){
         return ResponseEntity.ok(appointmentService.markNoShow(id,me.getId(),me.getRole()));
     }
 }

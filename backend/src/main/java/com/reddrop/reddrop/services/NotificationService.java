@@ -9,7 +9,7 @@ import java.util.UUID;
 @Service
 public class NotificationService {
     
-    public void notify(User user, NotificationCategory notificationCategory, String message, String centerName) {
+    public void notify(User user, NotificationCategory category, String messageKey, Object... args) {
 
     }
 

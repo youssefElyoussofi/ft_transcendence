@@ -107,7 +107,7 @@ public class AppointmentService {
         AppointmentResponse appointmentResponse = AppointmentResponse.from(saved);
 
         TransfusionCenter center = saved.getCenter();
-        notificationService.notify(donor.getId(), NotificationCategory.APPOINTMENT_BOOKED, "notification.APPOINTMENT_BOOKED",
+        notificationService.notify(donor, NotificationCategory.APPOINTMENT_BOOKED, "notification.APPOINTMENT_BOOKED",
                 center.getCenterName(),HUMAN_DATE.format(saved.getScheduledAt()));
         realtimeEventPublisher.appointmentChanged(center.getId(),appointmentResponse);
         realtimeEventPublisher.analyticsChanged(center.getId());
@@ -131,7 +131,8 @@ public class AppointmentService {
         Slot lockedSlot = slotService.lockForUpdate(saved.getSlot().getId());
         slotService.recordSeatReleased(lockedSlot);
 
-        notificationService.notify(saved.getUser().getId(), NotificationCategory.APPOINTMENT_CANCELLED, "notification.APPOINTMENT_CANCELLED",
+        notificationService.notify(saved.getUser(), NotificationCategory.APPOINTMENT_CANCELLED,
+                "notification.APPOINTMENT_CANCELLED",
                 saved.getCenter().getCenterName(), HUMAN_DATE.format(saved.getScheduledAt()));
         realtimeEventPublisher.appointmentChanged(saved.getCenter().getId(), response);
         realtimeEventPublisher.analyticsChanged(saved.getCenter().getId());
@@ -153,7 +154,7 @@ public class AppointmentService {
     }
 
     @Transactional
-    public List<AppointmentResponse> appointmentsPendingNoShow(UUID actorId,SystemRole actorRole,UUID centerId){
+    public List<AppointmentResponse> listOverdue(UUID actorId,SystemRole actorRole,UUID centerId){
         centerService.requireStaffOf(actorId,actorRole,centerId);
 
         List<Appointment> appointments = appointmentRepository.findByCenter_IdAndAppointmentStatusAndScheduledAtBeforeOrderByScheduledAtAsc(centerId,
@@ -173,7 +174,9 @@ public class AppointmentService {
         Appointment saved = appointmentRepository.save(lockedAppointment);
         AppointmentResponse response = AppointmentResponse.from(saved);
 
-        notificationService.notify(saved.getUser(), NotificationCategory.APPOINTMENT_NO_SHOW, "notification.APPOINTMENT_NO_SHOW", saved.getCenter().getCenterName());
+        notificationService.notify(lockedAppointment.getUser() , NotificationCategory.APPOINTMENT_NO_SHOW,
+                "notification.APPOINTMENT_NO_SHOW", lockedAppointment.getCenter().getCenterName(),
+                HUMAN_DATE.format(lockedAppointment.getScheduledAt()));
         realtimeEventPublisher.appointmentChanged(saved.getCenter().getId(), response);
         realtimeEventPublisher.analyticsChanged(saved.getCenter().getId());
 
@@ -182,7 +185,8 @@ public class AppointmentService {
 
     @Transactional
     public Appointment lockForUpdate(UUID appointmentId){
-        return appointmentRepository.findForUpdateById(appointmentId).orElseThrow(() -> new NotFoundException("APPOINTMENT_NOT_FOUND",appointmentId));
+        return appointmentRepository.findForUpdateById(appointmentId)
+                .orElseThrow(() -> new NotFoundException("APPOINTMENT_NOT_FOUND",appointmentId));
     }
 
 }
