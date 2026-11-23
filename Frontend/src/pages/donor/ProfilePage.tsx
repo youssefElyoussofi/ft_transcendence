@@ -38,6 +38,7 @@ function toProfileRequest(form: profileFormType, bloodType: BloodChoice , prefer
   }
 }
 
+const isEmpty = (obj: Record<string, string>) => Object.keys(obj).length === 0;
 
 function AccountCard({user}: {user: User}) {
 
@@ -62,7 +63,7 @@ function AccountCard({user}: {user: User}) {
   const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  const isEmpty = (obj: Record<string, string>) => Object.keys(obj).length === 0;
+
 
   const bloodOptions: Option<BloodChoice>[] = [
       ...BLOOD_TYPE_OPTIONS,
@@ -158,7 +159,53 @@ function AccountCard({user}: {user: User}) {
 function PasswordCard({user} : {user: User}) {
 
   const {t} = useTranslation()
+  const {setUser} = useAuth()
 
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+
+  const [busy, setBusy] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
+  const [success, setSuccess] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  
+
+
+  async function onSubmit(e: FormEvent) {
+      e.preventDefault()
+
+      setServerError(null)
+      setSuccess(false)
+
+      const found = validate({currentPassword, newPassword}, {
+        currentPassword: user.hasPassword ? [rules.required()] : [],
+        newPassword: [rules.required(), rules.password()]
+      })
+
+      setErrors(found)
+      if(!isEmpty(found)) {
+        return
+      }
+
+      setBusy(true)
+      try{
+        await api.auth.setPassword(user.hasPassword ? currentPassword : null, newPassword)
+        setUser({...user, hasPassword: true})
+        setSuccess(true)
+        setCurrentPassword('')
+        setNewPassword('')
+      }
+      catch(err) {
+        if(err instanceof ApiError  && err.code === "INVALID_CREDENTIALS")
+          setErrors({currentPassword: t('donor.wrongCurrentPassword')})
+        else
+          setServerError(translateError(err))
+      }
+      finally {
+        setBusy(false)
+      }
+  }
 
 
   return (
@@ -169,20 +216,23 @@ function PasswordCard({user} : {user: User}) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
             </svg>
           </div>
-          <span className="text-xl font-bold text-slate-900">Password</span>
+          <span className="text-xl font-bold text-slate-900">{t('donor.passwordTitle')}</span>
         </div>
 
-        <form onSubmit={(e) => e.preventDefault()} className="grid grid-cols-1 md:grid-cols-2 mt-4 gap-4">
-          {user.hasPassword && <Field id="current-password" label="Current password">
-            <input id="current-password" type="password" className={inputClass} />
+        <form onSubmit={onSubmit} className="grid grid-cols-1 md:grid-cols-2 mt-4 gap-4">
+          {!user.hasPassword && <p className="md:col-span-2 text-sm text-slate-500">{t('donor.oauthOnlyHint')}</p>}
+          {user.hasPassword && <Field id="current-password" label={t('auth.currentPassword')} error={errors.currentPassword}>
+            <input id="current-password" type="password" autoComplete="current-password" className={inputClass} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}/>
           </Field>}
 
-          <Field id="new-password" label="New password" hint="Must be at least 8 characters">
-            <input id="new-password" type="password" className={inputClass} />
+          <Field id="new-password" label={t('auth.newPassword')} hint={t('auth.passwordHint')} error={errors.newPassword}>
+            <input id="new-password" type="password" autoComplete="new-password" className={inputClass} value={newPassword} onChange={(e) => setNewPassword(e.target.value)}/>
           </Field>
           <div className="md:col-span-2">
-            <Button type="submit" version="secondary" className="text-slate-800 w-max">
-              {user.hasPassword ? t('donor.changePassword') : t('donor.oauthOnlyHint')}
+            <Notice kind="error">{serverError}</Notice>
+            {success && <Notice kind="ok">{t('donor.passwordSaved')}</Notice>}
+            <Button busy={busy} type="submit" version="secondary" className="text-slate-800 w-max">
+              {user.hasPassword ? t('donor.changePassword') : t('donor.setPassword')}
             </Button>
           </div>
         </form>
