@@ -1,6 +1,9 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { getNavSections } from './navigation'
 import type { SystemRole } from '../../api/types'
+import { useAuth } from '../../auth/useAuth'
+import { useTranslation } from 'react-i18next'
+import { useState } from 'react'
 
 interface SidebarProps {
   isOpen: boolean
@@ -11,14 +14,29 @@ interface SidebarProps {
 export default function Sidebar({
   isOpen,
   toggleSidebar,
-  role = 'SYSTEM_ADMIN',
 }: SidebarProps) {
-  const sections = getNavSections(role)
+  const {logout, user} = useAuth()
+  const sections = getNavSections(user?.role ?? "DONOR_USER")
+  const navigate = useNavigate()
+  const {t} = useTranslation()
+  const [busy, setBusy] = useState(false)
+
+  async function onClick() {
+    try {
+      setBusy(true)
+      await logout();
+    }
+    catch { /* */ }
+    finally {
+      setBusy(false)
+      navigate('/auth/login', {replace: true})
+    }
+  }
 
   return (
     <aside
-      className={`flex flex-col justify-between z-20 bg-white w-64 h-screen border-r border-slate-200 fixed top-0 left-0 transition-transform duration-200 ${
-        isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+      className={`flex flex-col justify-between z-20 bg-white w-64 h-screen border-e border-slate-200 fixed top-0 start-0 transition-transform duration-200 ${
+        isOpen ? 'translate-x-0' : '-translate-x-full  rtl:translate-x-full rtl:md:translate-x-0 md:translate-x-0'
       }`}
     >
       <div className="px-3 overflow-y-auto flex-1">
@@ -31,7 +49,7 @@ export default function Sidebar({
             </div>
             <span className="font-bold text-lg text-slate-900">RedDrop</span>
           </div>
-          <button type="button" onClick={toggleSidebar} className="md:hidden flex items-center justify-center w-8 h-8 text-slate-400 rounded-md hover:bg-slate-100 hover:text-slate-700 transition-colors" aria-label="Close sidebar">
+          <button type="button" onClick={toggleSidebar} className="md:hidden flex items-center justify-center w-8 h-8 text-slate-400 rounded-md hover:bg-slate-100 hover:text-slate-700 transition-colors" aria-label={t('a11y.closeMenu')}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -77,14 +95,14 @@ export default function Sidebar({
       <div className="flex items-center justify-between px-6 w-full h-20 border-t border-slate-200 gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center justify-center w-10 h-10 rounded-full bg-brand-600 shrink-0">
-            <span className="text-white font-bold">U</span>
+            <span className="text-white font-bold">{user?.name[0]}</span>
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-bold text-sm text-slate-900 truncate">Username</span>
-            <span className="text-xs text-slate-500 truncate">{role}</span>
+            <span className="font-bold text-sm text-slate-900 truncate">{user?.name}</span>
+            <span className="text-xs text-slate-500 truncate">{user && t(`roles.${user.role}`)}</span>
           </div>
         </div>
-        <button type="button" aria-label="Sign out" className="p-2 text-slate-400 hover:text-slate-700 transition-colors rounded-lg border border-slate-200 shrink-0">
+        <button disabled={busy} onClick={onClick} type="button" aria-label={t('header.signOut')} className="p-2 text-slate-400 hover:text-slate-700 transition-colors rounded-lg border border-slate-200 shrink-0">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>

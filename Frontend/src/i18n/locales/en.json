@@ -30,7 +30,8 @@
     "skipToContent": "Skip to main content",
     "loading": "Loading content",
     "loadingContent": "Loading content",
-    "openMenu": "Open the navigation menu"
+    "openMenu": "Open the navigation menu",
+    "closeMenu": "Close the navigation menu"
   },
   "header": {
     "signIn": "Sign in",
@@ -41,8 +42,8 @@
     "notifications": "Notifications",
     "notificationsWithCount": "Notifications, {count} unread",
     "changeLanguage": "Change language",
-    "live": "Live updates connected",
-    "offline": "Live updates disconnected",
+    "live": "Connected",
+    "offline": "Disconnected",
     "lightMode": "Light mode",
     "darkMode": "Dark mode"
   },
