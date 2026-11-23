@@ -4,7 +4,7 @@ import Card from '../../shared_components/base/Card'
 import Dropdown, { type Option } from '../../shared_components/base/Select'
 import { Field, inputClass } from '../../shared_components/base/Field'
 import { BLOOD_TYPE_OPTIONS, LOCALE_OPTIONS } from '../../lib/constants'
-import type { BloodType, IsoDate, Locale, ProfileRequest, User } from '../../api/types'
+import type { BloodType, IsoDate, Locale, ProfileRequest, TwoFactorSetup, User } from '../../api/types'
 import { useTranslation } from 'react-i18next'
 import { rules, validate } from '../../lib/validate'
 import { api, ApiError } from '../../api'
@@ -155,7 +155,12 @@ function AccountCard({user}: {user: User}) {
 }
 
 
-function PasswordCard() {
+function PasswordCard({user} : {user: User}) {
+
+  const {t} = useTranslation()
+
+
+
   return (
       <Card className="mt-6 p-6">
         <div className="flex items-center gap-3">
@@ -168,16 +173,16 @@ function PasswordCard() {
         </div>
 
         <form onSubmit={(e) => e.preventDefault()} className="grid grid-cols-1 md:grid-cols-2 mt-4 gap-4">
-          <Field id="current-password" label="Current password">
+          {user.hasPassword && <Field id="current-password" label="Current password">
             <input id="current-password" type="password" className={inputClass} />
-          </Field>
+          </Field>}
 
           <Field id="new-password" label="New password" hint="Must be at least 8 characters">
             <input id="new-password" type="password" className={inputClass} />
           </Field>
           <div className="md:col-span-2">
             <Button type="submit" version="secondary" className="text-slate-800 w-max">
-              Change Password
+              {user.hasPassword ? t('donor.changePassword') : t('donor.oauthOnlyHint')}
             </Button>
           </div>
         </form>
@@ -185,7 +190,92 @@ function PasswordCard() {
   )
 }
 
-function TwoFactorCard() {
+function TwoFactorCard({user} : {user: User}) {
+
+  const {t} = useTranslation()
+  const {setUser} = useAuth()
+
+  const [setup, setSetup] = useState<TwoFactorSetup | null>(null)
+
+  const [code, setCode] = useState('')
+  const [password, setPassword] = useState('')
+  const [disableCode, setDisableCode] = useState('')
+
+
+  const [busy, setBusy] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
+
+  const [showDisable, setShowDisable] = useState(false)
+
+  const isOff = !user.twoFactorEnabled && !setup
+
+
+  async function setup2fa() {
+    setSuccess(null)
+    setServerError(null)
+    setBusy(true)
+    try {
+      const res = await api.auth.setup2fa()
+      setSetup(res)
+    } catch(err) {
+      setServerError(translateError(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function confirm2fa(e: FormEvent) {
+    e.preventDefault()
+    setServerError(null)
+    setSuccess(null)
+    if (!/^\d{6}$/.test(code)) {
+      setServerError(t('validation.codeFormat'))
+      return
+    }
+    setBusy(true)
+    try {
+      await api.auth.enable2fa(code)
+      setUser({ ...user, twoFactorEnabled: true })
+      setSetup(null)
+      setCode('')
+      setSuccess(t('auth.twoFactorEnabled'))
+    } catch (err) {
+      setServerError(translateError(err))   // wrong code: setup stays, the user can try again
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function closeDisable() {
+    setShowDisable(false)
+    setPassword('')
+    setDisableCode('')
+    setServerError(null)
+  }
+
+  async function disable2fa(e: FormEvent) {
+    e.preventDefault()
+    setServerError(null)
+    setSuccess(null)
+    // 6-digit app code or 8-character backup code
+    if (!password || !/^\d{6}$|^[A-Za-z0-9]{8}$/.test(disableCode)) {
+      setServerError(t('validation.codeFormat'))
+      return
+    }
+    setBusy(true)
+    try {
+      await api.auth.disable2fa(password, disableCode)
+      setUser({ ...user, twoFactorEnabled: false })
+      closeDisable()
+      setSuccess(t('auth.twoFactorDisabled'))
+    } catch (err) {
+      setServerError(translateError(err))   // wrong password or wrong code
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
       <Card className="p-6 mt-6 flex flex-col gap-3">
         <div className="flex items-center gap-3">
@@ -194,12 +284,89 @@ function TwoFactorCard() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
           </div>
-          <span className="text-xl font-bold text-slate-900">Two-step verification</span>
+          <span className="text-xl font-bold text-slate-900">{t('donor.twoFactorTitle')}</span>
         </div>
-        <span className="text-sm text-slate-500">
-          Add a second step at sign-in with an authenticator app.
-        </span>
-        <Button className="w-max">Turn on</Button>
+        {isOff &&
+          <>
+            <span className="text-sm text-slate-500">
+              {t('donor.twoFactorOffText')}
+            </span>
+            <Notice kind="ok">{success}</Notice>
+            <Notice kind="error">{serverError}</Notice>
+            <Button busy={busy} onClick={setup2fa} className="w-max">{t('donor.enableTwoFactor')}</Button>
+          </>
+        }
+        {setup !== null &&
+          <>
+            {setup.qrDataUri && (
+              <>
+                <p className="text-sm text-slate-600">{t('donor.scanQr')}</p>
+                <img src={setup.qrDataUri} alt="" className="w-44 h-44 rounded-xl border border-slate-200" />
+              </>
+            )}
+
+            <p className="text-sm text-slate-500">
+              {t('donor.orEnterSecret')}{' '}
+              <code dir="ltr" className="font-mono text-slate-800 break-all">{setup.secret}</code>
+            </p>
+
+            <div>
+              <p className="text-sm font-semibold text-slate-700">{t('donor.backupCodesTitle')}</p>
+              <p className="text-sm text-slate-500">{t('donor.backupCodesText')}</p>
+              <ul dir="ltr" className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-sm text-slate-800">
+                {setup.backupCodes.map(c => (
+                  <li key={c} className="rounded-lg bg-slate-100 px-2 py-1 text-center">{c}</li>
+                ))}
+              </ul>
+            </div>
+
+            <form onSubmit={confirm2fa} className="flex flex-col gap-3">
+              <Field id="twofa-setup-code" label={t('auth.twoFactorCode')}>
+                <input id="twofa-setup-code" type="text" inputMode="numeric" autoComplete="one-time-code" dir="ltr"
+                       className={inputClass} value={code}
+                       onChange={(e) => setCode(e.target.value.replaceAll(' ', '').slice(0, 6))} />
+              </Field>
+              <Notice kind="error">{serverError}</Notice>
+              <Button type="submit" busy={busy} className="w-max">{t('common.confirm')}</Button>
+            </form>
+          </>
+        }
+        {
+          user.twoFactorEnabled &&
+          <>
+            <p className="text-sm text-slate-500">{t('donor.twoFactorOnText')}</p>
+            <Notice kind="ok">{success}</Notice>
+
+            {user.role === 'DONOR_USER' && (
+              !user.hasPassword
+                ? <p className="text-sm text-slate-500">{t('donor.disableNeedsPassword')}</p>
+                : !showDisable
+                  ? <Button version="secondary" className="w-max" onClick={() => { setSuccess(null); setShowDisable(true) }}>
+                      {t('donor.disableTwoFactor')}
+                    </Button>
+                  : <form onSubmit={disable2fa} className="flex flex-col gap-3">
+                      <p className="text-sm text-slate-500">{t('donor.disableTwoFactorText')}</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <Field id="twofa-disable-password" label={t('auth.password')}>
+                          <input id="twofa-disable-password" type="password" autoComplete="current-password"
+                                 className={inputClass} value={password}
+                                 onChange={(e) => setPassword(e.target.value)} />
+                        </Field>
+                        <Field id="twofa-disable-code" label={t('auth.twoFactorCode')}>
+                          <input id="twofa-disable-code" type="text" autoComplete="one-time-code" dir="ltr"
+                                 className={inputClass} value={disableCode}
+                                 onChange={(e) => setDisableCode(e.target.value.replaceAll(' ', '').slice(0, 8))} />
+                        </Field>
+                      </div>
+                      <Notice kind="error">{serverError}</Notice>
+                      <div className="flex gap-3">
+                        <Button type="submit" busy={busy}>{t('common.confirm')}</Button>
+                        <Button version="secondary" onClick={closeDisable}>{t('common.cancel')}</Button>
+                      </div>
+                    </form>
+            )}
+          </>
+        }
       </Card>
   )
 }
@@ -207,20 +374,20 @@ function TwoFactorCard() {
 export default function ProfilePage() {
 
   const {t} = useTranslation()
-  const {user} = useAuth()
+  const {user, needsTwoFactorSetup} = useAuth()
   const location = useLocation()
-    if(!user)
-      return <Navigate to={"/auth/login" +  location.search} replace />
-
+  if(!user)
+    return <Navigate to={"/auth/login" +  location.search} replace />
   return (
     <div className="max-w-2xl mx-auto">
       <div className="flex flex-col">
         <h1 className="text-3xl font-bold text-slate-900">{t('donor.profileTitle')}</h1>
         <span className="text-sm text-slate-500 mt-1">{user.email}</span>
       </div>
+      {needsTwoFactorSetup && <Notice kind="error">{t('donor.twoFactorRequired')}</Notice>}
       <AccountCard user={user}/>
-      <PasswordCard />
-      <TwoFactorCard />
+      <PasswordCard user={user} />
+      <TwoFactorCard user={user} />
     </div>
   )
 }
