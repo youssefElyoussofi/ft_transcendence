@@ -94,12 +94,10 @@ public class User {
     @Column(name = "updated_at")
     private Instant updatedAt;
 
-    /** True when the 90-day cooldown has elapsed (or the donor has never donated). */
     public boolean isEligibleOnCooldown(Instant now) {
         return nextEligibleDate == null || !nextEligibleDate.isAfter(now);
     }
 
-    /** Staff and admins may not use the application until they have turned 2FA on. */
     public boolean requiresTwoFactorEnrollment() {
         return role != SystemRole.DONOR_USER && !twoFactorEnabled;
     }

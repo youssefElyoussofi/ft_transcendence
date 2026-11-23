@@ -109,6 +109,16 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.getBody());
     }
 
+    @PostMapping("/2fa/verify")
+    public ResponseEntity<LoginResponse> verifyTwoFactor(
+            @Valid @RequestBody TwoFactorVerifyRequest request,
+            HttpServletResponse response
+    ) {
+        var authOutcome = authService.verifyTwoFactor(request);
+        addCookies(response, authOutcome.getCookies());
+        return ResponseEntity.ok(authOutcome.getBody());
+    }
+
     @PostMapping("/2fa/setup")
     @PreAuthorize("isAuthenticated()")
     public TwoFactorSetupResponse startTwoFactorEnrollment(
@@ -127,16 +137,6 @@ public class AuthController {
         twoFactorService.confirmEnrollment(me.getId(), request.code());
         addCookies(response, List.of(authService.reissueAccess(me.getId())));
         return ResponseEntity.ok(Map.of("status", "two-factor-enabled"));
-    }
-
-    @PostMapping("/2fa/verify")
-    public ResponseEntity<LoginResponse> verifyTwoFactor(
-            @Valid @RequestBody TwoFactorVerifyRequest request,
-            HttpServletResponse response
-    ) {
-        var authOutcome = authService.verifyTwoFactor(request);
-        addCookies(response, authOutcome.getCookies());
-        return ResponseEntity.ok(authOutcome.getBody());
     }
 
     @PostMapping("/2fa/disable")
