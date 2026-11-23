@@ -1,23 +1,116 @@
-import { useState } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import Button from '../../shared_components/base/Button'
 import Card from '../../shared_components/base/Card'
-import Dropdown from '../../shared_components/base/Select'
+import Dropdown, { type Option } from '../../shared_components/base/Select'
 import { Field, inputClass } from '../../shared_components/base/Field'
 import { BLOOD_TYPE_OPTIONS, LOCALE_OPTIONS } from '../../lib/constants'
-import type { BloodType, Locale } from '../../api/types'
+import type { BloodType, IsoDate, Locale, ProfileRequest, User } from '../../api/types'
+import { useTranslation } from 'react-i18next'
+import { rules, validate } from '../../lib/validate'
+import { api, ApiError } from '../../api'
+import { useAuth } from '../../auth/useAuth'
+import { translateError } from '../../i18n/translateError'
+import Notice from '../../shared_components/base/Notice'
+import { Navigate, useLocation } from 'react-router-dom'
+import { setLocale } from '../../i18n'
 
-export default function ProfilePage() {
-  const [blood, setBlood] = useState<BloodType>('A_POS')
-  const [lang, setLang] = useState<Locale>('en')
+type BloodChoice = BloodType | 'UNKNOWN'
+
+type profileFormType = {
+  name: string,
+  dateOfBirth: IsoDate,
+  city: string,
+  phoneNumber: string
+}
+
+function toProfileRequest(form: profileFormType, bloodType: BloodChoice , preferredLocale: Locale) : ProfileRequest{
+  const name = form.name.trim()
+  const dateOfBirth = form.dateOfBirth
+  const city = form.city.trim()
+  const phoneNumber = form.phoneNumber.trim() || null
+  return {
+    name: name,
+    dateOfBirth: dateOfBirth,
+    city: city,
+    phoneNumber: phoneNumber,
+    bloodType: bloodType === 'UNKNOWN' ? null : bloodType,
+    preferredLocale: preferredLocale
+  }
+}
+
+
+function AccountCard({user}: {user: User}) {
+
+  const {t} = useTranslation()
+  const {setUser} = useAuth()
+
+
+  const [busy, setBusy] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+
+  const [form, setForm] = useState({
+    name: user.name,
+    dateOfBirth: user.dateOfBirth,
+    city: user.city,
+    phoneNumber: user.phoneNumber ?? '',
+  })
+  const [bloodType, setBloodType] = useState<BloodChoice>(user.bloodType === null ? "UNKNOWN" : user.bloodType)
+  const [preferredLocale, setPreferredLocale] = useState<Locale>(user.preferredLocale)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const isEmpty = (obj: Record<string, string>) => Object.keys(obj).length === 0;
+
+  const bloodOptions: Option<BloodChoice>[] = [
+      ...BLOOD_TYPE_OPTIONS,
+      { value: 'UNKNOWN', label: t('auth.bloodTypeUnknown') },
+    ]
+
+  async function onSubmit(e: FormEvent) {
+      e.preventDefault()
+      const found = validate(form, {
+        name: [rules.required(), rules.length(2, 120)],
+        dateOfBirth: [rules.required(), rules.past()],
+        city: [rules.required(), rules.length(2, 120)],
+        phoneNumber: [rules.phone()],
+      })
+      setErrors(found)
+      setServerError(null)
+      setSaved(false)
+      if(!isEmpty(found))
+        return;
+      try {
+        setBusy(true)
+        const userResponse = await api.me.update(toProfileRequest(form, bloodType, preferredLocale))
+        setUser(userResponse)
+        setLocale(userResponse.preferredLocale)
+        setSaved(true)
+      } catch(err) {
+        if(err instanceof ApiError && err.code === "VALIDATION_FAILED") {
+          let error: Record<string, string>= {}
+          err.details?.forEach(line => {
+            const [key, msg] = line.split(": ");
+            if(!error[key.trim()] && msg && msg.trim())
+              error = {...error, [key.trim()]: msg.trim()}
+          })
+          if(isEmpty(error))
+            setServerError(translateError(err))
+          else
+            setErrors(error); 
+        }
+        else
+          setServerError(translateError(err))
+      } finally {
+        setBusy(false)
+      }
+  
+    }
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="flex flex-col">
-        <h1 className="text-3xl font-bold text-slate-900">My profile</h1>
-        <span className="text-sm text-slate-500 mt-1">fatima.idrissi@gmail.com</span>
-      </div>
-
-      <Card className="mt-7 p-6">
+    <Card className="mt-7 p-6">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-10 h-10 bg-brand-50 rounded-xl text-brand-600 shrink-0">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -25,36 +118,45 @@ export default function ProfilePage() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
           </div>
-          <span className="text-xl font-bold text-slate-900">My account</span>
+          <span className="text-xl font-bold text-slate-900">{t('donor.accountTitle')}</span>
         </div>
 
-        <form onSubmit={(e) => e.preventDefault()}>
+        <form onSubmit={onSubmit}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            <Field id="account-full-name" label="Full name">
-              <input id="account-full-name" type="text" defaultValue="Fatima Zahra Idrissi" placeholder="Your name" className={inputClass}/>
+            <Field id="account-full-name" label={t('auth.name')} error={errors.name}>
+              <input id="account-full-name" type="text" placeholder={t('auth.namePlaceholder')} autoComplete="name" className={inputClass} value={form.name} onChange={set('name')}/>
             </Field>
-            <Field id="account-dob" label="Date of birth">
-              <input id="account-dob" type="date" defaultValue="1998-04-15" className={inputClass} />
+            <Field id="account-dob" label={t('auth.dateOfBirth')} error={errors.dateOfBirth}>
+              <input id="account-dob" type="date" autoComplete="bday" className={inputClass} value={form.dateOfBirth} onChange={set('dateOfBirth')}/>
             </Field>
-            <Field id="account-city" label="City">
-              <input id="account-city" type="text" defaultValue="Rabat" placeholder="Your city" className={inputClass} />
+            <Field id="account-city" label={t('auth.city')} error={errors.city}>
+              <input id="account-city" type="text" placeholder={t('auth.cityPlaceholder')} autoComplete="address-level2" className={inputClass} value={form.city} onChange={set('city')} />
             </Field>
-            <Field id="account-phone" label="Phone number">
-              <input id="account-phone" type="tel" defaultValue="+212600000000" placeholder="Your number" className={inputClass} />
+            <Field id="account-phone" label={t('auth.phoneNumber')} error={errors.phoneNumber}>
+              <input id="account-phone" type="tel" placeholder={t('auth.phonePlaceholder')} autoComplete="tel" dir="ltr" className={inputClass} value={form.phoneNumber} onChange={set('phoneNumber')} />
             </Field>
-            <Field id="account-blood" label="Blood type">
-              <Dropdown options={BLOOD_TYPE_OPTIONS} value={blood} onChange={(v) => setBlood(v as BloodType)} className="w-full"/>
+            <Field id="account-blood" label={t('auth.bloodType')} error={errors.bloodType}>
+              <Dropdown options={bloodOptions} value={bloodType} onChange={setBloodType} className="w-full"/>
             </Field>
-            <Field id="account-lang" label="Preferred language">
-              <Dropdown options={LOCALE_OPTIONS} value={lang} onChange={(v) => setLang(v as Locale)} className="w-full"/>
+            <Field id="account-lang" label={t('auth.preferredLanguage')} error={errors.preferredLocale}>
+              <Dropdown options={LOCALE_OPTIONS} value={preferredLocale} onChange={setPreferredLocale} className="w-full"/>
             </Field>
           </div>
-          <Button type="submit" version="primary" className="mt-5">
-            Save
+
+          <Notice kind="error" >{serverError}</Notice>
+          {saved && <Notice kind="ok"> {t('donor.profileSaved')} </Notice>}
+
+          <Button busy={busy} type="submit" version="primary" className="mt-5">
+            {t('common.save')}
           </Button>
         </form>
       </Card>
+  )
+}
 
+
+function PasswordCard() {
+  return (
       <Card className="mt-6 p-6">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-10 h-10 bg-red-50 rounded-xl text-brand-600 shrink-0">
@@ -80,7 +182,11 @@ export default function ProfilePage() {
           </div>
         </form>
       </Card>
+  )
+}
 
+function TwoFactorCard() {
+  return (
       <Card className="p-6 mt-6 flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-10 h-10 bg-red-50 rounded-xl text-brand-600 shrink-0">
@@ -95,6 +201,26 @@ export default function ProfilePage() {
         </span>
         <Button className="w-max">Turn on</Button>
       </Card>
+  )
+}
+
+export default function ProfilePage() {
+
+  const {t} = useTranslation()
+  const {user} = useAuth()
+  const location = useLocation()
+    if(!user)
+      return <Navigate to={"/auth/login" +  location.search} replace />
+
+  return (
+    <div className="max-w-2xl mx-auto">
+      <div className="flex flex-col">
+        <h1 className="text-3xl font-bold text-slate-900">{t('donor.profileTitle')}</h1>
+        <span className="text-sm text-slate-500 mt-1">{user.email}</span>
+      </div>
+      <AccountCard user={user}/>
+      <PasswordCard />
+      <TwoFactorCard />
     </div>
   )
 }

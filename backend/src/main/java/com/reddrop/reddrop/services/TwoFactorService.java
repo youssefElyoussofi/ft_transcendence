@@ -91,7 +91,7 @@ public class TwoFactorService {
         if (!userService.passwordMatches(user, rawPassword))
             throw new BadRequestException("INVALID_CREDENTIALS", "Wrong password");
         if (!verify(user, code))
-            throw new BadRequestException("TWO_FACTOR_INVALID_CODE", "That code is not valid ");
+            throw new BadRequestException("TWO_FACTOR_INVALID_CODE", "That code is not valid");
         user.setTwoFactorEnabled(false);
         user.setTwoFactorSecret(null);
         user.setBackupCodes(null);

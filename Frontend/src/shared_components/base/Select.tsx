@@ -9,7 +9,7 @@ interface SelectProps<V extends string> {
   id?: string
   options: readonly Option<V>[]
   value: V | null
-  onChange: (value: V) => void
+  onChange: (value: NoInfer<V>) => void
   placeholder?: string
   icon?: ReactNode
   className?: string
