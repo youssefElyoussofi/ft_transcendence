@@ -30,7 +30,8 @@
     "skipToContent": "Aller au contenu principal",
     "loading": "Chargement du contenu",
     "loadingContent": "Chargement du contenu",
-    "openMenu": "Ouvrir le menu de navigation"
+    "openMenu": "Ouvrir le menu de navigation",
+    "closeMenu": "Fermer le menu de navigation"
   },
   "header": {
     "signIn": "Se connecter",
@@ -41,8 +42,8 @@
     "notifications": "Notifications",
     "notificationsWithCount": "Notifications, {count} non lues",
     "changeLanguage": "Changer de langue",
-    "live": "Mises à jour en direct connectées",
-    "offline": "Mises à jour en direct déconnectées",
+    "live": "Connecté",
+    "offline": "Déconnecté",
     "lightMode": "Mode clair",
     "darkMode": "Mode sombre"
   },

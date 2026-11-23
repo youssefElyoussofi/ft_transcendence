@@ -30,7 +30,8 @@
     "skipToContent": "الانتقال إلى المحتوى الرئيسي",
     "loading": "جارٍ تحميل المحتوى",
     "loadingContent": "جارٍ تحميل المحتوى",
-    "openMenu": "فتح قائمة التنقل"
+    "openMenu": "فتح قائمة التنقل",
+    "closeMenu": "إغلاق قائمة التنقل"
   },
   "header": {
     "signIn": "تسجيل الدخول",
@@ -41,8 +42,8 @@
     "notifications": "الإشعارات",
     "notificationsWithCount": "الإشعارات، {count} غير مقروءة",
     "changeLanguage": "تغيير اللغة",
-    "live": "التحديثات المباشرة متصلة",
-    "offline": "التحديثات المباشرة منقطعة",
+    "live": "متصل",
+    "offline": "غير متصل",
     "lightMode": "الوضع الفاتح",
     "darkMode": "الوضع الداكن"
   },
