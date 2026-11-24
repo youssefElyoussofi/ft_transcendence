@@ -12,6 +12,7 @@ import { api, ApiError } from '../../api'
 import { translateError } from '../../i18n/translateError'
 import Notice from '../../shared_components/base/Notice'
 import { useTranslation } from 'react-i18next'
+import { setLocale } from '../../i18n'
 
 
 type formType = {
@@ -92,6 +93,7 @@ export default function SignUpPage() {
       setBusy(true)
       const res = await api.auth.register(toRegisterRequest(form, bloodType, preferredLocale))
       setUser(res.user)
+      setLocale(res.user?.preferredLocale ?? preferredLocale)
     } catch(err) {
       if(err instanceof ApiError && err.code === "EMAIL_ALREADY_USED")
         setErrors({email: translateError(err)})
