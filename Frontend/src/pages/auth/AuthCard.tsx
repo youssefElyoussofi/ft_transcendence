@@ -1,7 +1,11 @@
 import {type ReactNode } from 'react'
 import Card from '../../shared_components/base/Card'
-import { LogoDropIcon, PinIcon, CalendarIcon, QuestionIcon } from '../../shared_components/base/icons'
+import { LogoDropIcon, PinIcon, CalendarIcon, QuestionIcon, GlobeIcon } from '../../shared_components/base/icons'
 import { useTranslation } from 'react-i18next'
+import Select from '../../shared_components/base/Select'
+import i18n, { setLocale } from '../../i18n'
+import type { Locale } from '../../api/types'
+import { LOCALE_OPTIONS } from '../../lib/constants'
 
 interface AuthCardProps {
   title: string
@@ -20,7 +24,17 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
 ]
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-100 p-4 md:p-8">
+    <>
+    
+                    
+    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-100 p-4 md:p-8">
+      
+      <Select
+        value={(i18n.language?.slice(0, 2) as Locale) || 'en'}
+        onChange={(l) => setLocale(l)}
+        icon={<GlobeIcon />}
+        options={LOCALE_OPTIONS}
+      />
       <Card version="default" className="w-full max-w-5xl flex flex-col md:flex-row overflow-hidden">
         <aside className="hidden md:flex md:w-1/2 bg-brand-500 text-white p-8 md:p-10 flex-col justify-between relative overflow-hidden">
           <div>
@@ -50,5 +64,6 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
         </section>
       </Card>
     </div>
+    </>
   )
 }

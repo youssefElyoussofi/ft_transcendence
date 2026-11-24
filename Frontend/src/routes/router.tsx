@@ -45,6 +45,7 @@ export const router = createBrowserRouter([
       { path: '/auth/2fa', element: <TwoFactorPage /> },
     ],
   },
+  { path: '/auth/oauth/callback', element: <OAuthCallbackPage /> },
   {
     element: (
       <RequireRole roles={ALL}>
@@ -91,7 +92,6 @@ export const router = createBrowserRouter([
           { path: '/admin/centers', element: <CentersAdminPage /> },
         ],
       },
-      { path: '/auth/oauth/callback', element: <OAuthCallbackPage /> },
     ],
   },
 ])
