@@ -20,6 +20,7 @@ export default function Select<V extends string>({
   options,
   value,
   onChange,
+  placeholder = 'Select...',
   icon,
   className = '',
 }: SelectProps<V>) {
@@ -39,17 +40,12 @@ export default function Select<V extends string>({
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <button
-        id={id}
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
+      <button id={id} type="button" aria-haspopup="listbox" aria-expanded={isOpen}
         onClick={() => setIsOpen((o) => !o)}
-        className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-sm font-medium text-slate-700 w-full"
-      >
+        className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-sm font-medium text-slate-700 w-full">
         <span className="flex items-center gap-2 truncate">
           {icon}
-          <span>{selectedOption ? selectedOption.label : options[0].label}</span>
+          <span>{selectedOption ? selectedOption.label : placeholder}</span>
         </span>
         <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
@@ -59,20 +55,16 @@ export default function Select<V extends string>({
       {isOpen && (
         <ul
           role="listbox"
-          className={`absolute mt-2 min-w-full bg-white border border-slate-100 rounded-xl shadow-lg z-20 py-1 ${className}`}
-        >
+          className={`absolute mt-2 min-w-full bg-white border border-slate-100 rounded-xl shadow-lg z-20 py-1 ${className}`}>
           {options.map((option) => (
             <li key={option.value}>
-              <button
-                type="button"
-                role="option"
+              <button type="button" role="option"
                 aria-selected={option.value === value}
                 onClick={() => {
                   onChange(option.value)
                   setIsOpen(false)
                 }}
-                className="w-full text-left px-4 py-2 text-sm hover:bg-slate-50 transition-colors"
-              >
+                className="w-full text-left px-4 py-2 text-sm hover:bg-slate-50 transition-colors">
                 {option.label}
               </button>
             </li>

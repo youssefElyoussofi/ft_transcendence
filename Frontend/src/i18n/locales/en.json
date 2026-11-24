@@ -60,8 +60,13 @@
     "users": "Users",
     "centers": "Centers",
     "book": "Book a donation",
-    "home": "Home"
+    "home": "Home",
+    "sections": {
+      "staff": "CENTER STAFF",
+      "admin": "ADMINISTRATOR"
+    }
   },
+    
   "footer": {
     "tagline": "RedDrop — connecting blood donors with transfusion centers across Morocco.",
     "legal": "Legal",

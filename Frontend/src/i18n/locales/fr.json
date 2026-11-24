@@ -60,8 +60,13 @@
     "users": "Utilisateurs",
     "centers": "Centres",
     "book": "Réserver un don",
-    "home": "Accueil"
+    "home": "Accueil",
+    "sections": {
+      "staff": "PERSONNEL DU CENTRE",
+      "admin": "ADMINISTRATEUR"
+    }
   },
+  
   "footer": {
     "tagline": "RedDrop — relier les donneurs de sang aux centres de transfusion du Maroc.",
     "legal": "Mentions légales",
