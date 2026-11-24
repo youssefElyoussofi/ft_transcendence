@@ -13,6 +13,7 @@ import Select,  { type Option } from '../../shared_components/base/Select'
 import { BLOOD_TYPE_OPTIONS, LOCALE_OPTIONS } from '../../lib/constants'
 import Notice from '../../shared_components/base/Notice'
 import Button from '../../shared_components/base/Button'
+import { setLocale } from '../../i18n'
 
 type BloodChoice = BloodType | 'UNKNOWN'
 
@@ -139,6 +140,7 @@ export default function OAuthCallbackPage() {
         setBusy(true)
         const res = await api.auth.completeOAuth(toCompleteForm(form, bloodType, preferredLocale, token ?? ''))
         setUser(res.user)
+        setLocale(res.user?.preferredLocale ?? preferredLocale)
         navigate('/donor/dashboard', {replace: true})
       } catch(err) {
         if(err instanceof ApiError) {
