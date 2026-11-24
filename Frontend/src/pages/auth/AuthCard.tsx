@@ -35,8 +35,8 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
         icon={<GlobeIcon />}
         options={LOCALE_OPTIONS}
       />
-      <Card version="default" className="w-full max-w-5xl flex flex-col md:flex-row overflow-hidden">
-        <aside className="hidden md:flex md:w-1/2 bg-brand-500 text-white p-8 md:p-10 flex-col justify-between relative overflow-hidden">
+      <Card version="default" className="w-full max-w-5xl flex flex-col md:flex-row">
+        <aside className="hidden md:flex md:w-1/2 bg-brand-500 text-white p-8 md:p-10 flex-col justify-between relative overflow-hidden md:rounded-s-3xl">
           <div>
             <div className="flex items-center gap-2 mb-16">
               <LogoDropIcon />

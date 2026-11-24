@@ -10,3 +10,7 @@
   --color-brand-700: #be123c;
   --color-brand-800: #9f1239;
 }
+
+body {
+  background-color: var(--color-slate-100);
+}
