@@ -57,8 +57,6 @@ public class SecurityConfig {
                         .requestMatchers(ApiPaths.V1 + "/auth/refresh").permitAll()
                         .requestMatchers(ApiPaths.V1 + "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers/my").authenticated()
-                        .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers", ApiPaths.V1 + "/centers/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers/*/stock").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/ws/**").permitAll()
                         .anyRequest().authenticated()

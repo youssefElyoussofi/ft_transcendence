@@ -322,7 +322,7 @@
     "deleteSlotConfirmText": "لا يمكن حذف إلا فترة لا تتضمن أي حجز.",
     "booked": "محجوزة",
     "noSlotsInRange": "لا توجد فترات في هذه المدة.",
-    "stockTitle": "مخزون الدم بمركز {center}",
+    "stockTitle": "مخزون الدم: {center}",
     "stockSubtitle": "الوحدات المتوفرة حاليا، حسب فصيلة الدم.",
     "units": "وحدة",
     "updateStock": "تحديث",

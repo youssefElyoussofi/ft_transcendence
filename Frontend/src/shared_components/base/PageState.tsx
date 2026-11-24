@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Button from './Button'
+import { useTranslation } from 'react-i18next'
 
 interface PageStateProps {
   loading?: boolean
@@ -12,6 +13,7 @@ interface PageStateProps {
 
 export default function PageState({ loading, error, empty, emptyMessage = 'Nothing here yet.', onRetry, children,
 }: PageStateProps) {
+  const { t } = useTranslation()
   if (loading) {
     return (
       <div className="space-y-4 animate-pulse py-6">
@@ -27,7 +29,7 @@ export default function PageState({ loading, error, empty, emptyMessage = 'Nothi
         <p className="text-sm font-medium text-brand-700">{error}</p>
         {onRetry && (
           <Button version="secondary" v_size="sm" onClick={onRetry}>
-            Retry
+            {t('common.retry')}
           </Button>
         )}
       </div>
