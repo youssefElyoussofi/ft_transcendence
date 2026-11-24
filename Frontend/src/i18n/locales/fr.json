@@ -322,7 +322,7 @@
     "deleteSlotConfirmText": "Seul un créneau sans réservation peut être supprimé.",
     "booked": "Réservés",
     "noSlotsInRange": "Aucun créneau sur cette période.",
-    "stockTitle": "Stock de sang du centre {center}",
+    "stockTitle": "Stock de sang : {center}",
     "stockSubtitle": "Unités actuellement détenues, par groupe sanguin.",
     "units": "unités",
     "updateStock": "Mettre à jour",

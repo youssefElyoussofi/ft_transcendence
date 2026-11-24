@@ -1,6 +1,6 @@
 import { createBrowserRouter, Outlet } from 'react-router-dom'
 import { GuestOnly, RequireRole } from './guards'
-import { ALL, DONOR, STAFF, ADMIN } from './roles'
+import { ALL, STAFF, ADMIN } from './roles'
 import PublicLayout from '../shared_components/layouts/PublicLayout'
 import AppLayout from '../shared_components/layouts/AppLayout'
 
@@ -57,7 +57,7 @@ export const router = createBrowserRouter([
       { path: '/donor/profile', element: <ProfilePage /> },
       {
         element: (
-          <RequireRole roles={DONOR}>
+          <RequireRole roles={ALL}>
             <Outlet />
           </RequireRole>
         ),
