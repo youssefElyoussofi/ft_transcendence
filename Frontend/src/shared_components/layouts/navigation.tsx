@@ -75,29 +75,29 @@ const ICONS = {
 
 const DONOR_SECTION: NavSection = {
   items: [
-    { to: '/donor/dashboard', title: 'Dashboard', icon: ICONS.dashboard },
-    { to: '/donor/centers', title: 'Find a center', icon: ICONS.centers },
-    { to: '/donor/appointments', title: 'My appointments', icon: ICONS.appointments },
-    { to: '/donor/badges', title: 'Badges', icon: ICONS.badges },
-    { to: '/donor/profile', title: 'Profile', icon: ICONS.profile },
+    { to: '/donor/dashboard', title: 'nav.dashboard', icon: ICONS.dashboard },
+    { to: '/donor/centers', title: 'nav.centers', icon: ICONS.centers },
+    { to: '/donor/appointments', title: 'nav.myAppointments', icon: ICONS.appointments },
+    { to: '/donor/badges', title: 'nav.badges', icon: ICONS.badges },
+    { to: '/donor/profile', title: 'nav.profile', icon: ICONS.profile },
   ],
 }
 
 const STAFF_SECTION: NavSection = {
-  heading: 'CENTER STAFF',
+  heading: 'nav.sections.staff',
   items: [
-    { to: '/staff/board', title: 'Today', icon: ICONS.today },
-    { to: '/staff/slots', title: 'Slots', icon: ICONS.slots },
-    { to: '/staff/stock', title: 'Blood stock', icon: ICONS.stock },
-    { to: '/analytics', title: 'Analytics', icon: ICONS.analytics },
+    { to: '/staff/board', title: 'nav.board', icon: ICONS.today },
+    { to: '/staff/slots', title: 'nav.slots', icon: ICONS.slots },
+    { to: '/staff/stock', title: 'nav.stock', icon: ICONS.stock },
+    { to: '/analytics', title: 'nav.analytics', icon: ICONS.analytics },
   ],
 }
 
 const ADMIN_SECTION: NavSection = {
-  heading: 'ADMINISTRATOR',
+  heading: 'nav.sections.admin',
   items: [
-    { to: '/admin/users', title: 'Users', icon: ICONS.users },
-    { to: '/admin/centers', title: 'Centers', icon: ICONS.adminCenters },
+    { to: '/admin/users', title: 'nav.users', icon: ICONS.users },
+    { to: '/admin/centers', title: 'nav.adminCenters', icon: ICONS.adminCenters },
   ],
 }
 

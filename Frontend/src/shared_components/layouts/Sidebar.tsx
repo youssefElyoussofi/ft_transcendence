@@ -61,7 +61,7 @@ export default function Sidebar({
             {section.heading && (
               <div className="px-6 pt-5 pb-1">
                 <span className="text-xs font-bold tracking-wider text-slate-400">
-                  {section.heading}
+                  {t(section.heading)}
                 </span>
               </div>
             )}
@@ -82,7 +82,7 @@ export default function Sidebar({
                       <span className={isActive ? 'text-brand-600' : 'text-slate-400'}>
                         {item.icon}
                       </span>
-                      {item.title}
+                      {t(item.title)}
                     </>
                   )}
                 </NavLink>
