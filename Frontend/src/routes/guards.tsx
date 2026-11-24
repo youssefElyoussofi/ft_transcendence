@@ -36,10 +36,10 @@ export function RequireRole({ roles, children }: roleProps) {
 
 export function GuestOnly({ children }: { children: ReactNode }) {
   const { user, ready } = useAuth()
+    const [params] = useSearchParams()
+
   if (!ready) 
-  {
     return null
-  }
-  const [params] = useSearchParams()
+
   return user ? <Navigate to={safeNext(params.get('next'))} replace /> : children
 }

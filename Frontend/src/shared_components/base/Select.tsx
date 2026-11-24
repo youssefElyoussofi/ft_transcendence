@@ -39,7 +39,7 @@ export default function Select<V extends string>({
   }, [])
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative" ref={dropdownRef} >
       <button id={id} type="button" aria-haspopup="listbox" aria-expanded={isOpen}
         onClick={() => setIsOpen((o) => !o)}
         className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-sm font-medium text-slate-700 w-full">

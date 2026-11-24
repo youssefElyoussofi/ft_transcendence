@@ -100,7 +100,7 @@ export default function SignUpPage() {
         err.details?.forEach(line => {
           const [key, msg] = line.split(": ");
           if(!error[key.trim()])
-            error = {...error, [key.trim()]: msg.trim()}
+          error = {...error, [key.trim()]: msg.trim()}
         })
         setErrors(error); 
       }
