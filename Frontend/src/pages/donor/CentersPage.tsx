@@ -78,7 +78,7 @@ export default function CentersPage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
         {filtered.map((center) => (
           <Card key={center.id} version="default" className="p-5 flex flex-col justify-between">
             <div>
