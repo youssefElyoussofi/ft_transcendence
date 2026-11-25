@@ -89,7 +89,6 @@ function StockCard({ row }: { row: StockRow }) {
 export default function StockPage() {
     const {center, centers,  isAdmin, pick, loading, error, reload} = useWorkCenter()
     const {t} = useTranslation()
-    // id of the centre whose save succeeded: a late save from another centre won't show its note here
     const [success, setSuccess] = useState<string | null>(null)
 
     const {
