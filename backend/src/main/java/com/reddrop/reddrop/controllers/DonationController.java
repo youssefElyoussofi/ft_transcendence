@@ -19,7 +19,7 @@ public class DonationController {
     private final DonationValidationService donationValidationService;
 
     @PostMapping("/appointments/{appointmentId}/validate")
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+//    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @ResponseStatus(HttpStatus.OK)
     public ValidateDonationResponse validate(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID appointmentId){
         return donationValidationService.validate(me.getId(),appointmentId,me.getRole());

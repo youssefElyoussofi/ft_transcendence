@@ -1,5 +1,6 @@
 package com.reddrop.reddrop.services;
 
+import com.reddrop.reddrop.dtos.gamification.BadgeProgressResponse;
 import com.reddrop.reddrop.dtos.gamification.BadgeResponse;
 import com.reddrop.reddrop.entities.GamificationBadge;
 import com.reddrop.reddrop.entities.User;
@@ -47,18 +48,18 @@ public class BadgeService {
     @Transactional
     public List<BadgeResponse> progressFor(UUID donorId){
         User donor = userService.getEntity(donorId);
-        List<UserBadge> userBadges = userBadgeRepository.findAllByUser_Id(donorId);
-        Map<UUID,UserBadge> currBadges = new HashMap<>(userBadges.size());
+        List<UserBadge> userBadges = userBadgeRepository.findByUser_Id(donorId);
+        Map<UUID,Instant> unlockedAtBadges = new HashMap<>(userBadges.size());
         for (UserBadge userbadge : userBadges){
-            currBadges.put(userbadge.getBadge().getId(),userbadge);
+            unlockedAtBadges.put(userbadge.getBadge().getId(),userbadge.getUnlockedAt());
         }
         List<GamificationBadge> allBadges = gamificationBadgeRepository.findByOrderByDonationsRequiredToUnlockBadgeAsc();
         List<BadgeResponse> responseList = new ArrayList<>();
         for (GamificationBadge badge : allBadges){
-            UUID id = badge.getId();
-            if (currBadges.containsKey(id))
-                responseList.add(BadgeResponse.unlocked(badge,currBadges.get(id).getUnlockedAt()));
-            if (donor.getDonationsCount() >= badge.getDonationsRequiredToUnlockBadge())
+            Instant date = unlockedAtBadges.get(badge.getId());
+            if (date != null)
+                responseList.add(BadgeResponse.unlocked(badge,date));
+            else
                 responseList.add(BadgeResponse.locked(badge));
         }
         return responseList;

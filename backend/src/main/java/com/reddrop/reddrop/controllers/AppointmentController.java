@@ -67,7 +67,7 @@ public class AppointmentController {
         return appointmentService.cancel(id,me.getId());
     }
 
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+//    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @GetMapping("/center/{centerId}")
     @ResponseStatus(HttpStatus.OK)
     public List<AppointmentResponse> listForCenter(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId,
