@@ -9,7 +9,6 @@ import com.reddrop.reddrop.enums.NotificationCategory;
 import com.reddrop.reddrop.repositories.GamificationBadgeRepository;
 import com.reddrop.reddrop.repositories.UserBadgeRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +17,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class BadgeService {
     private final GamificationBadgeRepository gamificationBadgeRepository;
     private final UserBadgeRepository userBadgeRepository;
@@ -45,8 +45,7 @@ public class BadgeService {
         return awardsBadges;
     }
 
-    @Transactional
-    public List<BadgeResponse> progressFor(UUID donorId){
+    public BadgeProgressResponse progressFor(UUID donorId){
         User donor = userService.getEntity(donorId);
         List<UserBadge> userBadges = userBadgeRepository.findByUser_Id(donorId);
         Map<UUID,Instant> unlockedAtBadges = new HashMap<>(userBadges.size());
@@ -62,6 +61,21 @@ public class BadgeService {
             else
                 responseList.add(BadgeResponse.locked(badge));
         }
-        return responseList;
+        int currDonations = donor.getDonationsCount();
+        GamificationBadge nextBadge = null;
+        for (GamificationBadge badge : allBadges){
+            if (badge.getDonationsRequiredToUnlockBadge() > currDonations){
+                nextBadge = badge;
+                break;
+            }
+        }
+        if (nextBadge == null)
+            return new BadgeProgressResponse(currDonations,responseList,null,0,100);
+        int required = nextBadge.getDonationsRequiredToUnlockBadge();
+        int donationsToNext = required - currDonations;
+        int percent = 0;
+        if (currDonations > 0)
+            percent = (currDonations * 100) / required;
+        return new BadgeProgressResponse(currDonations, responseList,BadgeResponse.locked(nextBadge),donationsToNext,percent);
     }
 }

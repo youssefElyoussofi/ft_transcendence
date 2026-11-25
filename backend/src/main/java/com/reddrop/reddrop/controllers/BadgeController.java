@@ -1,6 +1,7 @@
 package com.reddrop.reddrop.controllers;
 
 import com.reddrop.reddrop.config.ApiPaths;
+import com.reddrop.reddrop.dtos.gamification.BadgeProgressResponse;
 import com.reddrop.reddrop.dtos.gamification.BadgeResponse;
 import com.reddrop.reddrop.security.AuthenticatedUser;
 import com.reddrop.reddrop.services.BadgeService;
@@ -21,7 +22,7 @@ public class BadgeController {
 
     @GetMapping("/mine")
     @PreAuthorize("isAuthenticated()")
-    public List<BadgeResponse> mine(@AuthenticationPrincipal AuthenticatedUser me){
+    public BadgeProgressResponse mine(@AuthenticationPrincipal AuthenticatedUser me){
         return badgeService.progressFor(me.getId());
     }
 

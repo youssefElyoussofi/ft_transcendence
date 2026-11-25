@@ -18,7 +18,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -67,7 +66,7 @@ public class AppointmentController {
         return appointmentService.cancel(id,me.getId());
     }
 
-//    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @GetMapping("/center/{centerId}")
     @ResponseStatus(HttpStatus.OK)
     public List<AppointmentResponse> listForCenter(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId,
