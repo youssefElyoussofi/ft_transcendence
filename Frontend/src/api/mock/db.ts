@@ -3,10 +3,28 @@ import type * as T from '../types'
 /* The fake database: the same shapes the backend returns, seeded once, kept in the browser.
    Pages never import this file; they call `api` (src/api/index.ts). */
 
-const iso = (daysFromNow: number, hour = 9, min = 0) => {
-  const d = new Date(); d.setUTCDate(d.getUTCDate() + daysFromNow); d.setUTCHours(hour - 1, min, 0, 0)   // Morocco = UTC+1
-  return d.toISOString()
+/* Morocco time. Its offset is NOT hard-coded (it was UTC+1, it is UTC+0 since 2026): it comes from the
+   browser's time-zone data for Africa/Casablanca, the same data the pages use to show times (lib/format.ts). */
+const MOROCCO = 'Africa/Casablanca'
+/** Morocco's offset from UTC, in minutes, at an instant. */
+export function moroccoOffsetMinutes(at: Date): number {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: MOROCCO, timeZoneName: 'longOffset' })
+    .formatToParts(at).find(p => p.type === 'timeZoneName')?.value ?? 'GMT'
+  const m = /([+-])(\d{2}):?(\d{2})?/.exec(name)       // "GMT+01:00", or just "GMT" for +00:00
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0)) : 0
 }
+/** A wall-clock day and time in Morocco ("2026-12-23", 9, 0) as an instant. hour 24 = midnight of the next day. */
+export function moroccoInstant(day: string, hour: number, min = 0): string {
+  const [y, mo, d] = day.split('-').map(Number)
+  const asUtc = Date.UTC(y, mo - 1, d, hour, min)
+  return new Date(asUtc - moroccoOffsetMinutes(new Date(asUtc)) * 6e4).toISOString()
+}
+/** Today + n days, in Morocco, as "2026-12-23". */
+export const moroccoDay = (daysFromNow = 0) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: MOROCCO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + daysFromNow * 864e5))
+
+/* seed times: "in n days at hour:min, Morocco time" */
+const iso = (daysFromNow: number, hour = 9, min = 0) => moroccoInstant(moroccoDay(daysFromNow), hour, min)
 
 export type DbUser = T.User & { password: string; centerId: string | null }
 
