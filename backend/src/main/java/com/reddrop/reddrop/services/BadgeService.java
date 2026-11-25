@@ -8,12 +8,12 @@ import com.reddrop.reddrop.enums.NotificationCategory;
 import com.reddrop.reddrop.repositories.GamificationBadgeRepository;
 import com.reddrop.reddrop.repositories.UserBadgeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +21,7 @@ public class BadgeService {
     private final GamificationBadgeRepository gamificationBadgeRepository;
     private final UserBadgeRepository userBadgeRepository;
     private final NotificationService notificationService;
+    private final UserService userService;
 
     @Transactional
     public List<BadgeResponse> awardsNewlyUnlocked(User donor){
@@ -41,5 +42,25 @@ public class BadgeService {
             awardsBadges.add(BadgeResponse.unlocked(badge,unlocked.getUnlockedAt()));
         }
         return awardsBadges;
+    }
+
+    @Transactional
+    public List<BadgeResponse> progressFor(UUID donorId){
+        User donor = userService.getEntity(donorId);
+        List<UserBadge> userBadges = userBadgeRepository.findAllByUser_Id(donorId);
+        Map<UUID,UserBadge> currBadges = new HashMap<>(userBadges.size());
+        for (UserBadge userbadge : userBadges){
+            currBadges.put(userbadge.getBadge().getId(),userbadge);
+        }
+        List<GamificationBadge> allBadges = gamificationBadgeRepository.findByOrderByDonationsRequiredToUnlockBadgeAsc();
+        List<BadgeResponse> responseList = new ArrayList<>();
+        for (GamificationBadge badge : allBadges){
+            UUID id = badge.getId();
+            if (currBadges.containsKey(id))
+                responseList.add(BadgeResponse.unlocked(badge,currBadges.get(id).getUnlockedAt()));
+            if (donor.getDonationsCount() >= badge.getDonationsRequiredToUnlockBadge())
+                responseList.add(BadgeResponse.locked(badge));
+        }
+        return responseList;
     }
 }
