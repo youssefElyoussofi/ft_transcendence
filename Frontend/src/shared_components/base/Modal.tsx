@@ -1,4 +1,4 @@
-// import { useEffect } from 'react'
+import { useEffect } from "react"
 
 
 interface ModalProps {
@@ -9,11 +9,11 @@ interface ModalProps {
 }
 
 export function Modal({ isOpen, onClose, title, children }: ModalProps) {
-  //  useEffect(() => {
-  //   const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-  //   if (isOpen) document.addEventListener('keydown', esc)
-  //   return () => document.removeEventListener('keydown', esc)
-  // }, [isOpen, onClose])
+   useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    if (isOpen) document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  }, [isOpen, onClose])
   if (!isOpen)
   {
     return null

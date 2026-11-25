@@ -1,4 +1,4 @@
-import { db, save, type DbUser } from './db'
+import { db, save, moroccoInstant, type DbUser } from './db'
 import { ApiError } from '../errors'
 import type * as T from '../types'
 
@@ -16,6 +16,16 @@ const fail = (status: number, code: string, message: string, details: string[] |
 const uid = () => crypto.randomUUID()
 const now = () => new Date().toISOString()
 const plain = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+
+/* Morocco day and hour of an instant, and small day helpers (used by slot create / generate, like our backend) */
+const morocco = (iso: string) => {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(iso)).reduce<Record<string, string>>((o, x) => ({ ...o, [x.type]: x.value }), {})
+  return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) }
+}
+const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
+const isWeekend = (day: string) => [0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay())
+const capacityValid = (n: number) => { if (!Number.isInteger(n) || n < 1 || n > 100) fail(400, 'VALIDATION_FAILED', 'Request body failed validation', ['capacity: must be between 1 and 100']) }
 
 /* ---------- the fake session (the real one is an HttpOnly cookie) ---------- */
 const SESSION = 'reddrop-mock-user'
@@ -268,33 +278,50 @@ export const mockApi = {
       return db.slots.filter(s => s.centerId === centerId && s.startsAt >= from && s.startsAt <= to)
                      .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
     }),
+    /* create (like our backend): ONE-HOUR slots from the start hour to the end hour, on the START's day, minutes dropped.
+       Refuses when the first hour exists, skips the others. Answers the slots of that day between those hours (a list). */
     create: (centerId: string, b: T.CreateSlotRequest) => respond(() => {
-      staffOf(centerId); const c = center(centerId)
-      if (b.endsAt <= b.startsAt) fail(400, 'SLOT_END_BEFORE_START', 'The slot must end after it starts')
+      capacityValid(b.capacity)
       if (b.startsAt <= now()) fail(400, 'VALIDATION_FAILED', 'Request body failed validation', ['startsAt: must be a future date'])
-      if (db.slots.some(s => s.centerId === centerId && s.startsAt === b.startsAt)) fail(409, 'SLOT_ALREADY_EXISTS', 'This center already has a slot starting at that time')
-      const s = slotOf(c, b.startsAt, b.endsAt, b.capacity); db.slots.push(s); save(); return s
-    }),
-    generate: (centerId: string, b: T.GenerateSlotsRequest) => respond(() => {
       staffOf(centerId); const c = center(centerId)
-      if (b.toDate < b.fromDate) fail(400, 'DATE_RANGE_INVALID', 'The end date is before the start date')
-      const days = (new Date(b.toDate).getTime() - new Date(b.fromDate).getTime()) / 864e5
-      if (days > 90) fail(400, 'DATE_RANGE_TOO_LONG', 'Generate at most 90 days of slots at a time')
-      const created: T.Slot[] = []
-      for (let i = 0; i <= days; i++) {
-        const day = new Date(`${b.fromDate}T00:00:00`); day.setDate(day.getDate() + i)
-        if (b.skipWeekends && (day.getDay() === 0 || day.getDay() === 6)) continue
-        const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
-        let start = new Date(`${date}T${b.dailyStart.slice(0, 5)}:00`)
-        const close = new Date(`${date}T${b.dailyEnd.slice(0, 5)}:00`)
-        while (start.getTime() + b.slotMinutes * 6e4 <= close.getTime()) {
-          const end = new Date(start.getTime() + b.slotMinutes * 6e4), startsAt = start.toISOString()
-          if (startsAt > now() && !db.slots.some(s => s.centerId === centerId && s.startsAt === startsAt))
-            created.push(slotOf(c, startsAt, end.toISOString(), b.capacity))
-          start = end
+      const start = morocco(b.startsAt), endHour = morocco(b.endsAt).hour, day = start.day
+      const first = moroccoInstant(day, start.hour)
+      if (first <= now()) fail(400, 'SLOT_IN_PAST', 'Cannot create slots in the past')
+      if (endHour <= start.hour) fail(400, 'SLOT_END_BEFORE_START', 'The slot must end after it starts')
+      if (addDays(morocco(now()).day, 29) < day) fail(400, 'DATE_RANGE_TOO_LONG', 'cannot create slots for date pass next 30 days')
+      const exists = (iso: string) => db.slots.some(s => s.centerId === centerId && s.startsAt === iso)
+      if (exists(first)) fail(409, 'SLOT_ALREADY_EXISTS', 'This center already has a slot starting at that time')
+      for (let h = start.hour; h < endHour; h++) {
+        const at = moroccoInstant(day, h)
+        if (!exists(at)) db.slots.push(slotOf(c, at, moroccoInstant(day, h + 1), b.capacity))
+      }
+      save()
+      const last = moroccoInstant(day, endHour - 1)
+      return db.slots.filter(s => s.centerId === centerId && s.startsAt >= first && s.startsAt <= last)
+                     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    }),
+    /* generate (like our backend): always one-hour slots (slotMinutes is ignored), at most 30 days and within today + 29.
+       Skips weekends (if asked), past and existing hours. Answers EVERY slot of the range, old ones too. */
+    generate: (centerId: string, b: T.GenerateSlotsRequest) => respond(() => {
+      capacityValid(b.capacity)
+      staffOf(centerId); const c = center(centerId)
+      if (b.toDate < b.fromDate) fail(400, 'DATE_RANGE_INVALID', 'the end date is before the start date')
+      if (addDays(b.fromDate, 29) < b.toDate) fail(400, 'DATE_RANGE_TOO_LONG', 'cannot generate slots for more than 30 days')
+      if (addDays(morocco(now()).day, 29) < b.toDate) fail(400, 'DATE_RANGE_TOO_LONG', 'cannot generate slots that pass next 30 days')
+      const startHour = Number(b.dailyStart.slice(0, 2)), endHour = Number(b.dailyEnd.slice(0, 2))
+      if (endHour <= startHour) fail(400, 'SLOT_END_BEFORE_START', 'the daily end time must be after the start time')
+      for (let day = b.fromDate; day <= b.toDate; day = addDays(day, 1)) {
+        if (b.skipWeekends && isWeekend(day)) continue
+        for (let h = startHour; h < endHour; h++) {
+          const at = moroccoInstant(day, h)
+          if (at < now() || db.slots.some(s => s.centerId === centerId && s.startsAt === at)) continue
+          db.slots.push(slotOf(c, at, moroccoInstant(day, h + 1), b.capacity))
         }
       }
-      db.slots.push(...created); save(); return created
+      save()
+      const from = moroccoInstant(b.fromDate, 0), to = new Date(Date.parse(moroccoInstant(addDays(b.toDate, 1), 0)) - 6e4).toISOString()
+      return db.slots.filter(s => s.centerId === centerId && s.startsAt >= from && s.startsAt <= to)
+                     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
     }),
     remove: (slotId: string) => respond(() => {
       const s = db.slots.find(x => x.id === slotId) ?? fail(404, 'NOT_FOUND', 'Slot not found')

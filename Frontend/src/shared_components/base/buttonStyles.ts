@@ -1,7 +1,7 @@
 export type ButtonVersion = 'primary' | 'secondary' | 'danger' | 'delete' | 'custom'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-const baseStyles = "font-semibold rounded-xl transition-colors duration-200 cursor-pointer flex items-center justify-center";
+const baseStyles = "font-semibold rounded-xl transition-colors duration-200 cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed";
 
 const colorsV = {
 primary: "bg-brand-600 text-white shadow-lg shadow-brand-600/40 hover:bg-brand-700",
