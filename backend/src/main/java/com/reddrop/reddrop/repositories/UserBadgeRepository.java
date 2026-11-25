@@ -10,5 +10,6 @@ import java.util.UUID;
 public interface UserBadgeRepository extends JpaRepository<UserBadge,UUID> {
 
     boolean existsByBadge_IdAndUser_Id(UUID badgeId,UUID donorId);
-    List<UserBadge> findAllByUser_Id(UUID donorId);
+
+    List<UserBadge> findByUser_Id(UUID userId);
 }
