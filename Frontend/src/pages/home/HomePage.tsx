@@ -1,19 +1,21 @@
 import Button from "../../shared_components/base/Button"
 import Card from "../../shared_components/base/Card"
+import { useTranslation } from "react-i18next"
 
 export default function Homepage() {
+    const { t } = useTranslation()
     return (
         <div className="min-h-screen">
             <div className="bg-slate-100 flex flex-col">
                 <div className="w-screen flex flex-row mt-5">
                     <div className="w-max md:w-1/2 p-10 md:p-20">
                         <div>
-                            <span className="text-5xl font-extrabold">Give Blood. Save life</span>
-                            <p className="text-sm text-slate-500 mt-4">Morocco needs more volunteer donors. RedDrop shows you the transfusion centers newr you and lets you book a time that suits you</p>
+                            <span className="text-5xl font-extrabold">{t('home.title')}</span>
+                            <p className="text-sm text-slate-500 mt-4">{t('home.subtitle')}</p>
                         </div>
                         <div className="flex flex-col md:flex-row gap-4 mt-7">
-                            <Button version="primary" v_size="sm" className="w-40">Become a donor</Button>
-                            <Button version="secondary" v_size="sm" className="w-40">Find a center</Button>
+                            <Button version="primary" v_size="sm" className="w-40">{t('home.ctaPrimary')}</Button>
+                            <Button version="secondary" v_size="sm" className="w-40">{t('home.ctaSecondary')}</Button>
                         </div>
                     </div>
                     <div className="md:w-1/2 h-80 hidden md:flex items-center justify-center">
@@ -37,8 +39,8 @@ export default function Homepage() {
                             <span className="text-5xl font-extrabold text-slate-200">1</span>
                         </div>
                         <div className="mt-3">
-                            <span className="font-bold">Find a center</span>
-                            <p className="text-sm text-slate-600 mt-1">Enter your city and see the transfusion centers around you, with their opening hours and their next free slot.</p>
+                            <span className="font-bold">{t('home.step1Title')}</span>
+                            <p className="text-sm text-slate-600 mt-1">{t('home.step1Text')}</p>
                         </div>
                     </Card>
 
@@ -54,8 +56,8 @@ export default function Homepage() {
                             <span className="text-5xl font-extrabold text-slate-200">2</span>
                         </div>
                         <div className="mt-3">
-                            <span className="font-bold">Answer a few questions</span>
-                            <p className="text-sm text-slate-600 mt-1">A short eligibility questionnaire makes sure donating is safe for you and for the person who receives your blood.</p>
+                            <span className="font-bold">{t('home.step2Title')}</span>
+                            <p className="text-sm text-slate-600 mt-1">{t('home.step2Text')}</p>
                         </div>
                     </Card>
 
@@ -71,15 +73,15 @@ export default function Homepage() {
                             <span className="text-5xl font-extrabold text-slate-200">3</span>
                         </div>
                         <div className="mt-3">
-                            <span className="font-bold">Book your slot</span>
-                            <p className="text-sm text-slate-600 mt-1">Pick a time that suits you. We remind you, and tell you when you are allowed to donate again.</p>
+                            <span className="font-bold">{t('home.step3Title')}</span>
+                            <p className="text-sm text-slate-600 mt-1">{t('home.step3Text')}</p>
                         </div>
                     </Card>
                 </div>
                 <div className="px-10 md:px-20 py-10  bg-white">
                     <div className="flex flex-col">
                         <div className="text-center">
-                            <span className="font-bold text-2xl">Why it matters</span>
+                            <span className="font-bold text-2xl">{t('home.factsTitle')}</span>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-7">
                             <Card version="feature" className="p-7 flex flex-row gap-2 items-center">
@@ -89,7 +91,7 @@ export default function Homepage() {
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 11l2 2 3-4" /> {/* Approximative heartbeat */}
                                     </svg>
                                 </div>
-                                <span className="text-slate-800 font-medium text-sm">One donation can save up to three lives.</span>
+                                <span className="text-slate-800 font-medium text-sm">{t('home.fact1')}</span>
                             </Card>
                             <Card version="feature" className="p-7 flex flex-row gap-2 items-center">
                                 <div className="text-red-600 mt-0.5">
@@ -97,7 +99,7 @@ export default function Homepage() {
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                     </svg>
                                 </div>
-                                <span className="text-slate-800 font-medium text-sm">Blood cannot be manufactured, it can only be given</span>
+                                <span className="text-slate-800 font-medium text-sm">{t('home.fact2')}</span>
                             </Card>
                             <Card version="feature" className="p-7 flex flex-row gap-2 items-center">
                                 <div className="text-red-600 mt-0.5">
@@ -106,7 +108,7 @@ export default function Homepage() {
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v2m-4-1h8" />
                                     </svg>
                                 </div>
-                                <span className="text-slate-800 font-medium text-sm">A healthy adult can donate every 90 days</span>
+                                <span className="text-slate-800 font-medium text-sm">{t('home.fact3')}</span>
                             </Card>
                         </div>
                     </div>

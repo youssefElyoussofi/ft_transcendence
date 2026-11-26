@@ -23,6 +23,7 @@ import AnalyticsPage from '../pages/staff/AnalyticsPage'
 import UsersPage from '../pages/admin/UsersPage'
 import CentersAdminPage from '../pages/admin/CentersAdminPage'
 import OAuthCallbackPage from '../pages/auth/OAuthCallbackPage'
+import TermsOfService from '../pages/legal/TermsOfService'
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/legal/privacy', element: <PrivacyPolicyPage /> },
+      { path: '/legal/tos', element: <TermsOfService /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
