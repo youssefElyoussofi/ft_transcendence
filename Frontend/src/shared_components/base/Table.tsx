@@ -19,7 +19,7 @@ export default function Table({
         <thead>
           <tr className="bg-slate-100">
             {headers.map((item) => (
-              <th key={item} scope="col" className="py-4 px-6 text-left text-slate-500 text-sm font-bold">
+              <th key={item} scope="col" className="py-4 px-6 text-start text-slate-500 text-sm font-bold">
                 {item}
               </th>
             ))}

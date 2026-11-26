@@ -70,7 +70,19 @@ export function seed(): Db {
       lastDonationDate: null, donationsCount: 0, nextEligibleDate: null, eligibleNow: true, centerId: 'c-casa' },
     { ...base, id: 'u-admin', email: 'admin@reddrop.ma', name: 'Amina El Fassi', bloodType: 'AB_POS',
       dateOfBirth: '1985-11-05', city: 'Rabat', role: 'SYSTEM_ADMIN', twoFactorEnabled: true,
-      lastDonationDate: null, donationsCount: 0, nextEligibleDate: null, eligibleNow: true, centerId: null }
+      lastDonationDate: null, donationsCount: 0, nextEligibleDate: null, eligibleNow: true, centerId: null },
+    /* donors with appointments on the staff board (Rabat) */
+    ...([
+      ['u-salma', 'salma@reddrop.ma', 'Salma Bennani', 'B_POS', '+212611223344', 1],   // donated today
+      ['u-karim', 'karim@reddrop.ma', 'Karim Alaoui', 'O_NEG', null, 0],                // no phone: the board shows the e-mail
+      ['u-hiba', 'hiba@reddrop.ma', 'Hiba Chraibi', 'AB_NEG', '+212622334455', 0],
+      ['u-mehdi', 'mehdi@reddrop.ma', 'Mehdi Tazi', 'A_POS', '+212633445566', 0],       // first donation → "First Drop" badge
+      ['u-imane', 'imane@reddrop.ma', 'Imane El Fassi', null, '+212644556677', 0],      // blood type not given yet
+      ['u-rachid', 'rachid@reddrop.ma', 'Rachid Amrani', 'O_POS', '+212655667788', 0]
+    ] as const).map(([id, email, name, bloodType, phoneNumber, donations]): DbUser => ({
+      ...base, id, email, name, bloodType, phoneNumber, dateOfBirth: '1995-03-15', city: 'Rabat', role: 'DONOR_USER',
+      twoFactorEnabled: false, centerId: null, donationsCount: donations,
+      lastDonationDate: donations ? iso(0, 9, 40) : null, nextEligibleDate: donations ? iso(90) : null, eligibleNow: !donations }))
   ]
   const stock = centers.flatMap(c => BT.map((b, i) => ({
     id: `${c.id}-${b}`, centerId: c.id, bloodType: b, quantity: [31, 12, 20, 6, 9, 2, 40, 8][i], lastUpdated: iso(-1) })))
@@ -101,7 +113,15 @@ export function seed(): Db {
   const appointments = [
     appt('a1', donor, -210, 9, 'COMPLETED_AND_VALIDATED'), appt('a2', donor, -120, 10, 'COMPLETED_AND_VALIDATED'),
     appt('a3', cooldown, -20, 9, 'COMPLETED_AND_VALIDATED'), appt('a4', cooldown, -60, 11, 'CANCELLED_BY_DONOR'),
-    appt('a5', cooldown, -150, 9, 'DONOR_DID_NOT_SHOW_UP'), appt('a6', cooldown, -2, 10, 'PENDING_WAITING_FOR_DONOR')
+    appt('a5', cooldown, -150, 9, 'DONOR_DID_NOT_SHOW_UP'), appt('a6', cooldown, -2, 10, 'PENDING_WAITING_FOR_DONOR'),
+    /* the staff board (Rabat): today has one of each status; one more overdue from yesterday; one tomorrow */
+    appt('b1', users.find(u => u.id === 'u-salma')!, 0, 9, 'COMPLETED_AND_VALIDATED'),
+    appt('b2', users.find(u => u.id === 'u-karim')!, 0, 10, 'DONOR_DID_NOT_SHOW_UP'),
+    appt('b3', users.find(u => u.id === 'u-hiba')!, 0, 11, 'CANCELLED_BY_DONOR'),
+    appt('b4', users.find(u => u.id === 'u-mehdi')!, 0, 14, 'PENDING_WAITING_FOR_DONOR'),
+    appt('b5', users.find(u => u.id === 'u-imane')!, 0, 15, 'PENDING_WAITING_FOR_DONOR'),
+    appt('b6', users.find(u => u.id === 'u-rachid')!, -1, 15, 'PENDING_WAITING_FOR_DONOR'),
+    appt('b7', users.find(u => u.id === 'u-karim')!, 1, 9, 'PENDING_WAITING_FOR_DONOR')
   ]
   return {
     users, centers, stock, slots, badges, appointments,
@@ -114,7 +134,7 @@ export function seed(): Db {
 }
 
 /* Kept in localStorage so a page reload doesn't lose a booking. resetDb() starts again from the seed. */
-const KEY = 'reddrop-mock-db-v1'
+const KEY = 'reddrop-mock-db-v2'   // v2: Rabat appointments for the staff board
 function load(): Db {
   try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s) as Db } catch { /* fresh */ }
   return seed()
