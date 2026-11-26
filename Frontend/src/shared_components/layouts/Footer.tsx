@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className="bg-white border-t border-slate-100 justify-between grid grid-cols-1 md:grid-cols-2 px-4 md:px-8 py-8 md:py-12 mt-auto" >
       <div className="flex flex-col gap-4">
@@ -12,14 +14,14 @@ export default function Footer() {
           </div>
           <span className="font-bold tracking-tight">RedDrop</span>
         </div>
-        <p className="text-sm text-slate-500">RedDrop — connecting blood donors with transfusion centers across Morocco.</p>
+        <p className="text-sm text-slate-500">{t('footer.tagline')}</p>
       </div>
       <div className="flex items-center gap-5 md:justify-end py-4">
-        <Link to="/legal/privacy" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">privacy policy</Link>
-        <Link to="/legal/privacy" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">Terms of Service</Link>
+        <Link to="/legal/privacy" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">{t('footer.privacyPolicy')}</Link>
+        <Link to="/legal/tos" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors">{t('footer.termsOfService')}</Link>
       </div>
       <div className="py-4">
-        <p className="text-xs text-slate-400"> © 2026 RedDrop — a 1337 Common Core project</p>
+        <p className="text-xs text-slate-400">{t('footer.copyright')}</p>
       </div>
     </footer>
   );
