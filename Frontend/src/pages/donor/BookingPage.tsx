@@ -1,64 +1,115 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Card from '../../shared_components/base/Card'
 import Button from '../../shared_components/base/Button'
-import { Field, inputClass } from '../../shared_components/base/Field'
-
-const DAYS_DATA = [
-    { id: '2026-10-15', dayName: 'THU', dayNum: '15', month: 'Oct' },
-    { id: '2026-10-16', dayName: 'FRI', dayNum: '16', month: 'Oct' },
-    { id: '2026-10-19', dayName: 'MON', dayNum: '19', month: 'Oct' },
-    { id: '2026-10-20', dayName: 'TUE', dayNum: '20', month: 'Oct' },
-    { id: '2026-10-21', dayName: 'WED', dayNum: '21', month: 'Oct' },
-    { id: '2026-10-22', dayName: 'THU', dayNum: '22', month: 'Oct' },
-    { id: '2026-10-23', dayName: 'FRI', dayNum: '23', month: 'Oct' },
-    { id: '2026-10-26', dayName: 'MON', dayNum: '26', month: 'Oct' },
-    { id: '2026-10-27', dayName: 'TUE', dayNum: '27', month: 'Oct' },
-    { id: '2026-10-28', dayName: 'WED', dayNum: '28', month: 'Oct' },
-]
-
-const TIME_SLOTS = [
-    { time: '09:00', places: '4 left' },
-    { time: '09:30', places: '3 left' },
-    { time: '10:00', places: '2 left' },
-    { time: '10:30', places: '1 left' },
-    { time: '11:00', places: '4 left' },
-    { time: '11:30', places: '3 left' },
-    { time: '14:00', places: '2 left' },
-    { time: '14:30', places: '1 left' },
-    { time: '15:00', places: '4 left' },
-]
-
-const ELIGIBILITY_QUESTIONS = [
-    { id: 'q-tattoo', label: 'Have you had a tattoo or piercing in the last 4 months?' },
-    { id: 'q-illness', label: 'Do you currently have a fever, infection, or illness?' },
-    { id: 'q-pregnant', label: 'Are you pregnant or have you given birth in the last 6 months?' },
-    { id: 'q-medication', label: 'Are you currently taking antibiotics or disqualifying medication?' },
-    { id: 'q-surgery', label: 'Have you undergone surgery in the last 6 months?' },
-]
+// import { Field, inputClass } from '../../shared_components/base/Field'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import type { Appointment, Center, Slot } from '../../api/types'
+import { api, ApiError } from '../../api'
+import { useTranslation } from 'react-i18next'
+import { dayKey, dayParts, formatTime } from '../../lib/format'
 
 export default function BookingPage() {
-    const [selectedDate, setSelectedDate] = useState(DAYS_DATA[0].id)
-    const [selectedTime, setSelectedTime] = useState(TIME_SLOTS[0].time)
-    const [weight, setWeight] = useState('68')
+    const { centerId = '' } = useParams<{ centerId: string }>()
+    const { t } = useTranslation()
+    const navigate = useNavigate()
+    const [center, setCenter] = useState<Center | null>(null)
+    const [slots, setSlots] = useState<Slot[]>([])
+    const [pending, setPending] = useState<Appointment | null>(null)
+    const [loading, setLoading] = useState(true)
+    const [loadError, setLoadError] = useState<string | null>(null)
+    const [selectedDay, setSelectedDay] = useState<string | null>(null)
+    const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null)
+
+    const loadData = useCallback(
+        async (silent = false) => {
+            if (!centerId) {
+                return
+            }
+            try {
+                if (!silent) {
+                    setLoading(true)
+                    setLoadError(null)
+                }
+                const [centerRes, bookableSlots, pendingAppt] = await Promise.all(
+                    [
+                        api.centers.get(centerId),
+                        api.slots.bookable(centerId),
+                        api.appointments.pending()
+                    ]
+                )
+                setCenter(centerRes.center)
+                setSlots(bookableSlots)
+                setPending(pendingAppt)
+            } catch (err) {
+                if (!silent) {
+                    const code = err instanceof ApiError ? err.code : 'NETWORK'
+                    setLoadError(t(`errors.${code}`))
+                }
+            } finally {
+                if (!silent) {
+                    setLoading(false)
+                }
+            }
+        }, [centerId, t]
+    )
+    useEffect(() => {
+        void loadData(false)
+    }, [loadData])
+
+    const slotsByDay = useMemo(() => {
+        const map = new Map<string, Slot[]>()
+        for (const slot of slots) {
+            const key = dayKey(slot.startsAt)
+            const list = map.get(key)
+            if (list) {
+                list.push(slot)
+            } else {
+                map.set(key, [slot])
+            }
+        }
+        return map
+    }, [slots])
     const scrollContainerRef = useRef<HTMLDivElement>(null)
-
-    const activeDay = DAYS_DATA.find((d) => d.id === selectedDate) ?? DAYS_DATA[0]
-
+    const days = useMemo(() => Array.from(slotsByDay.keys()), [slotsByDay])
+    const activeDay = selectedDay && slotsByDay.has(selectedDay) ? selectedDay : (days[0] ?? null)
+    const daySlots = activeDay ? (slotsByDay.get(activeDay) ?? []) : []
+    const selectedSlot = daySlots.find((s) => s.id === selectedSlotId) ?? null
     function scrollByOffset(offset: number) {
         scrollContainerRef.current?.scrollBy({ left: offset, behavior: 'smooth' })
     }
-
+    if (loading) {
+        return (
+            <Card version="default" className="p-6 text-sm text-slate-400">
+                {t('common.loading')}
+            </Card>
+        )
+    }
+    if (loadError || !center) {
+        return (
+            <Card version="default" className="p-6 flex flex-col items-start gap-4">
+                <p className="text-sm text-red-700">{loadError ?? t('errors.NOT_FOUND')}</p>
+                <div className="flex gap-3">
+                    <Button version="primary" v_size="sm" onClick={() => void loadData(false)}>
+                        {t('common.retry')}
+                    </Button>
+                    <Button version="secondary" v_size="sm" onClick={() => navigate('/donor/centers')}>
+                        {t('common.back')}
+                    </Button>
+                </div>
+            </Card>
+        )
+    }
     return (
         <>
             <div className="flex flex-row items-center justify-between gap-4">
                 <div className="flex flex-col">
                     <h1 className="text-3xl font-bold text-slate-900">
-                        Book a donation at Centre de Transfusion Sanguine Rabat
+                        {t('donor.bookingTitle', { center: center.centerName })}
                     </h1>
-                    <span className="text-sm text-slate-500 mt-1">Rabat</span>
+                    <span className="text-sm text-slate-500 mt-1">{center.centerCityLocation}</span>
                 </div>
-                <Button version="secondary" v_size="sm">
-                    ← Back
+                <Button version="secondary" v_size="sm" onClick={() => navigate('/donor/centers')}>
+                    ← {t('common.back')}
                 </Button>
             </div>
 
@@ -79,7 +130,7 @@ export default function BookingPage() {
                     <span className="flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold shrink-0">
                         3
                     </span>
-                    <span className="text-sm font-medium text-slate-600">Confirm</span>
+                    <span className="checktext-sm font-medium text-slate-600">Confirm</span>
                 </div>
             </div>
 
@@ -92,50 +143,73 @@ export default function BookingPage() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                             </div>
-                            <span className="text-xl font-bold text-slate-900">Choose a time</span>
+                            <span className="text-xl font-bold text-slate-900">{t('donor.chooseSlot')}</span>
                         </div>
+                        {days.length === 0 ? (
+                            <div className="flex flex-col items-start gap-3">
+                                <p className="text-sm text-slate-500">{t('donor.noSlots')}</p>
+                                <Link to="/donor/centers" className="text-sm font-semibold text-brand-600 hover:underline">
+                                    ← {t('common.back')}
+                                </Link>
+                            </div>
+                        ) : (<>
 
-                        <div className="flex flex-row items-center gap-2">
-                            <button type="button" onClick={() => scrollByOffset(-250)} className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                                </svg>
-                            </button>
 
-                            <div ref={scrollContainerRef} className="flex flex-row gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden">
-                                {DAYS_DATA.map((day) => (
-                                    <Button key={day.id} type="button" onClick={() => setSelectedDate(day.id)} version={selectedDate === day.id ? 'primary' : 'secondary'} className="flex flex-col min-w-20">
-                                        <span className="text-xs">{day.dayName}</span>
-                                        <span className="text-base font-bold">{day.dayNum}</span>
-                                        <span className="text-xs">{day.month}</span>
-                                    </Button>
-                                ))}
+                            <div className="flex flex-row items-center gap-2">
+                                <button type="button" onClick={() => scrollByOffset(-250)} className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
+                                    </svg>
+                                </button>
+
+                                <div ref={scrollContainerRef} className="flex flex-row gap-3 overflow-x-auto [&::-webkit-scrollbar]:hidden">
+                                    {days.map((day) => {
+                                        const firstSlot = slotsByDay.get(day)![0]
+                                        const parts = dayParts(firstSlot.startsAt)
+                                        return (
+                                            <Button key={day} type="button" onClick={() => { setSelectedDay(day); setSelectedSlotId(null) }} version={activeDay === day ? 'primary' : 'secondary'} className="flex flex-col min-w-20">
+                                                <span className="text-xs">{parts.weekday}</span>
+                                                <span className="text-base font-bold">{parts.day}</span>
+                                                <span className="text-xs">{parts.month}</span>
+                                            </Button>
+                                        )
+                                    }
+
+                                    )}
+                                </div>
+
+                                <button type="button" onClick={() => scrollByOffset(250)} className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
                             </div>
 
-                            <button type="button" onClick={() => scrollByOffset(250)} className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-                        </div>
-
-                        <div className="pt-5">
-                            <span className="text-slate-400 text-xs font-semibold uppercase">
-                                Slots on {activeDay.month} {activeDay.dayNum}, 2026
-                            </span>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5">
-                                {TIME_SLOTS.map((slot) => (
-                                    <Button key={slot.time} type="button" onClick={() => setSelectedTime(slot.time)} version="secondary"
-                                        className={
-                                            selectedTime === slot.time? 'flex flex-col items-center border border-brand-500! bg-brand-50! w-full': 'flex flex-col items-center w-full'
-                                        } >
-                                        <span className="font-bold text-slate-800">{slot.time}</span>
-                                        <span className="text-slate-400 text-xs">{slot.places}</span>
-                                    </Button>
-                                ))}
+                            <div className="pt-5">
+                                <span className="text-slate-400 text-xs font-semibold uppercase">
+                                    {activeDay
+                                        ? t('donor.slotsFor', {
+                                            date: `${dayParts(daySlots[0].startsAt).day} ${dayParts(daySlots[0].startsAt).month}`,
+                                        })
+                                        : ''}
+                                </span>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5">
+                                    {daySlots.map((slot) => (
+                                        <Button key={slot.id} type="button" disabled={slot.full} onClick={() => setSelectedSlotId(slot.id)} version="secondary"
+                                            className={ selectedSlotId === slot.id ? 'flex flex-col items-center border border-brand-500! bg-brand-50! w-full' : 'flex flex-col items-center w-full'}>
+                                            <span dir="ltr" className="font-bold text-slate-800">{formatTime(slot.startsAt)}</span>
+                                            <span className="text-slate-400 text-xs">{t('donor.seatsLeft', { count: slot.remainingSeats })}</span>
+                                        </Button>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
+                        </>)}
                     </Card>
+                                    
+
+                    {/* nsliw ljamo3a onrta7o wi7an lah hhhhhhh
+                    
+                    
 
                     <Card version="default" className="p-6 mt-5 flex flex-col">
                         <div className="flex items-center gap-3">
@@ -153,13 +227,13 @@ export default function BookingPage() {
 
                         <form onSubmit={(e) => e.preventDefault()} className="flex flex-col mt-4">
                             <Field id="eligibility-weight" label="Your weight (kg)">
-                                <input id="eligibility-weight" type="number" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="68" className={inputClass}/>
+                                <input id="eligibility-weight" type="number" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="68" className={inputClass} />
                             </Field>
 
                             <div className="flex flex-col gap-2.5 mt-5">
                                 {ELIGIBILITY_QUESTIONS.map((q) => (
                                     <label key={q.id} htmlFor={q.id} className="flex items-center gap-3 border border-slate-200 rounded-xl px-4 py-3.5 cursor-pointer hover:bg-slate-50 transition-colors">
-                                        <input id={q.id} type="checkbox" className="w-5 h-5 rounded text-brand-600 focus:ring-brand-500 accent-brand-600 border-slate-300"/>
+                                        <input id={q.id} type="checkbox" className="w-5 h-5 rounded text-brand-600 focus:ring-brand-500 accent-brand-600 border-slate-300" />
                                         <span className="text-slate-800 text-sm font-medium">{q.label}</span>
                                     </label>
                                 ))}
@@ -197,7 +271,7 @@ export default function BookingPage() {
                         <Button version="primary" className="mt-6 w-full">
                             Confirm my appointment
                         </Button>
-                    </Card>
+                    </Card> */}
                 </div>
             </div>
         </>
