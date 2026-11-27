@@ -12,8 +12,6 @@ import com.reddrop.reddrop.repositories.BloodStockRepository;
 import com.reddrop.reddrop.repositories.CenterStaffRepository;
 import com.reddrop.reddrop.repositories.TransfusionCenterRepository;
 import com.reddrop.reddrop.repositories.UserRepository;
-import com.reddrop.reddrop.services.CenterService;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -47,7 +45,8 @@ public class DataSeeder implements ApplicationRunner {
         User admin = seedAdmin();
         List<TransfusionCenter> centers = seedCenters();
         List<User> staffs = seedStaffs(centers);
-        printCredentials(admin,staffs,null);
+        List<User> donors = seedDonors();
+        printCredentials(admin,staffs,donors);
     }
 
     private User seedAdmin(){
@@ -76,10 +75,10 @@ public class DataSeeder implements ApplicationRunner {
 
     private List<User> seedStaffs(List<TransfusionCenter> centers){
         String[][] people = {
-                {"youssef@reddrop.ma", "Youssef Benali","Rabat"},
-                {"khadija@reddrop.ma", "Khadija Amrani","Marrakesh"},
-                {"mehdi@reddrop.ma", "Mehdi Tazi","Agadir"},
-                {"salma@reddrop.ma", "Salma Bennis","Settat"},
+                {"staff.youssef@reddrop.ma", "Youssef Benali","Rabat"},
+                {"staff.khadija@reddrop.ma", "Khadija Amrani","Marrakesh"},
+                {"staff.mehdi@reddrop.ma", "Mehdi Tazi","Agadir"},
+                {"staff.salma@reddrop.ma", "Salma Bennis","Settat"},
         };
         List<User> staffs = new ArrayList<>();
         for (int i = 0; i < 4;i++){
@@ -92,6 +91,28 @@ public class DataSeeder implements ApplicationRunner {
             staffs.add(user);
         }
         return staffs;
+    }
+
+    private List<User> seedDonors(){
+        String[][] people = {
+                {"donor1@reddrop.ma", "Omar Haddadi", "Rabat","0620888999"},
+                {"donor2@reddrop.ma", "Fatima Zahra Idrissi", "Rabat","0620888111"},
+                {"donor3@reddrop.ma", "Hamza Chraibi", "Sale","0620888222"},
+                {"donor4@reddrop.ma", "Nadia Berrada", "Sale","0620888000"},
+                {"donor5@reddrop.ma", "Rachid Alaoui", "Casablanca","0620888555"},
+                {"donor6@reddrop.ma", "Imane Sefrioui", "Casablanca","0620888444"},
+                {"donor7@reddrop.ma", "Karim Ouazzani", "Casablanca","0620888000"},
+                {"donor8@reddrop.ma", "Sanaa Lahlou", "Fes","0620888333"},
+        };
+        List<BloodType> types = List.of(BloodType.A_NEG,BloodType.A_POS,BloodType.O_NEG,BloodType.AB_POS,BloodType.O_POS,
+                BloodType.A_NEG,BloodType.B_NEG,BloodType.B_POS);
+        List<User> donorsList = new ArrayList<>();
+        for (int i = 0;i < 8;i++){
+            User donor = user(people[i][0],people[i][1],SystemRole.DONOR_USER,people[i][2],people[i][3],
+                    LocalDate.of(2000,2,13).plusYears(i).plusDays(i * 2),i % 2 == 0 ?"en":"fr",types.get(i));
+            donorsList.add(donor);
+        }
+        return userRepository.saveAll(donorsList);
     }
 
     private User user(String email, String name, SystemRole role, String city, String phoneNumber,
@@ -115,14 +136,22 @@ public class DataSeeder implements ApplicationRunner {
         center.setPhoneNumber(phoneNumber);
         center.setCenterCityLocation(cityLocation);
         center.setPhysicalAddress(address);
+        center.setOpeningHours("Mon-Fri 08:00-16:00");
         return centerRepository.save(center);
     }
 
     private void printCredentials(User admin, List<User> staffs, List<User> donors){
-        System.out.println("admin \nemail :" + admin.getEmail());
-        System.out.println("Staffs");
+        System.out.println("----------------Users Credentials-------------------");
+        System.out.println("admin \nemail : " + admin.getEmail());
+        System.out.println("Staffs emails");
         for (User staff : staffs){
-            System.out.println("email :" + staff.getEmail());
+            System.out.println(staff.getEmail());
         }
+        System.out.println("donors emails");
+        for (User donor : donors){
+            System.out.println(donor.getEmail());
+        }
+        System.out.println("all use same password " + PASSWORD);
+        System.out.println("-----------------------------------------------------");
     }
 }
