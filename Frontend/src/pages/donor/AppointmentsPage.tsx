@@ -16,6 +16,7 @@ export default function AppointmentsPage() {
   const [error, setError] = useState<string | null>(null)
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null)
   const [cancelling, setCancelling] = useState(false)
+  const CANCEL_CUTOFF_MS = 2 * 60 * 60 * 1000
 
   useEffect(() => {
     let cancelled = false
@@ -116,26 +117,31 @@ export default function AppointmentsPage() {
               t('donor.colStatus', 'STATUS'),
               t('donor.colActions', 'ACTIONS'),
             ]} >
-            {appointments.map((apt) => (
-              <tr key={apt.id} className="bg-white border-b border-slate-200">
-                <td className="text-xs py-4 px-6 font-medium text-slate-700">
-                  {formatAppointmentDate(apt.scheduledDateAndTime)}
-                </td>
-                <td className="text-xs py-4 px-6 text-slate-800">{apt.centerName}</td>
-                <td className="text-xs py-4 px-6">
-                  <StatusBadge status={apt.currentDonationStatus} />
-                </td>
-                <td className="text-xs py-4 px-6">
-                  {apt.currentDonationStatus === 'PENDING_WAITING_FOR_DONOR' && (
-                    <Button version="secondary" v_size="sm"
-                      disabled={cancelling && cancelTargetId === apt.id}
-                      onClick={() => setCancelTargetId(apt.id)}>
-                      {t('common.cancel', 'Cancel')}
-                    </Button>
-                  )}
-                </td>
-              </tr>
-            ))}
+            {appointments.map((apt) => {
+              const tooLate = Date.parse(apt.scheduledDateAndTime) - Date.now() < CANCEL_CUTOFF_MS
+
+              return (
+                <tr key={apt.id} className="bg-white border-b border-slate-200">
+                  <td className="text-xs py-4 px-6 font-medium text-slate-700">
+                    {formatAppointmentDate(apt.scheduledDateAndTime)}
+                  </td>
+                  <td className="text-xs py-4 px-6 text-slate-800">{apt.centerName}</td>
+                  <td className="text-xs py-4 px-6">
+                    <StatusBadge status={apt.currentDonationStatus} />
+                  </td>
+                  <td className="text-xs py-4 px-6">
+                    {apt.currentDonationStatus === 'PENDING_WAITING_FOR_DONOR' && (
+                      <Button version="secondary" v_size="sm"
+                        // disabled={cancelling && cancelTargetId === apt.id}
+                        disabled={tooLate || (cancelling && cancelTargetId === apt.id)}
+                        title={tooLate ? t('errors.CANCELLATION_TOO_LATE') : undefined}
+                        onClick={() => setCancelTargetId(apt.id)}>
+                        {t('common.cancel', 'Cancel')}
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              )})}
           </Table>
         )}
       </div>

@@ -283,7 +283,8 @@
     "confirmWithCode": "Saisissez le code à 6 chiffres pour terminer",
     "twoFactorRequired": "Votre rôle vous donne accès aux données de santé des donneurs : la vérification en deux étapes est obligatoire. Activez-la pour continuer.",
     "myBadges": "Mes badges",
-    "fakeCodeHint": "Données fictives : il n’y a pas de QR code à scanner. Le code est toujours 123456."
+    "fakeCodeHint": "Données fictives : il n’y a pas de QR code à scanner. Le code est toujours 123456.",
+    "slotAlreadyUsed": "Vous avez déjà réservé puis annulé ce créneau. Veuillez en choisir un autre."
   },
   "staff": {
     "boardTitle": "Aujourd'hui au centre {center}",

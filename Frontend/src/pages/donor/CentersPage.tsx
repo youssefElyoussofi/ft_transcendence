@@ -22,9 +22,25 @@ export default function CentersPage() {
       try {
         setError(null)
         const data = await api.centers.search(cityQuery)
+
+        const corrected = await Promise.all(
+          data.map(async (r) => {
+            try{
+              const slots = await api.slots.bookable(r.center.id)
+              return{
+                ...r,
+                nextAvailableSlot : slots[0] ?? null,
+                availableSlotCount : slots.length
+              }
+            }catch{
+              return r
+            }
+          }
+          )
+        )
         if (!cancelled)
         {
-          setResults(data) 
+          setResults(corrected) 
         }
       }catch(err){
         if (!cancelled)
@@ -176,11 +192,13 @@ export default function CentersPage() {
                   </div>
                 </div>
 
-                <div className="mt-6">
-                  <Button version="primary" v_size="md" onClick={() => navigate(`/donor/book/${item.center.id}`)}>
-                    {t('donor.bookHere')}
-                  </Button>
-                </div>
+                {item.availableSlotCount > 0 && (
+                 <div className="mt-6">
+                   <Button version="primary" v_size="md" onClick={() => navigate(`/donor/centers/${item.center.id}/book`)}>
+                     {t('donor.bookHere')}
+                   </Button>
+                 </div>
+               )}
               </Card>
             )
           })}

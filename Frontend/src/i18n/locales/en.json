@@ -283,7 +283,8 @@
     "confirmWithCode": "Enter the 6-digit code to finish",
     "twoFactorRequired": "Your role gives you access to donors' health data, so two-step verification is required. Turn it on to continue.",
     "myBadges": "My badges",
-    "fakeCodeHint": "Fake data: there is no QR code to scan. The code is always 123456."
+    "fakeCodeHint": "Fake data: there is no QR code to scan. The code is always 123456.",
+    "slotAlreadyUsed": "You booked this time before and cancelled it. Please pick another slot."
   },
   "staff": {
     "boardTitle": "Today at {center}",
