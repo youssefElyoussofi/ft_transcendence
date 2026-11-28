@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface GamificationBadgeRepository extends JpaRepository<GamificationBadge,UUID> {
 
-    List<GamificationBadge> findByDonationsRequiredToUnlockBadgeLessThanEqual(int donationsCount);
+    List<GamificationBadge> findByRequiredDonationsLessThanEqual(int donationsCount);
 
-    List<GamificationBadge> findByOrderByDonationsRequiredToUnlockBadgeAsc();
+    List<GamificationBadge> findByOrderByRequiredDonationsAsc();
 }
