@@ -1,17 +1,11 @@
 package com.reddrop.reddrop.seed;
 
 import com.reddrop.reddrop.config.RedDropProperties;
-import com.reddrop.reddrop.entities.BloodStock;
-import com.reddrop.reddrop.entities.CenterStaff;
-import com.reddrop.reddrop.entities.TransfusionCenter;
-import com.reddrop.reddrop.entities.User;
+import com.reddrop.reddrop.entities.*;
 import com.reddrop.reddrop.enums.BloodType;
 import com.reddrop.reddrop.enums.PreferredLocale;
 import com.reddrop.reddrop.enums.SystemRole;
-import com.reddrop.reddrop.repositories.BloodStockRepository;
-import com.reddrop.reddrop.repositories.CenterStaffRepository;
-import com.reddrop.reddrop.repositories.TransfusionCenterRepository;
-import com.reddrop.reddrop.repositories.UserRepository;
+import com.reddrop.reddrop.repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -19,7 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
+import java.time.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,12 +21,15 @@ import java.util.List;
 @Component
 public class DataSeeder implements ApplicationRunner {
     private static final String PASSWORD = "Test123456";
+    private static final ZoneId zoneId = ZoneId.of("Africa/Casablanca");
+
     private final RedDropProperties properties;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final TransfusionCenterRepository centerRepository;
     private final CenterStaffRepository centerStaffRepository;
     private final BloodStockRepository bloodStockRepository;
+    private final SlotRepository slotRepository;
 
     @Override
     @Transactional
@@ -43,9 +40,10 @@ public class DataSeeder implements ApplicationRunner {
         if (userRepository.count() > 0)
             return;
         User admin = seedAdmin();
+        List<User> donors = seedDonors();
         List<TransfusionCenter> centers = seedCenters();
         List<User> staffs = seedStaffs(centers);
-        List<User> donors = seedDonors();
+        List<Slot> slots = seedSlots(centers);
         printCredentials(admin,staffs,donors);
     }
 
@@ -113,6 +111,25 @@ public class DataSeeder implements ApplicationRunner {
             donorsList.add(donor);
         }
         return userRepository.saveAll(donorsList);
+    }
+
+    List<Slot> seedSlots(List<TransfusionCenter> centers){
+        List<Slot> slots = new ArrayList<>();
+        LocalDate date = LocalDate.now();
+
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
+                Slot slot = new Slot();
+                int day = i + 1;
+                LocalTime hour = LocalTime.of(i < 2 ? (8 + j) : (14 + j),0);
+                slot.setStartsAt(LocalDateTime.of(i < 2 ? date.minusDays(day) : date.plusDays(day), hour).atZone(zoneId).toInstant());
+                slot.setEndsAt(LocalDateTime.of(i < 2 ? date.minusDays(day) : date.plusDays(day), hour.plusHours( 1)).atZone(zoneId).toInstant());
+                slot.setCapacity(i < 2 ? 4: 2);
+                slot.setCenter(centers.get(i));
+                slots.add(slot);
+            }
+        }
+        return slotRepository.saveAll(slots);
     }
 
     private User user(String email, String name, SystemRole role, String city, String phoneNumber,
