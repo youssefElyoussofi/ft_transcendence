@@ -35,6 +35,7 @@ public class DataSeeder implements ApplicationRunner {
     private final GamificationBadgeRepository badgeRepository;
     private final AppointmentRepository appointmentRepository;
 
+
     @Override
     @Transactional
     public void run(ApplicationArguments args){
@@ -45,24 +46,29 @@ public class DataSeeder implements ApplicationRunner {
             return;
         User admin = seedAdmin();
         List<User> donors = seedDonors();
-        List<GamificationBadge> badges = seedBadges();
+        seedBadges();
         List<TransfusionCenter> centers = seedCenters();
         List<User> staffs = seedStaffs(centers);
         List<Slot> slots = seedSlots(centers);
-        List<Appointment> appointments = seedAppointments(slots,donors);
+        seedAppointments(slots,donors);
         printCredentials(admin,staffs,donors);
     }
-    private List<GamificationBadge> seedBadges(){
+    private void seedBadges(){
         String[] names = {"Silver","Bronze","Gold"};
         List<GamificationBadge> badgesList = new ArrayList<>();
         for (int i = 0;i < names.length;i++){
             GamificationBadge badge = new GamificationBadge();
-            badge.setBadgeDisplayName(names[i]);
-            badge.setDonationsRequiredToUnlockBadge(i==0 ? 1 : i*i);
-            badge.setBadgeImageWebLink(names[i].toLowerCase());
+            badge.setDisplayName(names[i]);
+            badge.setRequiredDonations(i==0 ? 1 : i*i);
+            badge.setImageKey(names[i].toLowerCase());
             badgesList.add(badge);
         }
-        return badgeRepository.saveAll(badgesList);
+        badgeRepository.saveAll(badgesList);
+        System.out.println("------------------created badges-----------------");
+        for (GamificationBadge badge : badgesList){
+            System.out.println("Badge Name : " + badge.getDisplayName() + " required Donations count : " + badge.getRequiredDonations());
+        }
+        System.out.println("-------------------------------------------------");
     }
 
     private User seedAdmin(){
@@ -150,19 +156,19 @@ public class DataSeeder implements ApplicationRunner {
         return slotRepository.saveAll(slots);
     }
 
-    List<Appointment> seedAppointments(List<Slot> slots,List<User> donors){
+    private void seedAppointments(List<Slot> slots,List<User> donors){
         int takenInPast = 0;
         int takenInFuture = 0;
         List<Appointment> appointmentList = new ArrayList<>();
 
-        for (int i = 0;i < slots.size();i = i + 2){
+        for (int i = 0;i < slots.size();i++){
                 if (i >= donors.size())
                     break;
 
                 Slot slot = slots.get(i);
                 if (slot.getBookedCount() > 0)
                     continue;
-                if (takenInPast >= 2 && slot.getStartsAt().isBefore(Instant.now()))
+                if (takenInPast >= 3 && slot.getStartsAt().isBefore(Instant.now()))
                     continue;
                 Appointment appointment = new Appointment();
                 appointment.setUser(donors.get(i));
@@ -176,10 +182,15 @@ public class DataSeeder implements ApplicationRunner {
                     takenInFuture++;
                 appointmentList.add(appointment);
 
-            if (takenInPast >= 2 && takenInFuture >= 2)
+            if (takenInPast >= 3 && takenInFuture >= 3)
                 break;
         }
-        return appointmentRepository.saveAll(appointmentList);
+        appointmentRepository.saveAll(appointmentList);
+        System.out.println("------------------created appointments-----------------");
+        for (Appointment appointment : appointmentList){
+            System.out.println("Date : " + appointment.getScheduledAt() + " Status : " + appointment.getAppointmentStatus());
+        }
+        System.out.println("-------------------------------------------------");
     }
 
     private User user(String email, String name, SystemRole role, String city, String phoneNumber,
