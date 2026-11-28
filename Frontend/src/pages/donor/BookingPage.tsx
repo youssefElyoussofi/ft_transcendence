@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Card from '../../shared_components/base/Card'
 import Button from '../../shared_components/base/Button'
-// import { Field, inputClass } from '../../shared_components/base/Field'
+import { Field, inputClass } from '../../shared_components/base/Field'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import type { Appointment, Center, Slot } from '../../api/types'
+import type { Appointment, Center, EligibilityResult, Questionnaire, Slot } from '../../api/types'
 import { api, ApiError } from '../../api'
 import { useTranslation } from 'react-i18next'
 import { dayKey, dayParts, formatTime } from '../../lib/format'
@@ -19,6 +19,33 @@ export default function BookingPage() {
     const [loadError, setLoadError] = useState<string | null>(null)
     const [selectedDay, setSelectedDay] = useState<string | null>(null)
     const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null)
+    const [answers, setAnswers] = useState<Record<string, boolean>>({})
+    const [checking, setChecking] = useState(false)
+    const [checkError, setCheckError] = useState<string | null>(null)
+    const [eligibility, setEligibility] = useState<EligibilityResult | null>(null)
+    const [weight, setWeight] = useState('')
+    const ELIGIBILITY_QUESTIONS = [
+        {
+            id: 'recentTattooOrPiercing',
+            label: 'I got a tattoo or piercing in the last 4 months',
+        },
+        {
+            id: 'currentIllnessOrFever',
+            label: 'I currently have a fever, cold, or infection',
+        },
+        {
+            id: 'pregnantOrRecentChildbirth',
+            label: 'I am pregnant or gave birth in the last 6 months',
+        },
+        {
+            id: 'takingDisqualifyingMedication',
+            label: 'I am currently taking antibiotics or disqualifying medication',
+        },
+        {
+            id: 'surgeryInLastSixMonths',
+            label: 'I had surgery in the last 6 months',
+        },
+    ] as const
 
     const loadData = useCallback(
         async (silent = false) => {
@@ -76,6 +103,44 @@ export default function BookingPage() {
     const selectedSlot = daySlots.find((s) => s.id === selectedSlotId) ?? null
     function scrollByOffset(offset: number) {
         scrollContainerRef.current?.scrollBy({ left: offset, behavior: 'smooth' })
+    }
+    function buildQuestionnaire(): Questionnaire {
+        let weightKg: number | null = null
+
+        if (weight.trim() !== '') {
+            const num = Number(weight)
+            if (!Number.isNaN(num)) {
+                weightKg = num
+            }
+        }
+        return {
+            weightKg,
+            recentTattooOrPiercing: answers.recentTattooOrPiercing === true,
+            currentIllnessOrFever: answers.currentIllnessOrFever === true,
+            pregnantOrRecentChildbirth: answers.pregnantOrRecentChildbirth === true,
+            takingDisqualifyingMedication: answers.takingDisqualifyingMedication === true,
+            surgeryInLastSixMonths: answers.surgeryInLastSixMonths === true
+        }
+    }
+    async function handleCheckEligibility(e: React.FormEvent) {
+        e.preventDefault()
+        const numericWeight = Number(weight)
+        if (!weight || Number.isNaN(numericWeight) || numericWeight <= 0) {
+            setCheckError(t('donor.invalidWeight'))
+            return
+        }
+        try {
+            setChecking(true)
+            setCheckError(null)
+            const res = await api.appointments.check(buildQuestionnaire())
+            setEligibility(res)
+        } catch (err) {
+            const code = err instanceof ApiError ? err.code : 'NETWORK'
+            setCheckError(t(`errors.${code}`))
+            setEligibility(null)
+        } finally {
+            setChecking(false)
+        }
     }
     if (loading) {
         return (
@@ -196,7 +261,7 @@ export default function BookingPage() {
                                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5">
                                     {daySlots.map((slot) => (
                                         <Button key={slot.id} type="button" disabled={slot.full} onClick={() => setSelectedSlotId(slot.id)} version="secondary"
-                                            className={ selectedSlotId === slot.id ? 'flex flex-col items-center border border-brand-500! bg-brand-50! w-full' : 'flex flex-col items-center w-full'}>
+                                            className={selectedSlotId === slot.id ? 'flex flex-col items-center border border-brand-500! bg-brand-50! w-full' : 'flex flex-col items-center w-full'}>
                                             <span dir="ltr" className="font-bold text-slate-800">{formatTime(slot.startsAt)}</span>
                                             <span className="text-slate-400 text-xs">{t('donor.seatsLeft', { count: slot.remainingSeats })}</span>
                                         </Button>
@@ -205,11 +270,8 @@ export default function BookingPage() {
                             </div>
                         </>)}
                     </Card>
-                                    
 
-                    {/* nsliw ljamo3a onrta7o wi7an lah hhhhhhh
-                    
-                    
+
 
                     <Card version="default" className="p-6 mt-5 flex flex-col">
                         <div className="flex items-center gap-3">
@@ -218,38 +280,67 @@ export default function BookingPage() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                                 </svg>
                             </div>
-                            <span className="font-bold text-lg text-slate-900">Eligibility questionnaire</span>
+                            <span className="font-bold text-lg text-slate-900">{t('donor.questionnaireTitle')}</span>
                         </div>
 
                         <p className="text-sm text-slate-500 mt-1">
-                            Please answer honestly. These questions protect you and the person who will receive your blood.
+                           {t('donor.questionnaireIntro')}
                         </p>
 
-                        <form onSubmit={(e) => e.preventDefault()} className="flex flex-col mt-4">
-                            <Field id="eligibility-weight" label="Your weight (kg)">
-                                <input id="eligibility-weight" type="number" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="68" className={inputClass} />
+                        <form onSubmit={handleCheckEligibility} className="flex flex-col mt-4">
+                            <Field id="eligibility-weight" label={t('donor.weightLabel')}>
+                                <input id="eligibility-weight" type="number" value={weight} onChange={(e) => { setWeight(e.target.value); setEligibility(null) }} placeholder="68" className={inputClass} />
                             </Field>
 
                             <div className="flex flex-col gap-2.5 mt-5">
                                 {ELIGIBILITY_QUESTIONS.map((q) => (
                                     <label key={q.id} htmlFor={q.id} className="flex items-center gap-3 border border-slate-200 rounded-xl px-4 py-3.5 cursor-pointer hover:bg-slate-50 transition-colors">
-                                        <input id={q.id} type="checkbox" className="w-5 h-5 rounded text-brand-600 focus:ring-brand-500 accent-brand-600 border-slate-300" />
-                                        <span className="text-slate-800 text-sm font-medium">{q.label}</span>
+                                        <input id={q.id} type="checkbox" checked={answers[q.id] === true}
+                                            onChange={(e) => {
+                                                setAnswers((prev) => ({ ...prev, [q.id]: e.target.checked }))
+                                                setEligibility(null)
+                                            }} className="w-5 h-5 rounded text-brand-600 focus:ring-brand-500 accent-brand-600 border-slate-300" />
+                                        <span className="text-slate-800 text-sm font-medium">{t(`donor.questions.${q.id}`)}</span>
                                     </label>
                                 ))}
                             </div>
-
-                            <Button type="submit" version="secondary" className="mt-5 gap-2 text-slate-800">
+                            {
+                                checkError &&
+                                (<p className='text-sm text-brand-600 mt-4'>{checkError}</p>)
+                            }
+                            {
+                                eligibility && (
+                                    <div className={`mt-4 rounded-xl border p-4 text-sm ${eligibility.eligible
+                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                        : 'border-red-200 bg-red-50 text-brand-800'
+                                        }`}>
+                                        <p className="font-semibold">
+                                            {eligibility.eligible ? t('donor.eligibleYes') : t('donor.eligibleNo')}
+                                        </p>
+                                        {eligibility.failedRuleCodes.length > 0 && (
+                                            <ul className="list-disc list-inside mt-1.5 space-y-1">
+                                                {eligibility.failedRuleCodes.map((code) => (
+                                                    <li key={code}> {t(`donor.rules.${code}`, code)} </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </div>
+                                )
+                            }
+                            <Button type="submit" disabled={checking} version="secondary" className="mt-5 gap-2 text-slate-800">
                                 <svg className="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                 </svg>
-                                Check whether I can donate
+                                {checking ? t('common.loading') : t('donor.checkEligibility')}
                             </Button>
                         </form>
                     </Card>
+
+
+
                 </div>
 
-                <div className="w-full xl:w-80 shrink-0">
+                {/* <div className="w-full xl:w-80 shrink-0">
                     <Card version="default" className="p-5 flex flex-col">
                         <span className="font-bold text-lg text-slate-900">Summary</span>
 
@@ -271,8 +362,8 @@ export default function BookingPage() {
                         <Button version="primary" className="mt-6 w-full">
                             Confirm my appointment
                         </Button>
-                    </Card> */}
-                </div>
+                    </Card>
+                </div> */}
             </div>
         </>
     )

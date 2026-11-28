@@ -66,7 +66,6 @@
       "admin": "ADMINISTRATEUR"
     }
   },
-  
   "footer": {
     "tagline": "RedDrop — relier les donneurs de sang aux centres de transfusion du Maroc.",
     "legal": "Mentions légales",
@@ -284,7 +283,28 @@
     "twoFactorRequired": "Votre rôle vous donne accès aux données de santé des donneurs : la vérification en deux étapes est obligatoire. Activez-la pour continuer.",
     "myBadges": "Mes badges",
     "fakeCodeHint": "Données fictives : il n’y a pas de QR code à scanner. Le code est toujours 123456.",
-    "slotAlreadyUsed": "Vous avez déjà réservé puis annulé ce créneau. Veuillez en choisir un autre."
+    "slotAlreadyUsed": "Vous avez déjà réservé puis annulé ce créneau. Veuillez en choisir un autre.",
+    "questions": {
+      "recentTattooOrPiercing": "J'ai fait un tatouage ou un piercing au cours des 4 derniers mois",
+      "currentIllnessOrFever": "J'ai actuellement de la fièvre, un rhume ou une infection",
+      "pregnantOrRecentChildbirth": "Je suis enceinte ou j'ai accouché au cours des 6 derniers mois",
+      "takingDisqualifyingMedication": "Je prends actuellement des antibiotiques ou un médicament contre-indiqué",
+      "surgeryInLastSixMonths": "J'ai subi une intervention chirurgicale au cours des 6 derniers mois"
+    },
+    "questionnaireTitle": "Questionnaire d'éligibilité",
+    "questionnaireIntro": "Veuillez répondre honnêtement. Ces questions vous protègent ainsi que la personne qui recevra votre sang.",
+    "weightLabel": "Votre poids (kg)",
+    "checkEligibility": "Vérifier si je peux donner",
+    "eligibleYes": "Vous êtes éligible au don ! Vous pouvez maintenant confirmer votre rendez-vous.",
+    "eligibleNo": "Vous ne pouvez pas donner pour le moment pour la ou les raisons suivantes :",
+    "rules": {
+      "WEIGHT_TOO_LOW": "Votre poids doit être d'au moins 50 kg pour donner votre sang",
+      "RECENT_TATTOO_OR_PIERCING": "Tatouage ou piercing au cours des 4 derniers mois",
+      "CURRENT_ILLNESS_OR_FEVER": "Fièvre, rhume ou infection en cours",
+      "PREGNANCY_OR_RECENT_CHILDBIRTH": "Grossesse ou accouchement au cours des 6 derniers mois",
+      "DISQUALIFYING_MEDICATION": "Prise actuelle de médicaments contre-indiqués",
+      "RECENT_SURGERY": "Intervention chirurgicale au cours des 6 derniers mois"
+    }
   },
   "staff": {
     "boardTitle": "Aujourd'hui au centre {center}",
