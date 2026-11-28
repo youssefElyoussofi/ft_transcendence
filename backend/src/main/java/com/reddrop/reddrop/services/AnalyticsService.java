@@ -22,7 +22,7 @@ import java.util.UUID;
 public class AnalyticsService {
     private final AnalyticsRepository analyticsRepository;
     private final CenterService centerService;
-    private static final DateTimeFormatter FORMATER = DateTimeFormatter.ofPattern("YYYY-MM-DD HH-MM").withZone(ZoneId.of("Africa/Casablanca"));
+    private static final DateTimeFormatter FORMATER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneId.of("Africa/Casablanca"));
 
 
     private record Window(Instant from, Instant to) {}
