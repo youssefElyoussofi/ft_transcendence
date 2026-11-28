@@ -64,16 +64,16 @@ Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AN
 
 ### Key features
 
-| For donors | For centre staff | For administrators |
-|---|---|---|
-| Find centres by city | Daily board of expected donors, live | Create, edit and delete centres |
-| Eligibility questionnaire with clear reasons | **Confirm a donation** | Assign and remove staff |
-| Book, and cancel up to 2 h before the slot | Mark a donor absent (no-show) | Manage users and roles |
-| Past and upcoming appointments | Create slots one by one or generate them in bulk | Global analytics across all centres |
-| Badges and progress to the next one | Update the centre's blood stock | CSV export |
-| Live notification bell | Analytics for their own centre | |
-| Sign in with e-mail, Google or 42; optional 2FA | 2FA required | 2FA required |
-| English, French and Arabic (right-to-left) | | |
+| For donors                                      | For centre staff                                 | For administrators                  |
+| ----------------------------------------------- | ------------------------------------------------ | ----------------------------------- |
+| Find centres by city                            | Daily board of expected donors, live             | Create, edit and delete centres     |
+| Eligibility questionnaire with clear reasons    | **Confirm a donation**                     | Assign and remove staff             |
+| Book, and cancel up to 2 h before the slot      | Mark a donor absent (no-show)                    | Manage users and roles              |
+| Past and upcoming appointments                  | Create slots one by one or generate them in bulk | Global analytics across all centres |
+| Badges and progress to the next one             | Update the centre's blood stock                  | CSV export                          |
+| Live notification bell                          | Analytics for their own centre                   |                                     |
+| Sign in with e-mail, Google or 42; optional 2FA | 2FA required                                     | 2FA required                        |
+| English, French and Arabic (right-to-left)      |                                                  |                                     |
 
 ---
 
@@ -81,12 +81,12 @@ Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AN
 
 ### Prerequisites
 
-| Tool | Version | Why |
-|---|---|---|
-| [Docker Engine](https://docs.docker.com/engine/install/) or Docker Desktop | 24+ | runs the whole stack |
-| [Docker Compose v2](https://docs.docker.com/compose/install/) | 2.20+ | `docker compose` (with a space) |
-| [GNU Make](https://www.gnu.org/software/make/) | any | the project commands |
-| Free local ports | `80`, `443`, `5432`, `1025`, `8025` | nginx, PostgreSQL, MailHog |
+| Tool                                                                      | Version                                       | Why                               |
+| ------------------------------------------------------------------------- | --------------------------------------------- | --------------------------------- |
+| [Docker Engine](https://docs.docker.com/engine/install/) or Docker Desktop | 24+                                           | runs the whole stack              |
+| [Docker Compose v2](https://docs.docker.com/compose/install/)              | 2.20+                                         | `docker compose` (with a space) |
+| [GNU Make](https://www.gnu.org/software/make/)                             | any                                           | the project commands              |
+| Free local ports                                                          | `80`, `443`, `5432`, `1025`, `8025` | nginx, PostgreSQL, MailHog        |
 
 Nothing else is needed: the Java backend and the React frontend are built inside Docker.
 To work on the frontend outside Docker you also need **Node.js 22** (see [Developing the frontend](#developing-the-frontend)).
@@ -101,17 +101,17 @@ cp .env.example .env
 
 Then open `.env` and set at least:
 
-| Variable | What to put |
-|---|---|
-| `POSTGRES_PASSWORD` | any strong password (required) |
-| `JWT_SECRET` | a long random string, at least 32 bytes: `openssl rand -base64 48` (required) |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PORT` | keep the defaults (`reddrop`, `postgres`, `postgres`, `5432`) |
-| `ACCESS_TOKEN_EXPIRATION_MINUTES`, `REFRESH_TOKEN_EXPIRATION_DAYS` | session lifetimes (defaults `15` and `7`) |
-| `COOKIE_NAME`, `REFRESH_COOKIE_NAME`, `COOKIE_SECURE` | auth cookie names and the `Secure` flag (defaults `accessToken`, `refreshToken`, `true`) |
-| `MAX_AUTH_ATTEMPTS`, `AUTH_LOCK_MINUTES` | brute-force lock (defaults `5` failures → `15` minutes) |
-| `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS` | keep `https://localhost` and `https://localhost,http://localhost:4200` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional: only for "Continue with Google" |
-| `FT_CLIENT_ID`, `FT_CLIENT_SECRET` | optional: only for "Continue with 42" |
+| Variable                                                                 | What to put                                                                                      |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `POSTGRES_PASSWORD`                                                    | any strong password (required)                                                                   |
+| `JWT_SECRET`                                                           | a long random string, at least 32 bytes: `openssl rand -base64 48` (required)                  |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PORT` | keep the defaults (`reddrop`, `postgres`, `postgres`, `5432`)                            |
+| `ACCESS_TOKEN_EXPIRATION_MINUTES`, `REFRESH_TOKEN_EXPIRATION_DAYS`   | session lifetimes (defaults `15` and `7`)                                                    |
+| `COOKIE_NAME`, `REFRESH_COOKIE_NAME`, `COOKIE_SECURE`              | auth cookie names and the `Secure` flag (defaults `accessToken`, `refreshToken`, `true`) |
+| `MAX_AUTH_ATTEMPTS`, `AUTH_LOCK_MINUTES`                             | brute-force lock (defaults `5` failures → `15` minutes)                                     |
+| `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`                          | keep `https://localhost` and `https://localhost,http://localhost:4200`                       |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                           | optional: only for "Continue with Google"                                                        |
+| `FT_CLIENT_ID`, `FT_CLIENT_SECRET`                                   | optional: only for "Continue with 42"                                                            |
 
 **OAuth credentials (optional).** E-mail sign-in works without them.
 
@@ -130,12 +130,12 @@ Then open `.env` and set at least:
    The first build takes a few minutes: it compiles the backend with Maven, builds the frontend with Vite, and generates a self-signed HTTPS certificate. Four containers start: **nginx** (frontend + reverse proxy), **backend** (Spring Boot), **postgres** and **mailhog**. The database schema is created automatically by Flyway migrations.
 3. Open the application:
 
-   | Service | URL |
-   |---|---|
-   | Web app | <https://localhost> |
-   | REST API | <https://localhost/api/v1/> |
-   | API documentation (Swagger UI) | <https://localhost/swagger-ui.html> |
-   | MailHog (development mail catcher) | <http://localhost:8025> |
+   | Service                            | URL                                                                   |
+   | ---------------------------------- | --------------------------------------------------------------------- |
+   | Web app                            | [https://localhost](https://localhost)                                 |
+   | REST API                           | [https://localhost/api/v1/](https://localhost/api/v1/)                 |
+   | API documentation (Swagger UI)     | [https://localhost/swagger-ui.html](https://localhost/swagger-ui.html) |
+   | MailHog (development mail catcher) | [http://localhost:8025](http://localhost:8025)                         |
 
    The certificate is self-signed, so your browser asks you to accept it the first time.
 4. Stop the services:
@@ -148,17 +148,17 @@ Then open `.env` and set at least:
 
 ### Make commands
 
-| Command | Description |
-|---|---|
+| Command                | Description                                                      |
+| ---------------------- | ---------------------------------------------------------------- |
 | `make` / `make up` | Build the images from the current source and start every service |
-| `make down` | Stop and remove the containers (data is kept) |
-| `make stop` | Stop the containers without removing them |
-| `make logs` | Follow the logs of every service |
-| `make ps` | Show the running containers |
-| `make db` | Start only PostgreSQL and wait until it is healthy |
-| `make psql` | Open a `psql` shell inside the database container |
-| `make fclean` | Stop everything and delete the database volume |
-| `make re` | `fclean` then `up` |
+| `make down`          | Stop and remove the containers (data is kept)                    |
+| `make stop`          | Stop the containers without removing them                        |
+| `make logs`          | Follow the logs of every service                                 |
+| `make ps`            | Show the running containers                                      |
+| `make db`            | Start only PostgreSQL and wait until it is healthy               |
+| `make psql`          | Open a `psql` shell inside the database container              |
+| `make fclean`        | Stop everything and delete the database volume                   |
+| `make re`            | `fclean` then `up`                                           |
 
 ### Developing the frontend
 
@@ -209,7 +209,7 @@ The Vite dev server (port `4200`, allowed by the backend's CORS settings) proxie
 
 ### AI usage
 
-We used **Claude (Anthropic)** during the project, mainly as a learning and support tool:
+We used **ai** during the project, mainly as a learning and support tool:
 
 - **Explanations.** Understanding unfamiliar concepts before and while implementing them: the OAuth 2.0 / OpenID Connect handshake (state, PKCE, callbacks), TOTP and backup codes, JWT and cookie security, the Spring Security filter chain, STOMP over WebSockets, React hooks, and right-to-left layouts.
 - **Testing.** Preparing test scenarios and test data, exercising the API end to end (booking, cancelling, validating, realtime updates), and helping to track down the cause of bugs we found.
@@ -222,12 +222,12 @@ Every part of the project was reviewed, run and tested by the team, and each mem
 
 ## Team Information
 
-| Login | Role(s) | Responsibilities |
-|---|---|---|
-| **yoel-you** | Project Manager (Scrum Master), Developer | Organises meetings and planning, tracks progress and deadlines, removes blockers, and keeps the team's Git workflow (`CONTRIBUTING.md`). Develops the scheduling and booking backend: slots, appointments, eligibility, badges. |
-| **nchagour** | Technical Lead, Developer | Leads the technical direction and the frontend architecture: routing, role guards, shared components and layouts. Designed the first database migration and built the user interface of every page. Reviews critical changes. |
-| **klamachi** | Product Owner, Developer | Defines the product vision and priorities, maintains the backlog, validates completed work. Develops the centres and administration backend, blood stock, analytics and CSV export, the notification system and the WebSocket broker. |
-| **makarkao** | Product Owner, Developer | Defines the product vision and priorities with klamachi, validates completed work and communicates with evaluators and peers. Develops authentication and security (JWT, OAuth, 2FA), the Docker / nginx / HTTPS infrastructure and Swagger, and connects the frontend to the backend (API client, realtime, i18n). |
+| Login              | Role(s)                                   | Responsibilities                                                                                                                                                                                                                                                                                                    |
+| ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **yoel-you** | Project Manager (Scrum Master), Developer | Organises meetings and planning, tracks progress and deadlines, removes blockers, and keeps the team's Git workflow (`CONTRIBUTING.md`). Develops the scheduling and booking backend: slots, appointments, eligibility, badges.                                                                                   |
+| **nchagour** | Technical Lead, Developer                 | Leads the technical direction and the frontend architecture: routing, role guards, shared components and layouts. Designed the first database migration and built the user interface of every page. Reviews critical changes.                                                                                       |
+| **klamachi** | Product Owner, Developer                  | Defines the product vision and priorities, maintains the backlog, validates completed work. Develops the centres and administration backend, blood stock, analytics and CSV export, the notification system and the WebSocket broker.                                                                               |
+| **makarkao** | Product Owner, Developer                  | Defines the product vision and priorities with klamachi, validates completed work and communicates with evaluators and peers. Develops authentication and security (JWT, OAuth, 2FA), the Docker / nginx / HTTPS infrastructure and Swagger, and connects the frontend to the backend (API client, realtime, i18n). |
 
 ---
 
@@ -403,17 +403,17 @@ erDiagram
 
 ### Tables and key rules
 
-| Table | Purpose | Key constraints |
-|---|---|---|
-| `users` | Every person: donors, centre staff and administrators | unique e-mail (case-insensitive index); role and blood type limited by `CHECK` |
-| `accounts` | Google / 42 accounts linked to a user | unique `(provider, provider_account_id)`; deleted with the user |
-| `transfusion_centers` | The centres | None |
-| `center_staff` | Which staff member works at which centre | a user can be assigned to **one** centre only |
-| `blood_stock` | Units per blood type for each centre | unique `(center_id, blood_type)`; quantity never negative |
-| `slots` | Time slots a centre opens for donations | unique `(center_id, starts_at)`; `ends_at > starts_at`; `booked_count <= capacity` |
-| `appointments` | A donor's booking of a slot | status `PENDING_WAITING_FOR_DONOR`, `COMPLETED_AND_VALIDATED`, `CANCELLED_BY_DONOR` or `DONOR_DID_NOT_SHOW_UP`; **one pending appointment per donor** (partial unique index); the slot must belong to the same centre (composite foreign key); a slot with appointments can't be deleted (`ON DELETE RESTRICT`) |
-| `system_notifications` | The notification bell | 8 categories (booked, cancelled, no-show, validated, cooldown ended, badge unlocked, staff assigned, centre updated); indexed by user and date |
-| `gamification_badges` / `user_badges` | Badge definitions and the badges each donor unlocked | a badge is unlocked once per user |
+| Table                                     | Purpose                                               | Key constraints                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`                                 | Every person: donors, centre staff and administrators | unique e-mail (case-insensitive index); role and blood type limited by `CHECK`                                                                                                                                                                                                                                                |
+| `accounts`                              | Google / 42 accounts linked to a user                 | unique `(provider, provider_account_id)`; deleted with the user                                                                                                                                                                                                                                                               |
+| `transfusion_centers`                   | The centres                                           | None                                                                                                                                                                                                                                                                                                                            |
+| `center_staff`                          | Which staff member works at which centre              | a user can be assigned to **one** centre only                                                                                                                                                                                                                                                                             |
+| `blood_stock`                           | Units per blood type for each centre                  | unique `(center_id, blood_type)`; quantity never negative                                                                                                                                                                                                                                                                     |
+| `slots`                                 | Time slots a centre opens for donations               | unique `(center_id, starts_at)`; `ends_at > starts_at`; `booked_count <= capacity`                                                                                                                                                                                                                                        |
+| `appointments`                          | A donor's booking of a slot                           | status `PENDING_WAITING_FOR_DONOR`, `COMPLETED_AND_VALIDATED`, `CANCELLED_BY_DONOR` or `DONOR_DID_NOT_SHOW_UP`; **one pending appointment per donor** (partial unique index); the slot must belong to the same centre (composite foreign key); a slot with appointments can't be deleted (`ON DELETE RESTRICT`) |
+| `system_notifications`                  | The notification bell                                 | 8 categories (booked, cancelled, no-show, validated, cooldown ended, badge unlocked, staff assigned, centre updated); indexed by user and date                                                                                                                                                                                  |
+| `gamification_badges` / `user_badges` | Badge definitions and the badges each donor unlocked  | a badge is unlocked once per user                                                                                                                                                                                                                                                                                               |
 
 ---
 
@@ -421,61 +421,61 @@ erDiagram
 
 ### Authentication and accounts
 
-| Feature | Description | Team member(s) |
-|---|---|---|
-| E-mail sign-up | Creates a donor account; the password is stored as a BCrypt hash; the role is always `DONOR_USER` | makarkao, nchagour |
-| Sign-in and sessions | Issues a 15-minute access token and a 7-day refresh token in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; the frontend refreshes the session silently | makarkao |
-| Brute-force protection | 5 failed attempts lock sign-in (per e-mail) or the 2FA step (per user) for 15 minutes; nginx also rate-limits the auth endpoints | makarkao |
-| Continue with Google / 42 | OAuth 2.0 sign-in; Google through OpenID Connect; a provider account is linked to an existing user when the verified e-mail matches | makarkao |
-| OAuth profile completion | New OAuth users complete the date of birth, city and blood type that providers don't give | makarkao, nchagour |
+| Feature                   | Description                                                                                                                                                               | Team member(s)     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| E-mail sign-up            | Creates a donor account; the password is stored as a BCrypt hash; the role is always `DONOR_USER`                                                                       | makarkao, nchagour |
+| Sign-in and sessions      | Issues a 15-minute access token and a 7-day refresh token in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; the frontend refreshes the session silently              | makarkao           |
+| Brute-force protection    | 5 failed attempts lock sign-in (per e-mail) or the 2FA step (per user) for 15 minutes; nginx also rate-limits the auth endpoints                                          | makarkao           |
+| Continue with Google / 42 | OAuth 2.0 sign-in; Google through OpenID Connect; a provider account is linked to an existing user when the verified e-mail matches                                       | makarkao           |
+| OAuth profile completion  | New OAuth users complete the date of birth, city and blood type that providers don't give                                                                                 | makarkao, nchagour |
 | Two-factor authentication | TOTP with a QR code and 10 single-use backup codes; enable / disable from the profile; **required for staff and admins**, who can reach nothing else until it is on | makarkao, nchagour |
-| Profile | Personal details, password change, preferred language | makarkao, nchagour |
-| Sign-out | Expires both cookies | makarkao |
+| Profile                   | Personal details, password change, preferred language                                                                                                                     | makarkao, nchagour |
+| Sign-out                  | Expires both cookies                                                                                                                                                      | makarkao           |
 
 ### Donor
 
-| Feature | Description | Team member(s) |
-|---|---|---|
-| Dashboard | Eligibility status, countdown to the next allowed donation, next appointment, badge progress | nchagour, yoel-you |
-| Centre search | Search centres by city, with the list of cities | klamachi, nchagour |
+| Feature           | Description                                                                                                                                             | Team member(s)     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Dashboard         | Eligibility status, countdown to the next allowed donation, next appointment, badge progress                                                            | nchagour, yoel-you |
+| Centre search     | Search centres by city, with the list of cities                                                                                                         | klamachi, nchagour |
 | Eligibility check | Questionnaire (weight, medication, illness, pregnancy, surgery, tattoo) plus age and the 90-day cooldown; every failed rule is reported with its reason | yoel-you, nchagour |
-| Booking | Books a seat in a slot; the slot row is locked so capacity is never exceeded; one pending appointment per donor | yoel-you, nchagour |
-| Cancellation | Cancels a pending appointment and returns the seat in the same transaction | yoel-you, nchagour |
-| My appointments | Upcoming and past appointments with their status | yoel-you, nchagour |
-| Badges | All badges, locked and unlocked, and progress to the next one | yoel-you, nchagour |
+| Booking           | Books a seat in a slot; the slot row is locked so capacity is never exceeded; one pending appointment per donor                                         | yoel-you, nchagour |
+| Cancellation      | Cancels a pending appointment and returns the seat in the same transaction                                                                              | yoel-you, nchagour |
+| My appointments   | Upcoming and past appointments with their status                                                                                                        | yoel-you, nchagour |
+| Badges            | All badges, locked and unlocked, and progress to the next one                                                                                           | yoel-you, nchagour |
 
 ### Centre staff
 
-| Feature | Description | Team member(s) |
-|---|---|---|
-| Daily board | The day's expected donors, updated live | yoel-you, nchagour, makarkao |
-| Confirm a donation | Validates the appointment, updates the donor's history and next eligible date, unlocks badges and notifies the donor | yoel-you, nchagour, makarkao |
-| Mark a no-show | Closes a past pending appointment as "did not show up" | yoel-you, nchagour, makarkao |
-| Slot management | Create one slot, generate slots for a range of days (existing ones skipped, past and > 30 days refused), delete free slots; changes pushed live | yoel-you, nchagour, makarkao |
-| Blood stock | View and update units per blood type | klamachi, nchagour, makarkao |
-| Centre analytics | The analytics dashboard scoped to their own centre | klamachi, nchagour |
+| Feature            | Description                                                                                                                                     | Team member(s)               |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Daily board        | The day's expected donors, updated live                                                                                                         | yoel-you, nchagour, makarkao |
+| Confirm a donation | Validates the appointment, updates the donor's history and next eligible date, unlocks badges and notifies the donor                            | yoel-you, nchagour, makarkao |
+| Mark a no-show     | Closes a past pending appointment as "did not show up"                                                                                          | yoel-you, nchagour, makarkao |
+| Slot management    | Create one slot, generate slots for a range of days (existing ones skipped, past and > 30 days refused), delete free slots; changes pushed live | yoel-you, nchagour, makarkao |
+| Blood stock        | View and update units per blood type                                                                                                            | klamachi, nchagour, makarkao |
+| Centre analytics   | The analytics dashboard scoped to their own centre                                                                                              | klamachi, nchagour           |
 
 ### Administrator
 
-| Feature | Description | Team member(s) |
-|---|---|---|
-| User management | List and search users, create, edit (including role) and delete | klamachi, nchagour |
-| Centre management | Create, edit and delete centres | klamachi, nchagour |
-| Staff assignment | Assign a staff member to a centre or remove them; staff only see and manage their own centre | klamachi, nchagour |
-| Global analytics | Donations, appointments and stock across all centres, filterable by centre and dates, with charts | klamachi, nchagour |
-| CSV export | Exports appointments for a period | klamachi |
+| Feature           | Description                                                                                       | Team member(s)     |
+| ----------------- | ------------------------------------------------------------------------------------------------- | ------------------ |
+| User management   | List and search users, create, edit (including role) and delete                                   | klamachi, nchagour |
+| Centre management | Create, edit and delete centres                                                                   | klamachi, nchagour |
+| Staff assignment  | Assign a staff member to a centre or remove them; staff only see and manage their own centre      | klamachi, nchagour |
+| Global analytics  | Donations, appointments and stock across all centres, filterable by centre and dates, with charts | klamachi, nchagour |
+| CSV export        | Exports appointments for a period                                                                 | klamachi           |
 
 ### Cross-cutting
 
-| Feature | Description | Team member(s) |
-|---|---|---|
-| Notifications | Stored for every important event; bell with unread count, mark one or all as read; pushed live to the user | klamachi, makarkao |
-| Realtime updates | Slots, staff board, analytics and notifications over STOMP; events are sent only after the database transaction commits | klamachi, yoel-you, makarkao |
-| Three languages + RTL | English, French and Arabic, switchable at any time and saved on the account; Arabic mirrors the whole layout | makarkao, nchagour |
-| Public pages | Home page, Privacy Policy and Terms of Service, 404 page | nchagour, makarkao |
-| Responsive UI | Works on desktop, tablet and phone | nchagour |
-| API documentation | Swagger UI generated from the code | makarkao |
-| HTTPS and deployment | One-command Docker setup behind nginx with HTTPS | makarkao |
+| Feature               | Description                                                                                                             | Team member(s)               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Notifications         | Stored for every important event; bell with unread count, mark one or all as read; pushed live to the user              | klamachi, makarkao           |
+| Realtime updates      | Slots, staff board, analytics and notifications over STOMP; events are sent only after the database transaction commits | klamachi, yoel-you, makarkao |
+| Three languages + RTL | English, French and Arabic, switchable at any time and saved on the account; Arabic mirrors the whole layout            | makarkao, nchagour           |
+| Public pages          | Home page, Privacy Policy and Terms of Service, 404 page                                                                | nchagour, makarkao           |
+| Responsive UI         | Works on desktop, tablet and phone                                                                                      | nchagour                     |
+| API documentation     | Swagger UI generated from the code                                                                                      | makarkao                     |
+| HTTPS and deployment  | One-command Docker setup behind nginx with HTTPS                                                                        | makarkao                     |
 
 ---
 
@@ -483,20 +483,20 @@ erDiagram
 
 Major module = 2 points, Minor module = 1 point.
 
-| # | Module | Type | Pts | Why we chose it | How it was implemented | Team member(s) |
-|---|---|---|---:|---|---|---|
-| 1 | Use a framework for both the frontend and the backend | Major | 2 | A real product with three user roles needs structure on both sides | **Spring Boot** backend (controllers, services, repositories, entities) and **React** frontend (pages, shared components, hooks, typed API layer) | all |
-| 2 | Real-time features using WebSockets | Major | 2 | Seats, the staff board and notifications change constantly; donors and staff must see it without refreshing | STOMP over SockJS; the handshake is authenticated by the same JWT cookie as the API; topics per centre (`/topic/centers/{id}/slots`, `…/appointments`, `…/analytics`) and a private queue per user; a subscription guard checks every subscription and clients cannot publish; events are published after commit | klamachi, yoel-you, makarkao |
-| 3 | Advanced permissions system | Major | 2 | Donors, staff and admins must see and do very different things, and health data must stay protected | Three roles; `@PreAuthorize` on every protected endpoint; staff limited to their own centre on the server side; admins change roles; frontend route guards and role-based navigation; staff/admin blocked until 2FA is enabled | makarkao, klamachi, nchagour |
-| 4 | Organization system | Major | 2 | Transfusion centres are organisations with members (staff) who manage their own resources | Admins create centres and assign staff; staff manage their centre's slots, stock and appointments; donors browse centres | klamachi, yoel-you, nchagour |
-| 5 | Advanced analytics dashboard with data visualization | Major | 2 | Centres and admins need to follow donations, attendance and stock to plan | One dashboard endpoint whose scope is decided by the server (own centre for staff, all or one centre for admins), date filters, charts with Recharts, live refresh, CSV export | klamachi, nchagour |
-| 6 | Use an ORM for the database | Minor | 1 | Mapping a 10-table relational model by hand would be slow and error-prone | Spring Data JPA / Hibernate entities and repositories; schema versioned with Flyway | yoel-you, klamachi, nchagour |
-| 7 | A complete notification system | Minor | 1 | Donors must know when a booking, cancellation, validation or badge happens | A persisted notification for each event (8 categories), bell with unread count, mark as read, live push to the user's private queue | klamachi |
-| 8 | Remote authentication with OAuth 2.0 | Minor | 1 | Faster sign-up; 42 students and Google users don't need another password | Spring `oauth2Login` with Google (OpenID Connect) and 42 (OAuth 2.0), state and PKCE; our success handler links accounts by verified e-mail or starts a short profile-completion step | makarkao |
-| 9 | Complete 2FA system | Minor | 1 | Staff and admins see donors' personal and health data | TOTP (RFC 6238) with a QR code, 10 BCrypt-hashed single-use backup codes, enable only after a first valid code; required at sign-in (password, Google or 42); mandatory for staff and admins | makarkao |
-| 10 | Support for multiple languages | Minor | 1 | Morocco's users read Arabic, French and English | i18next with three translation files (`en`, `fr`, `ar`) holding the same keys, a language switcher, the choice saved on the account; API error codes translated too | makarkao, nchagour |
-| 11 | Right-to-left (RTL) language support | Minor | 1 | Arabic must read naturally, not just be translated | The document `dir` follows the language and the layout uses logical properties (`start` / `end`, `ms-*` / `me-*`), so menus, tables and icons mirror | makarkao, nchagour |
-| 12 | A gamification system | Minor | 1 | Regular donors are what centres need most; rewards encourage them to come back | Badges unlocked by the number of validated donations, awarded in the validation transaction, with a showcase and a progress bar | yoel-you, nchagour |
+| #  | Module                                                | Type  | Pts | Why we chose it                                                                                             | How it was implemented                                                                                                                                                                                                                                                                                                   | Team member(s)               |
+| -- | ----------------------------------------------------- | ----- | --: | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| 1  | Use a framework for both the frontend and the backend | Major |   2 | A real product with three user roles needs structure on both sides                                          | **Spring Boot** backend (controllers, services, repositories, entities) and **React** frontend (pages, shared components, hooks, typed API layer)                                                                                                                                                            | all                          |
+| 2  | Real-time features using WebSockets                   | Major |   2 | Seats, the staff board and notifications change constantly; donors and staff must see it without refreshing | STOMP over SockJS; the handshake is authenticated by the same JWT cookie as the API; topics per centre (`/topic/centers/{id}/slots`, `…/appointments`, `…/analytics`) and a private queue per user; a subscription guard checks every subscription and clients cannot publish; events are published after commit | klamachi, yoel-you, makarkao |
+| 3  | Advanced permissions system                           | Major |   2 | Donors, staff and admins must see and do very different things, and health data must stay protected         | Three roles; `@PreAuthorize` on every protected endpoint; staff limited to their own centre on the server side; admins change roles; frontend route guards and role-based navigation; staff/admin blocked until 2FA is enabled                                                                                         | makarkao, klamachi, nchagour |
+| 4  | Organization system                                   | Major |   2 | Transfusion centres are organisations with members (staff) who manage their own resources                   | Admins create centres and assign staff; staff manage their centre's slots, stock and appointments; donors browse centres                                                                                                                                                                                                 | klamachi, yoel-you, nchagour |
+| 5  | Advanced analytics dashboard with data visualization  | Major |   2 | Centres and admins need to follow donations, attendance and stock to plan                                   | One dashboard endpoint whose scope is decided by the server (own centre for staff, all or one centre for admins), date filters, charts with Recharts, live refresh, CSV export                                                                                                                                           | klamachi, nchagour           |
+| 6  | Use an ORM for the database                           | Minor |   1 | Mapping a 10-table relational model by hand would be slow and error-prone                                   | Spring Data JPA / Hibernate entities and repositories; schema versioned with Flyway                                                                                                                                                                                                                                      | yoel-you, klamachi, nchagour |
+| 7  | A complete notification system                        | Minor |   1 | Donors must know when a booking, cancellation, validation or badge happens                                  | A persisted notification for each event (8 categories), bell with unread count, mark as read, live push to the user's private queue                                                                                                                                                                                      | klamachi                     |
+| 8  | Remote authentication with OAuth 2.0                  | Minor |   1 | Faster sign-up; 42 students and Google users don't need another password                                    | Spring `oauth2Login` with Google (OpenID Connect) and 42 (OAuth 2.0), state and PKCE; our success handler links accounts by verified e-mail or starts a short profile-completion step                                                                                                                                  | makarkao                     |
+| 9  | Complete 2FA system                                   | Minor |   1 | Staff and admins see donors' personal and health data                                                       | TOTP (RFC 6238) with a QR code, 10 BCrypt-hashed single-use backup codes, enable only after a first valid code; required at sign-in (password, Google or 42); mandatory for staff and admins                                                                                                                             | makarkao                     |
+| 10 | Support for multiple languages                        | Minor |   1 | Morocco's users read Arabic, French and English                                                             | i18next with three translation files (`en`, `fr`, `ar`) holding the same keys, a language switcher, the choice saved on the account; API error codes translated too                                                                                                                                                | makarkao, nchagour           |
+| 11 | Right-to-left (RTL) language support                  | Minor |   1 | Arabic must read naturally, not just be translated                                                          | The document `dir` follows the language and the layout uses logical properties (`start` / `end`, `ms-*` / `me-*`), so menus, tables and icons mirror                                                                                                                                                           | makarkao, nchagour           |
+| 12 | A gamification system                                 | Minor |   1 | Regular donors are what centres need most; rewards encourage them to come back                              | Badges unlocked by the number of validated donations, awarded in the validation transaction, with a showcase and a progress bar                                                                                                                                                                                          | yoel-you, nchagour           |
 
 ### Total points
 
@@ -511,6 +511,7 @@ Major module = 2 points, Minor module = 1 point.
 ### yoel-you: Scheduling, booking and gamification backend (PM, Developer)
 
 **Contributions**
+
 - Initialised the Spring Boot application, the core JPA entities, repositories and services, and the team's `CONTRIBUTING.md` workflow.
 - Implemented the **eligibility rule engine** and its check endpoint (answers `422` with every failed rule).
 - Implemented **slots**: create, generate for a range of days, list for donors and for staff, delete, with live events after each change.
@@ -519,6 +520,7 @@ Major module = 2 points, Minor module = 1 point.
 - Organised meetings, planning and progress tracking as PM.
 
 **Challenges**
+
 1. **Two donors booking the last seat at the same time.** *Solution:* the booking reads the slot with a pessimistic write lock, checks capacity, then takes the seat in the same transaction; the database also enforces `booked_count <= capacity`.
 2. **Generating many slots without duplicates.** *Solution:* slots are generated in one request for a range of days, existing ones are skipped, and dates in the past or more than 30 days ahead are refused.
 3. **Pending appointments whose time has passed.** *Solution:* staff can list them and close them as no-shows, so the donor can book again.
@@ -526,12 +528,14 @@ Major module = 2 points, Minor module = 1 point.
 ### nchagour: User interface and frontend architecture (Tech Lead, Developer)
 
 **Contributions**
+
 - Wrote the first Flyway migration of the database schema.
 - Set up the frontend project and built the UI of **every page**: home, sign-in / sign-up, 2FA, donor dashboard, centres, booking, appointments, badges, profile, staff board, slots, stock, analytics, admin users and centres, privacy policy.
 - Built the shared component library (buttons, cards, dropdowns, tables, modals, forms, confirmation dialogs) and the authenticated layout (navbar, sidebar).
 - Migrated routing to `createBrowserRouter` with **role-based guards**, and wired the donor pages (dashboard, centres, badges, appointments) to the API and i18n.
 
 **Challenges**
+
 1. **Keeping many pages consistent.** *Solution:* the pages were refactored onto one set of base components and layouts, so styles and behaviour are defined once.
 2. **Responsive layouts for data-heavy pages** (boards, tables, dashboards). *Solution:* mobile-first layouts with flex/grid; tables and side panels adapt or collapse on small screens.
 3. **Showing each role only its own pages.** *Solution:* role guards on the routes and a sidebar built from the user's role.
@@ -539,6 +543,7 @@ Major module = 2 points, Minor module = 1 point.
 ### klamachi: Centres, administration, analytics and notifications backend (PO, Developer)
 
 **Contributions**
+
 - Implemented **centres**: CRUD, search by city and the list of cities.
 - Implemented **administration of users**: list with search, create, update, delete.
 - Implemented **staff assignment** and **centre scoping**, so staff only reach their own centre.
@@ -547,6 +552,7 @@ Major module = 2 points, Minor module = 1 point.
 - Defined product priorities and validated features as PO.
 
 **Challenges**
+
 1. **Live events sent for changes that were then rolled back.** *Solution:* events are published only after the transaction commits, so clients never see data that doesn't exist.
 2. **Keeping staff inside their own centre.** *Solution:* the server resolves the staff member's centre from their account instead of trusting the request, for the API and for WebSocket subscriptions.
 3. **One analytics endpoint for two audiences.** *Solution:* the scope (one centre or all) is decided on the server from the user's role, so staff cannot widen it.
@@ -554,6 +560,7 @@ Major module = 2 points, Minor module = 1 point.
 ### makarkao: Authentication, security, infrastructure and frontend wiring (PO, Developer)
 
 **Contributions**
+
 - Built the **authentication from scratch**: register / login with a brute-force lock, JWT access and refresh tokens in secure cookies, the custom JWT filter and the `SecurityFilterChain` (default-deny, JSON 401/403), session and profile endpoints.
 - Implemented **OAuth 2.0** with Google and 42: provider configuration, account linking, the profile-completion step for new users.
 - Implemented **2FA**: TOTP setup with QR code and backup codes, enable, verify, disable, and the mandatory enrollment for staff and admins.
@@ -562,6 +569,7 @@ Major module = 2 points, Minor module = 1 point.
 - Defined product priorities and validated features as PO.
 
 **Challenges**
+
 1. **OAuth and a "stateless" API.** Spring needs to remember the `state` and PKCE values between the redirect to Google/42 and the callback, which creates a `JSESSIONID` even in a stateless app. *Solution:* we kept that short-lived session for the handshake only, and after the callback the app uses only its own JWT cookies; the flow always starts and ends on the same HTTPS origin behind nginx.
 2. **Signing out every device and expiring sessions.** A `token_version` column was first used to revoke tokens. *Solution:* replaced by a short access token and a refresh token restricted to `/api/v1/auth`, which keeps the API stateless while limiting the life of a stolen token.
 3. **Live notifications not reaching the right user.** *Solution:* the security principal is named by the user id, so `convertAndSendToUser` matches the WebSocket session opened by that user.
@@ -572,7 +580,8 @@ Major module = 2 points, Minor module = 1 point.
 ## Project structure
 
 ```text
-.
+
+
 ├── backend/                          # Spring Boot application (Java 21, Maven)
 │   └── src/main/
 │       ├── java/com/reddrop/reddrop/
