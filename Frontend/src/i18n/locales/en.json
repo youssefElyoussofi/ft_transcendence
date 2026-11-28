@@ -66,7 +66,6 @@
       "admin": "ADMINISTRATOR"
     }
   },
-    
   "footer": {
     "tagline": "RedDrop — connecting blood donors with transfusion centers across Morocco.",
     "legal": "Legal",
@@ -284,7 +283,28 @@
     "twoFactorRequired": "Your role gives you access to donors' health data, so two-step verification is required. Turn it on to continue.",
     "myBadges": "My badges",
     "fakeCodeHint": "Fake data: there is no QR code to scan. The code is always 123456.",
-    "slotAlreadyUsed": "You booked this time before and cancelled it. Please pick another slot."
+    "slotAlreadyUsed": "You booked this time before and cancelled it. Please pick another slot.",
+    "questions": {
+      "recentTattooOrPiercing": "I got a tattoo or piercing in the last 4 months",
+      "currentIllnessOrFever": "I currently have a fever, cold, or infection",
+      "pregnantOrRecentChildbirth": "I am pregnant or gave birth in the last 6 months",
+      "takingDisqualifyingMedication": "I am currently taking antibiotics or disqualifying medication",
+      "surgeryInLastSixMonths": "I had surgery in the last 6 months"
+    },
+    "questionnaireTitle": "Eligibility questionnaire",
+    "questionnaireIntro": "Please answer honestly. These questions protect you and the person who will receive your blood.",
+    "weightLabel": "Your weight (kg)",
+    "checkEligibility": "Check whether I can donate",
+    "eligibleYes": "You are eligible to donate! You can now confirm your appointment.",
+    "eligibleNo": "You cannot donate right now for the following reason(s):",
+    "rules": {
+      "WEIGHT_TOO_LOW": "Your weight must be at least 50 kg to donate blood",
+      "RECENT_TATTOO_OR_PIERCING": "Tattoo or piercing in the last 4 months",
+      "CURRENT_ILLNESS_OR_FEVER": "Current fever, cold, or infection",
+      "PREGNANCY_OR_RECENT_CHILDBIRTH": "Pregnancy or childbirth in the last 6 months",
+      "DISQUALIFYING_MEDICATION": "Currently taking disqualifying medication",
+      "RECENT_SURGERY": "Surgery in the last 6 months"
+    }
   },
   "staff": {
     "boardTitle": "Today at {center}",
