@@ -8,26 +8,25 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 
-@Setter
-@Getter
 @Entity
 @Table(name = "gamification_badges")
+@Getter
+@Setter
 public class GamificationBadge {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "badge_display_name")
-    private String badgeDisplayName;
+    @Column(name = "display_name")
+    private String displayName;
 
-    @Column(name = "badge_image_web_link")
-    private String badgeImageWebLink;
+    @Column(name = "image_key")
+    private String imageKey;
 
-    @Column(name = "donations_required_to_unlock_badge")
-    private int donationsRequiredToUnlockBadge;
+    @Column(name = "required_donations")
+    private int requiredDonations;
 }

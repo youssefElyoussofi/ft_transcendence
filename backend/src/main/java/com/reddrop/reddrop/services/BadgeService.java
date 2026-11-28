@@ -27,7 +27,7 @@ public class BadgeService {
     @Transactional
     public List<BadgeResponse> awardsNewlyUnlocked(User donor){
         List<GamificationBadge> unlockedBadges = gamificationBadgeRepository.
-                findByDonationsRequiredToUnlockBadgeLessThanEqual(donor.getDonationsCount());
+                findByRequiredDonationsLessThanEqual(donor.getDonationsCount());
         List<BadgeResponse> awardsBadges = new ArrayList<>();
         Instant now = Instant.now();
         for (GamificationBadge badge : unlockedBadges){
@@ -39,7 +39,7 @@ public class BadgeService {
             unlocked.setUnlockedAt(now);
             userBadgeRepository.save(unlocked);
             notificationService.notify(donor, NotificationCategory.BADGE_UNLOCKED,
-                    "notification.BADGE_UNLOCKED", badge.getBadgeDisplayName());
+                    "notification.BADGE_UNLOCKED", badge.getDisplayName());
             awardsBadges.add(BadgeResponse.unlocked(badge,unlocked.getUnlockedAt()));
         }
         return awardsBadges;
@@ -52,7 +52,7 @@ public class BadgeService {
         for (UserBadge userbadge : userBadges){
             unlockedAtBadges.put(userbadge.getBadge().getId(),userbadge.getUnlockedAt());
         }
-        List<GamificationBadge> allBadges = gamificationBadgeRepository.findByOrderByDonationsRequiredToUnlockBadgeAsc();
+        List<GamificationBadge> allBadges = gamificationBadgeRepository.findByOrderByRequiredDonationsAsc();
         List<BadgeResponse> responseList = new ArrayList<>();
         for (GamificationBadge badge : allBadges){
             Instant date = unlockedAtBadges.get(badge.getId());
@@ -64,14 +64,14 @@ public class BadgeService {
         int currDonations = donor.getDonationsCount();
         GamificationBadge nextBadge = null;
         for (GamificationBadge badge : allBadges){
-            if (badge.getDonationsRequiredToUnlockBadge() > currDonations){
+            if (badge.getRequiredDonations() > currDonations){
                 nextBadge = badge;
                 break;
             }
         }
         if (nextBadge == null)
             return new BadgeProgressResponse(currDonations,responseList,null,0,100);
-        int required = nextBadge.getDonationsRequiredToUnlockBadge();
+        int required = nextBadge.getRequiredDonations();
         int donationsToNext = required - currDonations;
         int percent = 0;
         if (currDonations > 0)
