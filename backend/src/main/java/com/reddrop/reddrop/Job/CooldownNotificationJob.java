@@ -19,7 +19,7 @@ public class CooldownNotificationJob {
     private final UserService userService;
     private final NotificationService notificationService;
 
-    @Scheduled(fixedDelay = 60000)
+    @Scheduled(fixedDelayString = "${reddrop.cooldown-job.fixed-delay-ms:3600000}")
     public void notifyDonorsWhoseCooldownEnded() {
         Instant now = Instant.now();
         List<User> users = userService.findDonorsWhoseCooldownEnded(now);
