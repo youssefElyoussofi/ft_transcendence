@@ -56,7 +56,7 @@ public class NotificationService {
         notify(user, category, messageKey, args);
     }
 
-    boolean alreadyNotifiedCooldownEnded(UUID userId, Instant sinceLastDonation) {
+    public boolean alreadyNotifiedCooldownEnded(UUID userId, Instant sinceLastDonation) {
         if (sinceLastDonation == null)
             return notificationRepository.existsByUserIdAndNotificationCategoryType(userId, NotificationCategory.COOLDOWN_ENDED);
         return notificationRepository.existsByUserIdAndNotificationCategoryTypeAndDateSendNotificationAfter(userId, NotificationCategory.COOLDOWN_ENDED, sinceLastDonation);
