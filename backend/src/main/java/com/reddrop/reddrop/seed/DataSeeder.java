@@ -2,10 +2,12 @@ package com.reddrop.reddrop.seed;
 
 import com.reddrop.reddrop.config.RedDropProperties;
 import com.reddrop.reddrop.entities.*;
+import com.reddrop.reddrop.enums.AppointmentStatus;
 import com.reddrop.reddrop.enums.BloodType;
 import com.reddrop.reddrop.enums.PreferredLocale;
 import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.repositories.*;
+import com.reddrop.reddrop.services.SlotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -30,6 +32,8 @@ public class DataSeeder implements ApplicationRunner {
     private final CenterStaffRepository centerStaffRepository;
     private final BloodStockRepository bloodStockRepository;
     private final SlotRepository slotRepository;
+    private final GamificationBadgeRepository badgeRepository;
+    private final AppointmentRepository appointmentRepository;
 
     @Override
     @Transactional
@@ -41,10 +45,24 @@ public class DataSeeder implements ApplicationRunner {
             return;
         User admin = seedAdmin();
         List<User> donors = seedDonors();
+        List<GamificationBadge> badges = seedBadges();
         List<TransfusionCenter> centers = seedCenters();
         List<User> staffs = seedStaffs(centers);
         List<Slot> slots = seedSlots(centers);
+        List<Appointment> appointments = seedAppointments(slots,donors);
         printCredentials(admin,staffs,donors);
+    }
+    private List<GamificationBadge> seedBadges(){
+        String[] names = {"Silver","Bronze","Gold"};
+        List<GamificationBadge> badgesList = new ArrayList<>();
+        for (int i = 0;i < names.length;i++){
+            GamificationBadge badge = new GamificationBadge();
+            badge.setBadgeDisplayName(names[i]);
+            badge.setDonationsRequiredToUnlockBadge(i==0 ? 1 : i*i);
+            badge.setBadgeImageWebLink(names[i].toLowerCase());
+            badgesList.add(badge);
+        }
+        return badgeRepository.saveAll(badgesList);
     }
 
     private User seedAdmin(){
@@ -130,6 +148,38 @@ public class DataSeeder implements ApplicationRunner {
             }
         }
         return slotRepository.saveAll(slots);
+    }
+
+    List<Appointment> seedAppointments(List<Slot> slots,List<User> donors){
+        int takenInPast = 0;
+        int takenInFuture = 0;
+        List<Appointment> appointmentList = new ArrayList<>();
+
+        for (int i = 0;i < slots.size();i = i + 2){
+                if (i >= donors.size())
+                    break;
+
+                Slot slot = slots.get(i);
+                if (slot.getBookedCount() > 0)
+                    continue;
+                if (takenInPast >= 2 && slot.getStartsAt().isBefore(Instant.now()))
+                    continue;
+                Appointment appointment = new Appointment();
+                appointment.setUser(donors.get(i));
+                appointment.setCenter(slot.getCenter());
+                appointment.setSlot(slot);
+                appointment.setScheduledAt(slot.getStartsAt().atZone(zoneId).minusHours(1).minusDays(1).toInstant());
+                appointment.setAppointmentStatus(AppointmentStatus.PENDING_WAITING_FOR_DONOR);
+                if (slot.getStartsAt().isBefore(Instant.now()))
+                    takenInPast++;
+                else
+                    takenInFuture++;
+                appointmentList.add(appointment);
+
+            if (takenInPast >= 2 && takenInFuture >= 2)
+                break;
+        }
+        return appointmentRepository.saveAll(appointmentList);
     }
 
     private User user(String email, String name, SystemRole role, String city, String phoneNumber,
