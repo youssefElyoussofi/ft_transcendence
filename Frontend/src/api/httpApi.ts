@@ -3,10 +3,16 @@ import {ApiError} from './errors'
 import type * as T from './types'
 
 
-const d = <R>(p: Promise<{data: R; status: number}>) => 
-    p.then(r => (r.status === 204 ? null : r.data) as R)
+const d = async <R>(p: Promise<{data: R; status: number}>): Promise<R> => {
+    const res = await p
+    if(res.status === 204)
+        return null as R
+    return res.data
+}
 
-const none = (p: Promise<unknown>): Promise<void> => p.then(() => undefined)
+const none = async (p: Promise<unknown>): Promise<void> => {
+    await p
+}
 
 const getMe = () => d<T.User | null>(http.get('/auth/me'))
 
@@ -14,9 +20,10 @@ export const httpApi = {
    
     auth: {
         me: async () => {
-        let user = await getMe()
-        if (!user && await refreshSession()) user = await getMe()
-        return user
+            let user = await getMe()
+            if (!user && await refreshSession())
+                user = await getMe()
+            return user
         },
         login:     (b: T.LoginRequest) => d<T.LoginResponse>(http.post('/auth/login', b)),
         verify2fa: (challengeToken: string, code: string) =>
