@@ -71,8 +71,7 @@ reddrop:
   seedEnabled: ${SEED_ENABLED:true}
 
   cooldown-job:
-    fixed-delay-ms: ${COOLDOWN_JOB_DELAY_MS:900000}
-    initial-delay-ms: ${COOLDOWN_JOB_INITIAL_DELAY_MS:60000}
+      fixed-delay-ms: ${COOLDOWN_JOB_DELAY_MS:3600000}
 
 server:
   forward-headers-strategy: framework
