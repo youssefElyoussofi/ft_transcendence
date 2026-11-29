@@ -7,6 +7,7 @@ import type { Appointment, Center, EligibilityResult, Questionnaire, Slot } from
 import { api, ApiError } from '../../api'
 import { useTranslation } from 'react-i18next'
 import { dayKey, dayParts, formatTime } from '../../lib/format'
+import { useTopic } from '../../realtime/useTopic'
 
 export default function BookingPage() {
     const { centerId = '' } = useParams<{ centerId: string }>()
@@ -85,6 +86,10 @@ export default function BookingPage() {
         void loadData(false)
     }, [loadData])
 
+    useTopic(centerId ? `/topic/centers/${centerId}/slots` : null, () => {
+        void loadData(true)
+    })
+
     const slotsByDay = useMemo(() => {
         const map = new Map<string, Slot[]>()
         for (const slot of slots) {
@@ -152,10 +157,15 @@ export default function BookingPage() {
             setSubmitting(true)
             setSubmitError(null)
             await api.appointments.book(selectedSlot.id, buildQuestionnaire())
-            navigate('/donor/appointments')
+            navigate('/donor/appointments', { state: { booked: true } })
         }
         catch (err) {
             const code = err instanceof ApiError ? err.code : 'NETWORK'
+            if (code === 'CONSTRAINT_VIOLATION') {
+                setSubmitError(t('donor.slotAlreadyUsed'))
+                setSelectedSlotId(null)
+                return
+            }
             setSubmitError(t(`errors.${code}`))
             if (code === 'SLOT_FULL' || code === 'SLOT_ALREADY_USED') {
                 setSelectedSlotId(null)
