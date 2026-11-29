@@ -1,6 +1,5 @@
 package com.reddrop.reddrop.services;
 
-import com.reddrop.reddrop.dtos.gamification.BadgeProgressResponse;
 import com.reddrop.reddrop.dtos.gamification.BadgeResponse;
 import com.reddrop.reddrop.entities.GamificationBadge;
 import com.reddrop.reddrop.entities.User;
@@ -45,8 +44,8 @@ public class BadgeService {
         return awardsBadges;
     }
 
-    public BadgeProgressResponse progressFor(UUID donorId){
-        User donor = userService.getEntity(donorId);
+    public List<BadgeResponse> badges(UUID donorId){
+        userService.getEntity(donorId);
         List<UserBadge> userBadges = userBadgeRepository.findByUser_Id(donorId);
         Map<UUID,Instant> unlockedAtBadges = new HashMap<>(userBadges.size());
         for (UserBadge userbadge : userBadges){
@@ -61,21 +60,6 @@ public class BadgeService {
             else
                 responseList.add(BadgeResponse.locked(badge));
         }
-        int currDonations = donor.getDonationsCount();
-        GamificationBadge nextBadge = null;
-        for (GamificationBadge badge : allBadges){
-            if (badge.getRequiredDonations() > currDonations){
-                nextBadge = badge;
-                break;
-            }
-        }
-        if (nextBadge == null)
-            return new BadgeProgressResponse(currDonations,responseList,null,0,100);
-        int required = nextBadge.getRequiredDonations();
-        int donationsToNext = required - currDonations;
-        int percent = 0;
-        if (currDonations > 0)
-            percent = (currDonations * 100) / required;
-        return new BadgeProgressResponse(currDonations, responseList,BadgeResponse.locked(nextBadge),donationsToNext,percent);
+        return  responseList;
     }
 }
