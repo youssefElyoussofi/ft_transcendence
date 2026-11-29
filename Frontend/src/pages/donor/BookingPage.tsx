@@ -24,6 +24,8 @@ export default function BookingPage() {
     const [checkError, setCheckError] = useState<string | null>(null)
     const [eligibility, setEligibility] = useState<EligibilityResult | null>(null)
     const [weight, setWeight] = useState('')
+    const [submitting, setSubmitting] = useState(false)
+    const [submitError, setSubmitError] = useState<string | null>(null)
     const ELIGIBILITY_QUESTIONS = [
         {
             id: 'recentTattooOrPiercing',
@@ -140,6 +142,28 @@ export default function BookingPage() {
             setEligibility(null)
         } finally {
             setChecking(false)
+        }
+    }
+    async function handleBook() {
+        if (!selectedSlot || !eligibility?.eligible) {
+            return
+        }
+        try {
+            setSubmitting(true)
+            setSubmitError(null)
+            await api.appointments.book(selectedSlot.id, buildQuestionnaire())
+            navigate('/donor/appointments')
+        }
+        catch (err) {
+            const code = err instanceof ApiError ? err.code : 'NETWORK'
+            setSubmitError(t(`errors.${code}`))
+            if (code === 'SLOT_FULL' || code === 'SLOT_ALREADY_USED') {
+                setSelectedSlotId(null)
+                void loadData(true)
+            }
+        }
+        finally {
+            setSubmitting(false)
         }
     }
     if (loading) {
@@ -284,7 +308,7 @@ export default function BookingPage() {
                         </div>
 
                         <p className="text-sm text-slate-500 mt-1">
-                           {t('donor.questionnaireIntro')}
+                            {t('donor.questionnaireIntro')}
                         </p>
 
                         <form onSubmit={handleCheckEligibility} className="flex flex-col mt-4">
@@ -340,30 +364,39 @@ export default function BookingPage() {
 
                 </div>
 
-                {/* <div className="w-full xl:w-80 shrink-0">
+                <div className="w-full xl:w-80 shrink-0">
                     <Card version="default" className="p-5 flex flex-col">
-                        <span className="font-bold text-lg text-slate-900">Summary</span>
+                        <span className="font-bold text-lg text-slate-900">{t('donor.summary')}</span>
 
-                        <span className="text-xs text-slate-400 font-bold mt-5">CENTER</span>
+                        <span className="text-xs text-slate-400 font-bold mt-5">{t('admin.center')}</span>
                         <span className="text-sm font-semibold text-slate-800 mt-0.5">
-                            Centre de Transfusion Sanguine Rabat
+                            {center.centerName}
                         </span>
 
-                        <span className="text-xs font-bold text-slate-400 mt-4">TIME SLOT</span>
+                        <span className="text-xs font-bold text-slate-400 mt-4">{t('donor.stepSlot')}</span>
                         <span className="text-sm font-semibold text-slate-800 mt-0.5">
-                            {activeDay.month} {activeDay.dayNum}, 2026 at {selectedTime}
+                            {selectedSlot
+                                ? `${dayParts(selectedSlot.startsAt).day} ${dayParts(selectedSlot.startsAt).month} · ${formatTime(selectedSlot.startsAt)}`
+                                : '—'}
                         </span>
 
-                        <span className="text-xs font-bold text-slate-400 mt-4">YOUR WEIGHT</span>
+                        <span className="text-xs font-bold text-slate-400 mt-4">{t('donor.summaryWeight')}</span>
                         <span className="text-sm font-semibold text-slate-800 mt-0.5">
                             {weight ? `${weight} kg` : '—'}
                         </span>
-
-                        <Button version="primary" className="mt-6 w-full">
-                            Confirm my appointment
+                        {pending && (
+                            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4">
+                                {t('donor.alreadyPendingWarning')}
+                            </p>
+                        )}
+                        {submitError && (
+                            <p className="text-xs text-red-600 mt-4">{submitError}</p>
+                        )}
+                        <Button type="button" version="primary" disabled={!selectedSlot || !eligibility?.eligible || Boolean(pending) || submitting} onClick={() => void handleBook()} className="mt-6 w-full">
+                            {submitting ? t('common.loading') : t('donor.confirmBooking')}
                         </Button>
                     </Card>
-                </div> */}
+                </div>
             </div>
         </>
     )
