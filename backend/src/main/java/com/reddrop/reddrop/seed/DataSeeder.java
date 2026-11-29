@@ -7,6 +7,7 @@ import com.reddrop.reddrop.enums.BloodType;
 import com.reddrop.reddrop.enums.PreferredLocale;
 import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.repositories.*;
+import com.reddrop.reddrop.services.BadgeService;
 import com.reddrop.reddrop.services.SlotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
@@ -33,7 +34,7 @@ public class DataSeeder implements ApplicationRunner {
     private final BloodStockRepository bloodStockRepository;
     private final SlotRepository slotRepository;
     private final GamificationBadgeRepository badgeRepository;
-    private final AppointmentRepository appointmentRepository;
+    private final SeedAppointments seedAppointments;
 
 
     @Override
@@ -46,21 +47,22 @@ public class DataSeeder implements ApplicationRunner {
             return;
         User admin = seedAdmin();
         List<User> donors = seedDonors();
-        seedBadges();
+        List<GamificationBadge> badges = seedBadges();
         List<TransfusionCenter> centers = seedCenters();
         List<User> staffs = seedStaffs(centers);
         List<Slot> slots = seedSlots(centers);
-        seedAppointments(slots,donors);
+        seedAppointments.seed(slots,donors,badges);
         printCredentials(admin,staffs,donors);
     }
-    private void seedBadges(){
-        String[] names = {"Silver","Bronze","Gold"};
+    private List<GamificationBadge> seedBadges(){
+        String[] names = {"First Drop","Regular Donor","Life Hero","RedDrop Champion"};
+        String[] keys = {"level01","level02","level03","level04"};
         List<GamificationBadge> badgesList = new ArrayList<>();
         for (int i = 0;i < names.length;i++){
             GamificationBadge badge = new GamificationBadge();
             badge.setDisplayName(names[i]);
-            badge.setRequiredDonations(i==0 ? 1 : i*i);
-            badge.setImageKey(names[i].toLowerCase());
+            badge.setRequiredDonations(i == 3 ? 5 : i + 1);
+            badge.setImageKey(keys[i]);
             badgesList.add(badge);
         }
         badgeRepository.saveAll(badgesList);
@@ -68,7 +70,7 @@ public class DataSeeder implements ApplicationRunner {
         for (GamificationBadge badge : badgesList){
             System.out.println("Badge Name : " + badge.getDisplayName() + " required Donations count : " + badge.getRequiredDonations());
         }
-        System.out.println("-------------------------------------------------");
+        return badgesList;
     }
 
     private User seedAdmin(){
@@ -92,15 +94,16 @@ public class DataSeeder implements ApplicationRunner {
             stock.setCenter(centers.get(i));
             bloodStockRepository.save(stock);
         }
-        return centerRepository.saveAll(centers);
+        centerRepository.saveAll(centers);
+        return centers;
     }
 
     private List<User> seedStaffs(List<TransfusionCenter> centers){
         String[][] people = {
-                {"staff.youssef@reddrop.ma", "Youssef Benali","Rabat"},
-                {"staff.khadija@reddrop.ma", "Khadija Amrani","Marrakesh"},
-                {"staff.mehdi@reddrop.ma", "Mehdi Tazi","Agadir"},
-                {"staff.salma@reddrop.ma", "Salma Bennis","Settat"},
+                {"staff.01@reddrop.ma", "Youssef Staff 01","Rabat"},
+                {"staff.02@reddrop.ma", "Khadija Staff 02","Marrakesh"},
+                {"staff.03@reddrop.ma", "Mehdi Staff 03","Agadir"},
+                {"staff.04@reddrop.ma", "Salma Staff 04","Fes"},
         };
         List<User> staffs = new ArrayList<>();
         for (int i = 0; i < 4;i++){
@@ -117,14 +120,14 @@ public class DataSeeder implements ApplicationRunner {
 
     private List<User> seedDonors(){
         String[][] people = {
-                {"donor1@reddrop.ma", "Omar Haddadi", "Rabat","0620888999"},
-                {"donor2@reddrop.ma", "Fatima Zahra Idrissi", "Rabat","0620888111"},
-                {"donor3@reddrop.ma", "Hamza Chraibi", "Sale","0620888222"},
-                {"donor4@reddrop.ma", "Nadia Berrada", "Sale","0620888000"},
-                {"donor5@reddrop.ma", "Rachid Alaoui", "Casablanca","0620888555"},
-                {"donor6@reddrop.ma", "Imane Sefrioui", "Casablanca","0620888444"},
-                {"donor7@reddrop.ma", "Karim Ouazzani", "Casablanca","0620888000"},
-                {"donor8@reddrop.ma", "Sanaa Lahlou", "Fes","0620888333"},
+                {"donor.01@reddrop.ma", "Omar Donor 01", "Rabat","0620888999"},
+                {"donor.02@reddrop.ma", "Fatima Donor 02", "Rabat","0620888111"},
+                {"donor.03@reddrop.ma", "Hamza Donor 03", "Sale","0620888222"},
+                {"donor.04@reddrop.ma", "Nadia Donor 04", "Sale","0620888000"},
+                {"donor.05@reddrop.ma", "Rachid Donor 05", "Casablanca","0620888555"},
+                {"donor.06@reddrop.ma", "Imane Donor 06", "Casablanca","0620888444"},
+                {"donor.07@reddrop.ma", "Karim Donor 07", "Casablanca","0620888000"},
+                {"donor.08@reddrop.ma", "Sanaa Donor 08", "Fes","0620888333"},
         };
         List<BloodType> types = List.of(BloodType.A_NEG,BloodType.A_POS,BloodType.O_NEG,BloodType.AB_POS,BloodType.O_POS,
                 BloodType.A_NEG,BloodType.B_NEG,BloodType.B_POS);
@@ -144,11 +147,11 @@ public class DataSeeder implements ApplicationRunner {
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
                 Slot slot = new Slot();
-                int day = i + 1;
+                int day = i == 0 ? 10 : i + 1;
                 LocalTime hour = LocalTime.of(i < 2 ? (8 + j) : (14 + j),0);
-                slot.setStartsAt(LocalDateTime.of(i < 2 ? date.minusDays(day) : date.plusDays(day), hour).atZone(zoneId).toInstant());
-                slot.setEndsAt(LocalDateTime.of(i < 2 ? date.minusDays(day) : date.plusDays(day), hour.plusHours( 1)).atZone(zoneId).toInstant());
-                slot.setCapacity(i < 2 ? 4: 2);
+                slot.setStartsAt(LocalDateTime.of(i == 0 ? date.minusDays(day) : date.plusDays(day), hour).atZone(zoneId).toInstant());
+                slot.setEndsAt(LocalDateTime.of(i == 0 ? date.minusDays(day) : date.plusDays(day), hour.plusHours( 1)).atZone(zoneId).toInstant());
+                slot.setCapacity(i == 0 ? 4: 2);
                 slot.setCenter(centers.get(i));
                 slots.add(slot);
             }
@@ -156,42 +159,7 @@ public class DataSeeder implements ApplicationRunner {
         return slotRepository.saveAll(slots);
     }
 
-    private void seedAppointments(List<Slot> slots,List<User> donors){
-        int takenInPast = 0;
-        int takenInFuture = 0;
-        List<Appointment> appointmentList = new ArrayList<>();
 
-        for (int i = 0;i < slots.size();i++){
-                if (i >= donors.size())
-                    break;
-
-                Slot slot = slots.get(i);
-                if (slot.getBookedCount() > 0)
-                    continue;
-                if (takenInPast >= 3 && slot.getStartsAt().isBefore(Instant.now()))
-                    continue;
-                Appointment appointment = new Appointment();
-                appointment.setUser(donors.get(i));
-                appointment.setCenter(slot.getCenter());
-                appointment.setSlot(slot);
-                appointment.setScheduledAt(slot.getStartsAt().atZone(zoneId).minusHours(1).minusDays(1).toInstant());
-                appointment.setAppointmentStatus(AppointmentStatus.PENDING_WAITING_FOR_DONOR);
-                if (slot.getStartsAt().isBefore(Instant.now()))
-                    takenInPast++;
-                else
-                    takenInFuture++;
-                appointmentList.add(appointment);
-
-            if (takenInPast >= 3 && takenInFuture >= 3)
-                break;
-        }
-        appointmentRepository.saveAll(appointmentList);
-        System.out.println("------------------created appointments-----------------");
-        for (Appointment appointment : appointmentList){
-            System.out.println("Date : " + appointment.getScheduledAt() + " Status : " + appointment.getAppointmentStatus());
-        }
-        System.out.println("-------------------------------------------------");
-    }
 
     private User user(String email, String name, SystemRole role, String city, String phoneNumber,
                       LocalDate birth, String locale, BloodType bloodType){
