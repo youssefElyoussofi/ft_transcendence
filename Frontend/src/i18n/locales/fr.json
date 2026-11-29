@@ -202,6 +202,7 @@
     "CURRENT_SICK": "Vous ne pouvez pas donner en étant malade ou fiévreux.",
     "PREGNANT_OR_RECENT_CHILDBIRTH": "Une grossesse ou un accouchement récent impose un délai d'attente.",
     "DISQUALIFYING_MEDICATION": "Le traitement que vous prenez empêche le don pour l'instant.",
+    "summaryWeight": "Votre poids",
     "RECENT_SURGERY": "Une opération de moins de 6 mois impose un délai d'attente."
   },
   "donor": {

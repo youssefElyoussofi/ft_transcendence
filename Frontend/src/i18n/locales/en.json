@@ -202,7 +202,8 @@
     "CURRENT_SICK": "You cannot donate while ill or feverish.",
     "PREGNANT_OR_RECENT_CHILDBIRTH": "Pregnancy or a recent childbirth means you must wait.",
     "DISQUALIFYING_MEDICATION": "The treatment you are taking prevents donation for now.",
-    "RECENT_SURGERY": "Surgery in the last 6 months means you must wait."
+    "RECENT_SURGERY": "Surgery in the last 6 months means you must wait.",
+    "summaryWeight": "Your weight"
   },
   "donor": {
     "dashboardTitle": "Hello {name}",
