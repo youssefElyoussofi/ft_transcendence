@@ -1,10 +1,9 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { isConnected, onConnectedChange, subscribe } from './socket'
+import { useEffect, useRef } from 'react'
+import { subscribe, useConnected } from './socket'
 
-export const useSocketConnected = () => useSyncExternalStore(onConnectedChange, isConnected)
 
 export function useTopic(destination: string | null, onMessage: () => void): void {
-  const connected = useSocketConnected()
+  const connected = useConnected(s=>s.connected)
   const handler = useRef(onMessage)
   useEffect(() => { handler.current = onMessage })
   useEffect(() => {
