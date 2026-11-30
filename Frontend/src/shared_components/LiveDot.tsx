@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { isMock } from '../api'
-import { useSocketConnected } from '../realtime/useTopic'
+import { useConnected } from '../realtime/socket'
 
 /** Green and pulsing while the socket is connected, grey otherwise. */
 export default function LiveDot() {
   const { t } = useTranslation()
-  const connected = useSocketConnected()
+  const connected = useConnected(s=>s.connected)
   if (isMock) return <span />                 // fake data: nothing to connect to
   return (
     <span className={`flex items-center gap-1.5 text-sm ${connected ? 'text-green-700' : 'text-slate-400'}`}>
