@@ -1,5 +1,6 @@
 package com.reddrop.reddrop.services;
 
+import com.reddrop.reddrop.config.RedDropProperties;
 import com.reddrop.reddrop.dtos.appointment.AppointmentResponse;
 import com.reddrop.reddrop.dtos.appointment.BookAppointmentRequest;
 import com.reddrop.reddrop.dtos.appointment.EligibilityQuestionnaireRequest;
@@ -34,6 +35,7 @@ public class AppointmentService {
     private final NotificationService notificationService;
     private final RealtimeEventPublisher realtimeEventPublisher;
     private final CenterService centerService;
+    private final RedDropProperties properties;
 
     private static final ZoneId zoneId = ZoneId.of("Africa/Casablanca");
     private static final DateTimeFormatter HUMAN_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(zoneId);
@@ -122,8 +124,9 @@ public class AppointmentService {
             throw new ForbiddenException("NOT_YOUR_APPOINTMENT","that is not your appointment");
         if (!lockedAppointment.isPending())
             throw new ConflictException("APPOINTMENT_NOT_PENDING","you can cancel only pending appointment");
-        if (Instant.now().isAfter(lockedAppointment.getScheduledAt()))
-            throw new ConflictException("CANCELLATION_TOO_LATE", "you cannot cancel past appointment");
+        Instant now = Instant.now().atZone(zoneId).minusHours(properties.getCancellationCutoffHours()).toInstant();
+        if (now.isAfter(lockedAppointment.getScheduledAt()))
+            throw new ConflictException("CANCELLATION_TOO_LATE", "you cannot cancel appointment");
 
         lockedAppointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
         Appointment saved = appointmentRepository.save(lockedAppointment);
