@@ -400,7 +400,12 @@
     "staffRemoved": "Membre du personnel retiré.",
     "removeStaff": "Retirer",
     "noStaff": "Aucun personnel affecté à ce centre pour l'instant.",
-    "noCenters": "Aucun centre pour l'instant. Ajoutez le premier."
+    "noCenters": "Aucun centre pour l'instant. Ajoutez le premier.",
+    "colUser": "Utilisateur",
+    "colRole": "Rôle",
+    "colDonations": "Dons",
+    "colRegistered": "Inscrit le",
+    "colActions": "Actions"
   },
   "analytics": {
     "title": "Statistiques",

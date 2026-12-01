@@ -400,7 +400,12 @@
     "staffRemoved": "تم إزالة الموظف.",
     "removeStaff": "إزالة",
     "noStaff": "لا يوجد أي موظف معيّن في هذا المركز بعد.",
-    "noCenters": "لا يوجد أي مركز بعد. أضف الأول."
+    "noCenters": "لا يوجد أي مركز بعد. أضف الأول.",
+    "colUser": "المستخدم",
+    "colRole": "الدور",
+    "colDonations": "التبرعات",
+    "colRegistered": "تاريخ التسجيل",
+    "colActions": "الإجراءات"
   },
   "analytics": {
     "title": "الإحصائيات",
