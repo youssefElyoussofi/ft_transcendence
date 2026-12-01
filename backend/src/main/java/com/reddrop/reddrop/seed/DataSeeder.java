@@ -32,10 +32,11 @@ public class DataSeeder implements ApplicationRunner {
     private final TransfusionCenterRepository centerRepository;
     private final CenterStaffRepository centerStaffRepository;
     private final BloodStockRepository bloodStockRepository;
-    private final SlotRepository slotRepository;
     private final GamificationBadgeRepository badgeRepository;
-    private final SeedAppointments seedAppointments;
 
+    private final SeedAppointments seedAppointments;
+    private final SeedSlots seedSlots;
+    private final SeedCenters seedCenters;
 
     @Override
     @Transactional
@@ -48,15 +49,15 @@ public class DataSeeder implements ApplicationRunner {
         User admin = seedAdmin();
         List<User> donors = seedDonors();
         List<GamificationBadge> badges = seedBadges();
-        List<TransfusionCenter> centers = seedCenters();
+        List<TransfusionCenter> centers = seedCenters.seed();
         List<User> staffs = seedStaffs(centers);
-        List<Slot> slots = seedSlots(centers);
+        List<Slot> slots = seedSlots.seed(centers);
         seedAppointments.seed(slots,donors,badges);
         printCredentials(admin,staffs,donors);
     }
     private List<GamificationBadge> seedBadges(){
         String[] names = {"First Drop","Regular Donor","Life Hero","RedDrop Champion"};
-        String[] keys = {"level01","level02","level03","level04"};
+        String[] keys = {"first","regular","hero","champion"};
         List<GamificationBadge> badgesList = new ArrayList<>();
         for (int i = 0;i < names.length;i++){
             GamificationBadge badge = new GamificationBadge();
@@ -77,25 +78,6 @@ public class DataSeeder implements ApplicationRunner {
         User admin = user("admin@reddrop.ma","Amina El Fassi",SystemRole.SYSTEM_ADMIN, "Rabat",
                 "+212606007553",LocalDate.of(1990,2,20),"fr",BloodType.A_NEG);
         return userRepository.save(admin);
-    }
-
-    private List<TransfusionCenter> seedCenters(){
-        List<TransfusionCenter> centers = List.of(
-                center("Centre Transfusion 01", "Rabat", "Avenue France, Agdal", "+21250500080"),
-                center("Centre Transfusion 02", "Casablanca", "Avenue Mohammed V, Maarif", "+21250500090"),
-                center("Centre Transfusion 03", "Fes", "Avenue label vie, Massira", "+21250500077"),
-                center("Centre Transfusion 04", "Agadir", "Avenue Hassan II, Talborjet", "+21250500065"));
-        List<BloodType> types = List.of(BloodType.A_NEG,BloodType.A_POS,BloodType.O_NEG,BloodType.AB_POS);
-        for (int i = 0; i < 4 ;i++){
-            BloodStock stock = new BloodStock();
-            stock.setCenter(centers.get(i));
-            stock.setBloodType(types.get(i));
-            stock.setQuantity(i == 0 ? 3: i * 2);
-            stock.setCenter(centers.get(i));
-            bloodStockRepository.save(stock);
-        }
-        centerRepository.saveAll(centers);
-        return centers;
     }
 
     private List<User> seedStaffs(List<TransfusionCenter> centers){
@@ -140,26 +122,6 @@ public class DataSeeder implements ApplicationRunner {
         return userRepository.saveAll(donorsList);
     }
 
-    List<Slot> seedSlots(List<TransfusionCenter> centers){
-        List<Slot> slots = new ArrayList<>();
-        LocalDate date = LocalDate.now();
-
-        for (int i = 0; i < 4; i++) {
-            for (int j = 0; j < 4; j++) {
-                Slot slot = new Slot();
-                int day = i == 0 ? 10 : i + 1;
-                LocalTime hour = LocalTime.of(i < 2 ? (8 + j) : (14 + j),0);
-                slot.setStartsAt(LocalDateTime.of(i == 0 ? date.minusDays(day) : date.plusDays(day), hour).atZone(zoneId).toInstant());
-                slot.setEndsAt(LocalDateTime.of(i == 0 ? date.minusDays(day) : date.plusDays(day), hour.plusHours( 1)).atZone(zoneId).toInstant());
-                slot.setCapacity(i == 0 ? 4: 2);
-                slot.setCenter(centers.get(i));
-                slots.add(slot);
-            }
-        }
-        return slotRepository.saveAll(slots);
-    }
-
-
 
     private User user(String email, String name, SystemRole role, String city, String phoneNumber,
                       LocalDate birth, String locale, BloodType bloodType){
@@ -176,28 +138,18 @@ public class DataSeeder implements ApplicationRunner {
         return user;
     }
 
-    private TransfusionCenter center(String name,String cityLocation,String address,String phoneNumber){
-        TransfusionCenter center = new TransfusionCenter();
-        center.setCenterName(name);
-        center.setPhoneNumber(phoneNumber);
-        center.setCenterCityLocation(cityLocation);
-        center.setPhysicalAddress(address);
-        center.setOpeningHours("Mon-Fri 08:00-16:00");
-        return centerRepository.save(center);
-    }
-
     private void printCredentials(User admin, List<User> staffs, List<User> donors){
         System.out.println("----------------Users Credentials-------------------");
         System.out.println("admin \nemail : " + admin.getEmail());
-        System.out.println("Staffs emails");
+        System.out.println("Staffs emails : ");
         for (User staff : staffs){
             System.out.println(staff.getEmail());
         }
-        System.out.println("donors emails");
+        System.out.println("donors emails : ");
         for (User donor : donors){
             System.out.println(donor.getEmail());
         }
-        System.out.println("all use same password " + PASSWORD);
+        System.out.println("all use same password : " + PASSWORD);
         System.out.println("-----------------------------------------------------");
     }
 }
