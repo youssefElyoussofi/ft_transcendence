@@ -1,46 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Card from '../../shared_components/base/Card'
 import Button from '../../shared_components/base/Button'
 import Table from '../../shared_components/base/Table'
-import UserFormModal, { type UserFormValues } from '../../dialog/dialog_forms/UserFormModal'
-import type { SystemRole } from '../../api/types'
-
-interface MockUser extends UserFormValues {
-  id: number
-  donationsCount: number
-  registeredAt: string
-}
-
-const INITIAL_USERS: MockUser[] = [
-  {
-    id: 1,
-    email: 'admin@reddrop.ma',
-    fullName: 'Amina El Fassi',
-    dateOfBirth: '1990-05-12',
-    city: 'Rabat',
-    phone: '+212612345678',
-    bloodType: 'O_POS',
-    preferredLanguage: 'fr',
-    role: 'SYSTEM_ADMIN',
-    centerId: '',
-    donationsCount: 0,
-    registeredAt: 'Sep 11, 2026',
-  },
-  {
-    id: 2,
-    email: 'staff.rabat@reddrop.ma',
-    fullName: 'Youssef Benali',
-    dateOfBirth: '1994-08-20',
-    city: 'Rabat',
-    phone: '+212698765432',
-    bloodType: 'A_POS',
-    preferredLanguage: 'en',
-    role: 'CENTER_STAFF',
-    centerId: '1',
-    donationsCount: 4,
-    registeredAt: 'Oct 02, 2026',
-  },
-]
+import UserFormModal from '../../dialog/dialog_forms/UserFormModal'
+import type { Center, SystemRole, User } from '../../api/types'
+import { useTranslation } from 'react-i18next'
+import { api } from '../../api'
+import { translateError } from '../../i18n/translateError'
+import Notice from '../../shared_components/base/Notice'
 
 const ROLE_BADGE: Record<SystemRole, string> = {
   SYSTEM_ADMIN: 'bg-purple-100 text-purple-700',
@@ -49,15 +16,82 @@ const ROLE_BADGE: Record<SystemRole, string> = {
 }
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<MockUser[]>(INITIAL_USERS)
-  const [query, setQuery] = useState('')
-  const [modalTarget, setModalTarget] = useState<'create' | MockUser | null>(null)
+  const { t } = useTranslation()
+  const [users, setUsers] = useState<User[]>([])
+  const [centers, setCenters] = useState<Center[]>([])
+  const [centerOf, setCenterOf] = useState<Record<string, string>>({})
 
+  const [query, setQuery] = useState('')
+  const [modalTarget, setModalTarget] = useState<'create' | User | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [banner, setBanner] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  async function loadAll() {
+    try {
+      setLoading(true)
+      setError(null)
+      const [usersList, centersList] = await Promise.all([
+        api.users.list(),
+        api.centers.list()
+      ])
+      const staffGroups = await Promise.all(
+        centersList.map((c) => api.centers.staff(c.id))
+      )
+      const dlist: Record<string, string> = {}
+      for (const group of staffGroups) {
+        for (const s of group) {
+          dlist[s.userId] = s.centerId
+        }
+      }
+      setUsers(usersList)
+      setCenters(centersList)
+      setCenterOf(dlist)
+    } catch (err) {
+      setError(translateError(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+  useEffect(() => {
+    void loadAll()
+  }, [])
+
+  async function handleDelete(target: User) {
+    if (!window.confirm(t('admin.confirmDeleteUser', { name: target.name }))) {
+      return
+    }
+    try {
+      setDeletingId(target.id)
+      setError(null)
+      setBanner(null)
+      await api.users.remove(target.id)
+      setUsers((prev) => (
+        prev.filter((u) =>
+          u.id !== target.id
+        )
+      )
+      )
+      setBanner(t('admin.userDeleted'))
+    } catch (err) {
+      setError(translateError(err))
+    } finally {
+      setDeletingId(null)
+    }
+  }
+  function handleSaved(message: string) {
+    setModalTarget(null)
+    setBanner(message)
+    void loadAll()
+  }
   const filtered = users.filter((u) => {
     const q = query.trim().toLowerCase()
-    if (!q) return true
+    if (!q) {
+      return true
+    }
     return (
-      u.fullName.toLowerCase().includes(q) ||
+      u.name.toLowerCase().includes(q) ||
       u.email.toLowerCase().includes(q) ||
       u.city.toLowerCase().includes(q)
     )
@@ -67,17 +101,26 @@ export default function UsersPage() {
     <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-col">
-          <h1 className="text-3xl font-bold text-slate-900">Users and roles</h1>
+          <h1 className="text-3xl font-bold text-slate-900">{t('admin.usersTitle')}</h1>
           <span className="text-sm text-slate-500 mt-1">
-            Create accounts, change roles, assign staff to a center.
+            {t('admin.usersSubtitle')}
           </span>
         </div>
-        <Button onClick={() => setModalTarget('create')}>Add a user</Button>
+        <Button onClick={() => setModalTarget('create')}>{t('admin.addUser')}</Button>
       </div>
-
+      {banner && (
+        <div className="mt-6">
+          <Notice kind="ok">{banner}</Notice>
+        </div>
+      )}
+      {error && (
+        <div className="mt-6">
+          <Notice kind="error">{error}</Notice>
+        </div>
+      )}
       <Card version="default" className="mt-8 p-4 w-full">
         <label htmlFor="user-search" className="text-sm text-slate-600 font-bold ml-1">
-          Search users
+          {t('admin.searchUsers')}
         </label>
         <div className="flex items-center gap-3 w-full mt-2">
           <div className="relative flex-1">
@@ -86,56 +129,77 @@ export default function UsersPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
-            <input id="user-search" type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, email or city" className="pl-11 w-full pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-brand-500 transition-all"/>
+            <input id="user-search" type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('admin.searchUsersPlaceholder')} className="pl-11 w-full pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-brand-500 transition-all" />
           </div>
           {query && (
             <Button version="secondary" v_size="md" onClick={() => setQuery('')}>
-              Clear
+              {t('common.clear')}
             </Button>
           )}
         </div>
       </Card>
 
       <div className="mt-6">
-        <Table headers={['FULL NAME', 'ROLE', 'DONATIONS', 'REGISTERED', 'ACTIONS']}>
-          {filtered.map((user) => (
-            <tr key={user.id} className="bg-white border-b border-slate-200">
-              <td className="text-xs py-4 px-6">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center justify-center w-10 h-10 bg-slate-100 rounded-full shrink-0">
-                    <span className="font-bold text-slate-700 text-sm">
-                      {user.fullName.charAt(0).toUpperCase()}
-                    </span>
+        {loading ? (
+          <p className="text-sm text-slate-500 py-8 text-center">{t('common.loading')}</p>
+        ) : (
+          <Table
+            headers={[
+              t('admin.colUser'),
+              t('admin.colRole'),
+              t('admin.colDonations'),
+              t('admin.colRegistered'),
+              t('admin.colActions'),
+            ]}>
+            {filtered.map((user) => (
+              <tr key={user.id} className="bg-white border-b border-slate-200">
+                <td className="text-xs py-4 px-6">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-center w-10 h-10 bg-slate-100 rounded-full shrink-0">
+                      <span className="font-bold text-slate-700 text-sm">
+                        {user.name.charAt(0).toUpperCase()}
+                      </span>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="font-bold text-slate-900 text-sm">{user.name}</span>
+                      <span className="text-slate-400 text-xs">{user.email}</span>
+                    </div>
                   </div>
-                  <div className="flex flex-col">
-                    <span className="font-bold text-slate-900 text-sm">{user.fullName}</span>
-                    <span className="text-slate-400 text-xs">{user.email}</span>
+                </td>
+                <td className="text-xs py-4 px-6">
+                  <span className={`px-2.5 py-1 rounded-full font-semibold ${ROLE_BADGE[user.role]}`}>
+                    {t(`roles.${user.role}`)}
+                  </span>
+                </td>
+                <td className="text-sm py-4 px-6 text-slate-700">{user.donationsCount}</td>
+                <td className="text-sm py-4 px-6 text-slate-400">
+                  {new Date(user.createdAt).toLocaleDateString()}
+                </td>
+                <td className="text-xs py-4 px-6">
+                  <div className="flex gap-2">
+                    <Button version="secondary" v_size="sm" disabled={deletingId === user.id} onClick={() => setModalTarget(user)}>
+                      {t('common.edit')}
+                    </Button>
+                    <Button version="delete" v_size="sm" busy={deletingId === user.id} onClick={() => void handleDelete(user)}>
+                      {t('common.delete')}
+                    </Button>
                   </div>
-                </div>
-              </td>
-              <td className="text-xs py-4 px-6">
-                <span className={`px-2.5 py-1 rounded-full font-semibold ${ROLE_BADGE[user.role]}`}>
-                  {user.role}
-                </span>
-              </td>
-              <td className="text-sm py-4 px-6 text-slate-700">{user.donationsCount}</td>
-              <td className="text-sm py-4 px-6 text-slate-400">{user.registeredAt}</td>
-              <td className="text-xs py-4 px-6">
-                <div className="flex gap-2">
-                  <Button version="secondary" v_size="sm" onClick={() => setModalTarget(user)}>
-                    Edit
-                  </Button>
-                  <Button version="delete" v_size="sm" onClick={() => setUsers((prev) => prev.filter((u) => u.id !== user.id))}>
-                    Delete
-                  </Button>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </Table>
+                </td>
+              </tr>
+            ))}
+          </Table>
+        )}
       </div>
 
-      <UserFormModal isOpen={modalTarget !== null} initial={modalTarget === 'create' ? null : modalTarget} onClose={() => setModalTarget(null)} />
+      {modalTarget !== null && (
+        <UserFormModal
+          user={modalTarget === 'create' ? null : modalTarget}
+          centers={centers}
+          centerOf={centerOf}
+          onClose={() => setModalTarget(null)}
+          onSaved={handleSaved}
+        />
+      )}
     </>
   )
 }
