@@ -30,4 +30,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment,UUID> {
     List<Appointment>  findByCenter_IdAndScheduledAtBetweenOrderByScheduledAtAsc(UUID centerId,Instant start, Instant end);
 
     List<Appointment> findByCenter_IdAndAppointmentStatusAndScheduledAtBeforeOrderByScheduledAtAsc(UUID centerId,AppointmentStatus status,Instant currTime);
+
+    boolean existsBySlot_Id(UUID slotId);
 }

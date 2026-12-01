@@ -10,6 +10,7 @@ import com.reddrop.reddrop.exceptions.BadRequestException;
 import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
+import com.reddrop.reddrop.repositories.AppointmentRepository;
 import com.reddrop.reddrop.repositories.SlotRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class SlotService {
     private final SlotRepository slotRepository;
     private final CenterService centerService;
     private final RealtimeEventPublisher realtimeEventPublisher;
+    private final AppointmentRepository appointmentRepository;
     public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
     @Transactional
@@ -75,7 +77,7 @@ public class SlotService {
         Slot slot = getEntity(slotId);
         UUID centerId = slot.getCenter().getId();
         centerService.requireStaffOf(actorId,actorRole,centerId);
-        if (slot.getBookedCount() > 0)
+        if (slot.getBookedCount() > 0 || appointmentRepository.existsBySlot_Id(slotId))
             throw new ConflictException("SLOT_HAS_BOOKINGS","cannot delete slot have already donors book on it");
         slotRepository.deleteById(slotId);
         realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
