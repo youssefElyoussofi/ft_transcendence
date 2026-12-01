@@ -76,7 +76,7 @@ const ICONS = {
 const DONOR_SECTION: NavSection = {
   items: [
     { to: '/donor/dashboard', title: 'nav.dashboard', icon: ICONS.dashboard },
-    { to: '/donor/centers', title: 'nav.centers', icon: ICONS.centers },
+    { to: '/donor/centers', title: 'nav.findCenter', icon: ICONS.centers },
     { to: '/donor/appointments', title: 'nav.myAppointments', icon: ICONS.appointments },
     { to: '/donor/badges', title: 'nav.badges', icon: ICONS.badges },
     { to: '/donor/profile', title: 'nav.profile', icon: ICONS.profile },
@@ -97,7 +97,7 @@ const ADMIN_SECTION: NavSection = {
   heading: 'nav.sections.admin',
   items: [
     { to: '/admin/users', title: 'nav.users', icon: ICONS.users },
-    { to: '/admin/centers', title: 'nav.adminCenters', icon: ICONS.adminCenters },
+    { to: '/admin/centers', title: 'nav.centers', icon: ICONS.adminCenters },
   ],
 }
 

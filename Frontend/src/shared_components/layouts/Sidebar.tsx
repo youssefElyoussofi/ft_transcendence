@@ -35,7 +35,7 @@ export default function Sidebar({
 
   return (
     <aside
-      className={`flex flex-col justify-between z-20 bg-white w-64 h-screen border-e border-slate-200 fixed top-0 start-0 transition-transform duration-200 ${
+      className={`flex flex-col justify-between z-20 bg-white w-64 h-screen border-e border-slate-200 fixed top-0 transition-transform duration-200 ${
         isOpen ? 'translate-x-0' : '-translate-x-full  rtl:translate-x-full rtl:md:translate-x-0 md:translate-x-0'
       }`}
     >

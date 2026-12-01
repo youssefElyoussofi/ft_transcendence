@@ -400,7 +400,12 @@
     "staffRemoved": "Staff member removed.",
     "removeStaff": "Remove",
     "noStaff": "No staff assigned to this center yet.",
-    "noCenters": "No center yet. Add the first one."
+    "noCenters": "No center yet. Add the first one.",
+    "colUser": "User",
+    "colRole": "Role",
+    "colDonations": "Donations",
+    "colRegistered": "Registered",
+    "colActions": "Actions"
   },
   "analytics": {
     "title": "Analytics",
