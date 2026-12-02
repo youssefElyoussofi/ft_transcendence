@@ -405,6 +405,9 @@
     "colRole": "الدور",
     "colDonations": "التبرعات",
     "colRegistered": "تاريخ التسجيل",
+    "address": "العنوان",
+    "openingHours": "ساعات العمل",
+    "openingHoursHint": "مثال: الإثنين-الجمعة 08:00-16:00، السبت 09:00-13:00",
     "colActions": "الإجراءات"
   },
   "analytics": {

@@ -404,6 +404,9 @@
     "colUser": "Utilisateur",
     "colRole": "Rôle",
     "colDonations": "Dons",
+    "address": "Adresse",
+    "openingHours": "Heures d'ouverture",
+    "openingHoursHint": "ex. Lun-Ven 08:00-16:00, Sam 09:00-13:00",
     "colRegistered": "Inscrit le",
     "colActions": "Actions"
   },

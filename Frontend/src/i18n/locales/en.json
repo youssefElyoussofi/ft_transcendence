@@ -405,7 +405,10 @@
     "colRole": "Role",
     "colDonations": "Donations",
     "colRegistered": "Registered",
-    "colActions": "Actions"
+    "colActions": "Actions",
+    "address": "Address",
+    "openingHours": "Opening hours",
+    "openingHoursHint": "e.g. Mon-Fri 08:00-16:00, Sat 09:00-13:00"
   },
   "analytics": {
     "title": "Analytics",

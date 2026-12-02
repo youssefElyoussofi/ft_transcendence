@@ -124,7 +124,7 @@ export default function CenterFormModal({
         </div>
 
         <div className="md:col-span-2">
-          <Field id="center-hours" label={t('admin.openingHours')} hint={t('admin.openingHoursHint')} error={errors.openingHours}>
+          <Field id="center-hours" label={t('admin.openingHours')} hint="e.g. Mon-Fri 08:00-16:00, Sat 09:00-13:00" error={errors.openingHours}>
             <input id="center-hours" type="text" value={form.openingHours}
               onChange={(e) => updateField('openingHours', e.target.value)}
               placeholder="Mon-Fri 08:00-16:00"
