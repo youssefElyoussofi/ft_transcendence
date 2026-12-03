@@ -4,7 +4,7 @@ import Card from '../../shared_components/base/Card'
 import StatusBadge from '../../shared_components/base/StatusBadge'
 import { useEffect, useState } from 'react'
 import { api } from '../../api'
-import type { Appointment, BadgeProgress } from '../../api/types'
+import type { Appointment, Badge } from '../../api/types'
 import { useAuth } from '../../auth/useAuth'
 import { useTranslation } from 'react-i18next'
 
@@ -14,7 +14,7 @@ export default function DashboardPage() {
   const navigate = useNavigate()
 
   const [nextAppointment, setNextAppointment] = useState<Appointment | null>(null)
-  const [badgeProgress, setBadgeProgress] = useState<BadgeProgress | null>(null)
+  const [badges, setBadges] = useState<Badge[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -30,7 +30,7 @@ export default function DashboardPage() {
         ])
         if (!cancelled) {
           setNextAppointment(pending)
-          setBadgeProgress(badges)
+          setBadges(badges)
         }
       }
       catch {//mn be3d on9adha
@@ -44,8 +44,7 @@ export default function DashboardPage() {
 
   const isEligible = user?.eligibleNow ?? true
 
-  const unlockedCount = badgeProgress ? badgeProgress.badges.filter((b) => b.unlocked).length
-    : 0
+  const unlockedCount = badges.filter((b) => b.unlocked).length
   // to Back later !
   const nextDate = user?.nextEligibleDate ? new Date(user.nextEligibleDate) : null
   const formattedEligibleDate = nextDate
@@ -54,7 +53,7 @@ export default function DashboardPage() {
   const daysRemaining = nextDate
     ? Math.max(1, Math.ceil((nextDate.getTime() - Date.now()) / 86_400_000))
     : 0
-const formatSlotDate = (iso: string) =>
+  const formatSlotDate = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, {
       timeZone: 'Africa/Casablanca',
       dateStyle: 'medium',
