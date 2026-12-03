@@ -31,20 +31,35 @@ public class SeedAppointments {
         Appointment appointment;
         Instant now = Instant.now();
 
+
         int donorIndex = 0;
-        boolean validate = false;
-        boolean canceled = false;
+        int countCanceled = 0;
         for (Slot slot : slots){
-            if (donorIndex >= donors.size() || donorIndex >= 5)
+            if (donorIndex > 10)
                 break;
             User donor = donors.get(donorIndex);
-            if (!validate && slot.getStartsAt().isBefore(now.atZone(zoneId).minusDays(2).toInstant())) {
+            if (countCanceled < 5 && slot.getStartsAt().isAfter(now)){
+                appointment = create(slot,donor);
+                appointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
+                appointmentList.add(appointment);
+                countCanceled++;
+                donorIndex++;
+            }
+        }
+
+
+        int validateCount = 0;
+        donorIndex = 0;
+        for (Slot slot : slots){
+            if (donorIndex > 5)
+                break;
+            User donor = donors.get(donorIndex);
+            if (validateCount < 5 && slot.getStartsAt().isBefore(now.atZone(zoneId).minusHours(1).toInstant())) {
                 List<CenterStaff> staffs = centerStaffRepository.findByCenterId(slot.getCenter().getId());
                 if (staffs.isEmpty())
                     continue;
                 appointment = validate(create(slot, donor), staffs.getLast().getUser());
                 appointmentList.add(appointment);
-
                 for (GamificationBadge badge : badges){
                     if (badge.getRequiredDonations() == 1){
                         UserBadge unlocked = new UserBadge();
@@ -55,19 +70,24 @@ public class SeedAppointments {
                         break;
                     }
                 }
-                validate = true;
+                validateCount++;
+                donorIndex++;
             }
-            else if (!canceled && slot.getStartsAt().isBefore(now)){
+        }
+
+
+        int countPending = 0;
+        donorIndex = 5;
+        for (Slot slot : slots){
+            if (donorIndex > 10)
+                break;
+            User donor = donors.get(donorIndex);
+            if (countPending < 5 && slot.getStartsAt().isAfter(now)){
                 appointment = create(slot,donor);
-                appointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
                 appointmentList.add(appointment);
-                canceled = true;
+                countPending++;
+                donorIndex++;
             }
-            else{
-                appointment = create(slot,donor);
-                appointmentList.add(appointment);
-            }
-            donorIndex++;
         }
 
         appointmentRepository.saveAll(appointmentList);

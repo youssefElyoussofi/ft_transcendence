@@ -76,7 +76,7 @@ public class DataSeeder implements ApplicationRunner {
 
     private User seedAdmin(){
         User admin = user("admin@reddrop.ma","Amina El Fassi",SystemRole.SYSTEM_ADMIN, "Rabat",
-                "+212606007553",LocalDate.of(1990,2,20),"fr",BloodType.A_NEG);
+                "+212606007553",LocalDate.of(1990,2,20),"fr");
         return userRepository.save(admin);
     }
 
@@ -90,7 +90,7 @@ public class DataSeeder implements ApplicationRunner {
         List<User> staffs = new ArrayList<>();
         for (int i = 0; i < 4;i++){
             User user = userRepository.save(user(people[i][0],people[i][1],SystemRole.CENTER_STAFF,people[i][2], "0606007553"
-                    ,LocalDate.of(2000,1,22).plusDays((i + 1) * 10).plusYears(i),"fr",BloodType.B_NEG));
+                    ,LocalDate.of(2000,1,22).plusDays((i + 1) * 10).plusYears(i),"fr"));
             CenterStaff membership = new CenterStaff();
             membership.setUser(user);
             membership.setCenter(centers.get(i));
@@ -102,21 +102,22 @@ public class DataSeeder implements ApplicationRunner {
 
     private List<User> seedDonors(){
         String[][] people = {
-                {"donor.01@reddrop.ma", "Omar Donor 01", "Rabat","0620888999"},
-                {"donor.02@reddrop.ma", "Fatima Donor 02", "Rabat","0620888111"},
-                {"donor.03@reddrop.ma", "Hamza Donor 03", "Sale","0620888222"},
-                {"donor.04@reddrop.ma", "Nadia Donor 04", "Sale","0620888000"},
-                {"donor.05@reddrop.ma", "Rachid Donor 05", "Casablanca","0620888555"},
-                {"donor.06@reddrop.ma", "Imane Donor 06", "Casablanca","0620888444"},
-                {"donor.07@reddrop.ma", "Karim Donor 07", "Casablanca","0620888000"},
-                {"donor.08@reddrop.ma", "Sanaa Donor 08", "Fes","0620888333"},
+                {"donor.01@reddrop.ma", "Omar 01", "Rabat","0620888999"},
+                {"donor.02@reddrop.ma", "Fatima 02", "Rabat","0630888111"},
+                {"donor.03@reddrop.ma", "Hamza 03", "Sale","0740888222"},
+                {"donor.04@reddrop.ma", "Nadia 04", "Sale","0650888000"},
+                {"donor.05@reddrop.ma", "Rachid 05", "Casablanca","0670888555"},
+                {"donor.06@reddrop.ma", "Imane 06", "Casablanca","0680888444"},
+                {"donor.07@reddrop.ma", "Karim 07", "Casablanca","0690888000"},
+                {"donor.08@reddrop.ma", "Sanaa 08", "Fes","0799888121"},
+                {"donor.09@reddrop.ma", "Hicham 09", "Agadir","0766888545"},
+                {"donor.10@reddrop.ma", "Hassan 10", "Safe","0700888787"},
+                {"donor.11@reddrop.ma", "Rania 11", "Rabat","0700118281"},
         };
-        List<BloodType> types = List.of(BloodType.A_NEG,BloodType.A_POS,BloodType.O_NEG,BloodType.AB_POS,BloodType.O_POS,
-                BloodType.A_NEG,BloodType.B_NEG,BloodType.B_POS);
         List<User> donorsList = new ArrayList<>();
-        for (int i = 0;i < 8;i++){
+        for (int i = 0;i < people.length;i++){
             User donor = user(people[i][0],people[i][1],SystemRole.DONOR_USER,people[i][2],people[i][3],
-                    LocalDate.of(2000,2,13).plusYears(i).plusDays(i * 2),i % 2 == 0 ?"en":"fr",types.get(i));
+                    LocalDate.of(1995,2,13).plusYears(i == 10 ? 15 : i).plusDays(i),i % 2 == 0 ?"en":"fr");
             donorsList.add(donor);
         }
         return userRepository.saveAll(donorsList);
@@ -124,7 +125,7 @@ public class DataSeeder implements ApplicationRunner {
 
 
     private User user(String email, String name, SystemRole role, String city, String phoneNumber,
-                      LocalDate birth, String locale, BloodType bloodType){
+                      LocalDate birth, String locale ){
         User user = new User();
         user.setEmail(email);
         user.setName(name);
@@ -134,7 +135,6 @@ public class DataSeeder implements ApplicationRunner {
         user.setPhoneNumber(phoneNumber);
         user.setDateOfBirth(birth);
         user.setPreferredLocale(PreferredLocale.fromCode(locale));
-        user.setBloodType(bloodType);
         return user;
     }
 

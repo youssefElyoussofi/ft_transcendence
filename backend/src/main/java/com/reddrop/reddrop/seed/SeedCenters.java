@@ -24,16 +24,16 @@ public class SeedCenters {
 
     public List<TransfusionCenter> seed(){
         List<TransfusionCenter> centers = List.of(
-                center("Centre Transfusion 01", "Rabat", "Avenue France, Agdal", "+21250500080"),
-                center("Centre Transfusion 02", "Casablanca", "Avenue Mohammed V, Maarif", "+21250500090"),
-                center("Centre Transfusion 03", "Fes", "Avenue label vie, Massira", "+21250500077"),
-                center("Centre Transfusion 04", "Agadir", "Avenue Hassan II, Talborjet", "+21250500065"));
+                center("CRTS 01 Rabat", "Rabat", "Avenue France, Agdal", "+21250500080"),
+                center("CRTS 02 Casablanca", "Casablanca", "Avenue Mohammed V, Maarif", "+21250500090"),
+                center("CRTS 03 Fes", "Fes", "Avenue label vie, Massira", "+21250500077"),
+                center("CRTS 04 Agadir", "Agadir", "Avenue Hassan II, Talborjet", "+21250500065"));
         List<BloodType> types = List.of(BloodType.A_NEG,BloodType.A_POS,BloodType.O_NEG,BloodType.AB_POS);
         for (int i = 0; i < 4 ;i++){
             BloodStock stock = new BloodStock();
             stock.setCenter(centers.get(i));
             stock.setBloodType(types.get(i));
-            stock.setQuantity(i == 0 ? 3: i * 2);
+            stock.setQuantity(i * i);
             stock.setCenter(centers.get(i));
             bloodStockRepository.save(stock);
         }
