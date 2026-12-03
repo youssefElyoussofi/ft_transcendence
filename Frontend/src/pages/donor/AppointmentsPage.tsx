@@ -132,7 +132,6 @@ export default function AppointmentsPage() {
                   <td className="text-xs py-4 px-6">
                     {apt.currentDonationStatus === 'PENDING_WAITING_FOR_DONOR' && (
                       <Button version="secondary" v_size="sm"
-                        // disabled={cancelling && cancelTargetId === apt.id}
                         disabled={tooLate || (cancelling && cancelTargetId === apt.id)}
                         title={tooLate ? t('errors.CANCELLATION_TOO_LATE') : undefined}
                         onClick={() => setCancelTargetId(apt.id)}>
@@ -146,8 +145,7 @@ export default function AppointmentsPage() {
         )}
       </div>
 
-      <CancelAppointmentDialog
-        isOpen={cancelTargetId !== null}
+      <CancelAppointmentDialog isOpen={cancelTargetId !== null}
         onClose={() => {
           if (!cancelling) {
             setCancelTargetId(null)

@@ -13,10 +13,6 @@ export function RequireRole({ roles, children }: roleProps) {
   const { user, ready, needsTwoFactorSetup } = useAuth()
   const location = useLocation()
 
-  //Mli katdir refresh l lpage useAuth() katakhod 
-  // 300ms bach tsowel api.auth.me() chkoun m-connecti
-  // Ila matsennitich ready === true, 
-  // lguard kaychouf user === null f llowel o kaysiftk l /auth/login b lghalat!
   if (!ready) {
     return null
   }
@@ -27,7 +23,7 @@ export function RequireRole({ roles, children }: roleProps) {
   if (!roles.includes(user.role)) {
     return <Navigate to="/" replace />
   }
-  //lach anmchi lprofile
+
   if (needsTwoFactorSetup && location.pathname !== '/donor/profile') {
     return <Navigate to="/donor/profile" replace />
   }

@@ -45,21 +45,16 @@ export default function DashboardPage() {
   const isEligible = user?.eligibleNow ?? true
 
   const unlockedCount = badges.filter((b) => b.unlocked).length
-  // to Back later !
+
   const nextDate = user?.nextEligibleDate ? new Date(user.nextEligibleDate) : null
-  const formattedEligibleDate = nextDate
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(nextDate)
-    : ''
-  const daysRemaining = nextDate
-    ? Math.max(1, Math.ceil((nextDate.getTime() - Date.now()) / 86_400_000))
-    : 0
+  const formattedEligibleDate = nextDate ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(nextDate) : ''
+  const daysRemaining = nextDate ? Math.max(1, Math.ceil((nextDate.getTime() - Date.now()) / 86_400_000)) : 0
   const formatSlotDate = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, {
       timeZone: 'Africa/Casablanca',
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(new Date(iso))
-  // const test = false
   return (
     <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

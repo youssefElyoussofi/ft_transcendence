@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
 import { translateError } from '../../i18n/translateError'
 import Notice from '../../shared_components/base/Notice'
+import ConfirmDialog from '../../dialog/dialog_msg/ConfirmDialog'
 
 const ROLE_BADGE: Record<SystemRole, string> = {
   SYSTEM_ADMIN: 'bg-purple-100 text-purple-700',
@@ -26,7 +27,12 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [banner, setBanner] = useState<string | null>(null)
-  const [deletingId, setDeletingId] = useState<string | null>(null)
+  // const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  //for modal
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   async function loadAll() {
     try {
@@ -58,26 +64,25 @@ export default function UsersPage() {
     void loadAll()
   }, [])
 
-  async function handleDelete(target: User) {
-    if (!window.confirm(t('admin.confirmDeleteUser', { name: target.name }))) {
-      return
-    }
+  function openDeleteDialog(target: User) {
+    setDeleteError(null)
+    setDeleteTarget(target)
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return
     try {
-      setDeletingId(target.id)
-      setError(null)
+      setDeleting(true)
+      setDeleteError(null)
       setBanner(null)
-      await api.users.remove(target.id)
-      setUsers((prev) => (
-        prev.filter((u) =>
-          u.id !== target.id
-        )
-      )
-      )
+      await api.users.remove(deleteTarget.id)
+      setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id))
       setBanner(t('admin.userDeleted'))
+      setDeleteTarget(null)
     } catch (err) {
-      setError(translateError(err))
+      setDeleteError(translateError(err))
     } finally {
-      setDeletingId(null)
+      setDeleting(false)
     }
   }
   function handleSaved(message: string) {
@@ -177,10 +182,10 @@ export default function UsersPage() {
                 </td>
                 <td className="text-xs py-4 px-6">
                   <div className="flex gap-2">
-                    <Button version="secondary" v_size="sm" disabled={deletingId === user.id} onClick={() => setModalTarget(user)}>
+                    <Button version="secondary" v_size="sm" onClick={() => setModalTarget(user)}>
                       {t('common.edit')}
                     </Button>
-                    <Button version="delete" v_size="sm" busy={deletingId === user.id} onClick={() => void handleDelete(user)}>
+                    <Button version="delete" v_size="sm" onClick={() => openDeleteDialog(user)}>
                       {t('common.delete')}
                     </Button>
                   </div>
@@ -200,6 +205,16 @@ export default function UsersPage() {
           onSaved={handleSaved}
         />
       )}
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title={t('admin.deleteUserTitle', 'Delete user')}
+        text={t('admin.confirmDeleteUser', { name: deleteTarget?.name ?? '' })}
+        confirmLabel={t('common.delete')}
+        busy={deleting}
+        error={deleteError}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </>
   )
 }
