@@ -385,9 +385,7 @@ export default function BookingPage() {
 
                         <span className="text-xs font-bold text-slate-400 mt-4">{t('donor.stepSlot')}</span>
                         <span className="text-sm font-semibold text-slate-800 mt-0.5">
-                            {selectedSlot
-                                ? `${dayParts(selectedSlot.startsAt).day} ${dayParts(selectedSlot.startsAt).month} · ${formatTime(selectedSlot.startsAt)}`
-                                : '—'}
+                            {selectedSlot ? `${dayParts(selectedSlot.startsAt).day} ${dayParts(selectedSlot.startsAt).month} · ${formatTime(selectedSlot.startsAt)}` : '—'}
                         </span>
 
                         <span className="text-xs font-bold text-slate-400 mt-4">{t('donor.summaryWeight')}</span>

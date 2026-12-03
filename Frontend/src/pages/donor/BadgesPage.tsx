@@ -146,11 +146,7 @@ export default function Badge() {
                                 )}
                             </div>
                         </div>
-                        {/* to back later}
-                            {/* <div className="relative bg-slate-200 w-full rounded-full h-4 mt-4 overflow-hidden"> */}
-                        {/* <div className="bg-brand-500 h-4 rounded-full transition-all duration-300"
-                                    style={{ width: `${Math.min(100, Math.max(0, progress.progressPercent))}%` }} />
-                            </div> */}
+
                     </Card>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">

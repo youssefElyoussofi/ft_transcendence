@@ -7,6 +7,7 @@ import type { Center, CenterStaff } from '../../api/types'
 import { api } from '../../api'
 import { translateError } from '../../i18n/translateError'
 import Notice from '../../shared_components/base/Notice'
+import ConfirmDialog from '../../dialog/dialog_msg/ConfirmDialog'
 
 
 export default function CentersAdminPage() {
@@ -19,7 +20,10 @@ export default function CentersAdminPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [banner, setBanner] = useState<string | null>(null)
-  const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  const [deleteTarget, setDeleteTarget] = useState<Center | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [unassigningId, setUnassigningId] = useState<string | null>(null)
 
   async function loadAll() {
@@ -46,21 +50,25 @@ export default function CentersAdminPage() {
     void loadAll()
   }, [])
 
-  async function handleDeleteCenter(target: Center) {
-    if (!window.confirm(t('admin.confirmDeleteCenter', { name: target.centerName }))) {
-      return
-    }
+  function openDeleteDialog(target: Center) {
+    setDeleteError(null)
+    setDeleteTarget(target)
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return
     try {
-      setDeletingId(target.id)
-      setError(null)
+      setDeleting(true)
+      setDeleteError(null)
       setBanner(null)
-      await api.centers.remove(target.id)
-      setCenters((prev) => prev.filter((c) => c.id !== target.id))
+      await api.centers.remove(deleteTarget.id)
+      setCenters((prev) => prev.filter((c) => c.id !== deleteTarget.id))
       setBanner(t('admin.centerDeleted'))
+      setDeleteTarget(null)
     } catch (err) {
-      setError(translateError(err))
+      setDeleteError(translateError(err))
     } finally {
-      setDeletingId(null)
+      setDeleting(false)
     }
   }
 
@@ -136,7 +144,7 @@ export default function CentersAdminPage() {
 
                   <div className="flex items-center gap-2 shrink-0">
                     <Button version="secondary" v_size="sm" className="flex items-center gap-1.5"
-                      disabled={deletingId === center.id}  onClick={() => setModalTarget(center)}>
+                      onClick={() => setModalTarget(center)}>
                       <svg className="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                       </svg>
@@ -144,8 +152,7 @@ export default function CentersAdminPage() {
                     </Button>
 
                     <Button version="secondary" v_size="sm" className="text-brand-600 border-brand-200!"
-                      busy={deletingId === center.id}
-                      onClick={() => void handleDeleteCenter(center)}>
+                      onClick={() => openDeleteDialog(center)}>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
@@ -222,6 +229,16 @@ export default function CentersAdminPage() {
           onSaved={handleSaved}
         />
       )}
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title={t('admin.deleteCenterTitle', 'Delete center')}
+        text={t('admin.confirmDeleteCenter', { name: deleteTarget?.centerName ?? '' })}
+        confirmLabel={t('common.delete')}
+        busy={deleting}
+        error={deleteError}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </>
   )
 }

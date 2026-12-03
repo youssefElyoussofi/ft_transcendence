@@ -70,6 +70,7 @@ export const router = createBrowserRouter([
           { path: '/donor/badges', element: <BadgesPage /> },
         ],
       },
+      
       {
         element: (
           <RequireRole roles={STAFF}>
