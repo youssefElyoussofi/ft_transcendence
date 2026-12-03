@@ -97,7 +97,7 @@ export function seed(): Db {
     ['b1', 'First Drop', 1, 'first-drop'], ['b2', 'Regular Donor', 3, 'regular'],
     ['b3', 'Life Hero', 5, 'hero'], ['b4', 'RedDrop Champion', 10, 'champion']
   ] as const).map(([id, name, n, file]) => ({
-    id, badgeDisplayName: name, badgeImageWebLink: `/assets/badges/${file}.svg`,
+    id, badgeDisplayName: name, badgeImageKey: `/assets/badges/${file}.svg`,
     donationsRequiredToUnlockBadge: n, unlocked: false, unlockedAt: null }))
 
   /* a little history, so the staff board, the overdue list and the charts have something to show */

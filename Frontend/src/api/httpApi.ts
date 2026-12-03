@@ -95,7 +95,7 @@ export const httpApi = {
         validate:(id: string) => d<T.ValidateDonationResponse>(http.post(`/donations/appointments/${id}/validate`))
     },
     badges: {
-        mine: () => d<T.BadgeProgress>(http.get('/badges/mine')) 
+        mine: () => d<T.Badge[]>(http.get('/badges/mine'))
     },
     notifications: {
         list:    () => d<T.Notification[]>(http.get('/notifications')),

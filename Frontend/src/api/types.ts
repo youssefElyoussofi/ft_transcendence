@@ -89,7 +89,7 @@ export interface Appointment {
 
 /* donations, badges, notifications */
 export interface Badge {
-  id: Uuid; badgeDisplayName: string; badgeImageWebLink: string
+  id: Uuid; badgeDisplayName: string; badgeImageKey: string
   donationsRequiredToUnlockBadge: number; unlocked: boolean; unlockedAt: Instant | null
 }
 export interface BadgeProgress {

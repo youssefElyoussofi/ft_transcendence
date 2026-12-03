@@ -406,15 +406,15 @@ export const mockApi = {
     })
   },
 
-  badges: {
-    mine: () => respond<T.BadgeProgress>(() => {
+badges: {
+    mine: () => respond<T.Badge[]>(() => {
       const u = active(), held = new Map(db.userBadges.filter(b => b.userId === u.id).map(b => [b.badgeId, b.unlockedAt]))
-      const badges = db.badges.map(b => ({ ...b, unlocked: held.has(b.id), unlockedAt: held.get(b.id) ?? null }))
-      const next = badges.find(b => b.donationsRequiredToUnlockBadge > u.donationsCount) ?? null
-      const prev = [...badges].reverse().find(b => b.donationsRequiredToUnlockBadge <= u.donationsCount)?.donationsRequiredToUnlockBadge ?? 0
-      const percent = next ? Math.round((u.donationsCount - prev) * 100 / (next.donationsRequiredToUnlockBadge - prev)) : 100
-      return { donationsCount: u.donationsCount, badges, nextBadge: next,
-               donationsToNext: next ? next.donationsRequiredToUnlockBadge - u.donationsCount : 0, progressPercent: percent }
+      return db.badges.map(b => ({
+        ...b,
+        badgeImageKey: (b as { badgeImageKey?: string; badgeImageWebLink?: string }).badgeImageKey ?? (b as { badgeImageWebLink?: string }).badgeImageWebLink ?? '',
+        unlocked: held.has(b.id),
+        unlockedAt: held.get(b.id) ?? null,
+      }))
     })
   },
 
