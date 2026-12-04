@@ -34,14 +34,9 @@ public class AuthController {
     private final TwoFactorService twoFactorService;
 
     @PostMapping("/register")
-    public ResponseEntity<LoginResponse> register(
-            @Valid @RequestBody RegisterRequest request,
-            HttpServletResponse response
-    ) {
-
-        var authOutcome = authService.register(request);
-        addCookies(response, authOutcome.getCookies());
-        return ResponseEntity.status(HttpStatus.CREATED).body(authOutcome.getBody());
+    public ResponseEntity<Map<String, String>> register(@Valid @RequestBody RegisterRequest request) {
+        authService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("status", "registered-successfully"));
     }
 
     @PostMapping("/login")

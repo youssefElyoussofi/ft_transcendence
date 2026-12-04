@@ -161,7 +161,8 @@
     "oauthCompleteSubtitle": "We need a few details that {provider} does not share with us.",
     "oauthCompleteAction": "Finish signing up",
     "oauthWorking": "Signing you in…",
-    "oauthFailed": "That sign-in did not work. Please try again."
+    "oauthFailed": "That sign-in did not work. Please try again.",
+    "registerSuccess": "Your account has been created. You can now sign in."
   },
   "validation": {
     "required": "This field is required",

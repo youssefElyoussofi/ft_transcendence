@@ -7,7 +7,7 @@ import { useAuth } from '../../auth/useAuth'
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { translateError } from '../../i18n/translateError'
 import type { BloodType, IsoDate, Locale, OAuthCompleteRequest } from '../../api/types'
-import { rules, validate } from '../../lib/validate'
+import { isEmpty, rules, validate } from '../../lib/validate'
 import { Field, inputClass } from '../../shared_components/base/Field'
 import Select,  { type Option } from '../../shared_components/base/Select'
 import { BLOOD_TYPE_OPTIONS, LOCALE_OPTIONS } from '../../lib/constants'
@@ -72,6 +72,7 @@ export default function OAuthCallbackPage() {
         return;
       }
       setUser(user)
+      setLocale(user.preferredLocale)
       navigate('/donor/dashboard', {replace: true})
     })
     .catch(err =>{
@@ -90,7 +91,6 @@ export default function OAuthCallbackPage() {
   })
   const [busy, setBusy] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
-  const isEmpty = (obj: Record<string, string>) => Object.keys(obj).length === 0;
   const [errors, setErrors] = useState<Record<string, string>>({})
   const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))

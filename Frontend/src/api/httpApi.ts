@@ -28,7 +28,7 @@ export const httpApi = {
         login:     (b: T.LoginRequest) => d<T.LoginResponse>(http.post('/auth/login', b)),
         verify2fa: (challengeToken: string, code: string) =>
                     d<T.LoginResponse>(http.post('/auth/2fa/verify', { challengeToken, code })),
-        register:  (b: T.RegisterRequest) => d<T.LoginResponse>(http.post('/auth/register', b)),
+        register:  (b: T.RegisterRequest) => none(http.post('/auth/register', b)),
         completeOAuth: (b: T.OAuthCompleteRequest) => d<T.LoginResponse>(http.post('/auth/oauth/complete', b)),
         logout:    () => none(http.post('/auth/logout')),
         setPassword: (currentPassword: string | null, newPassword: string) =>

@@ -3,6 +3,7 @@ import { api } from '../api'
 import type { User } from '../api/types'
 import { AuthContext } from './useAuth'
 import { setSessionLostHandler } from '../api/http'
+import { setLocale } from '../i18n'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -19,12 +20,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await api.auth.login({ email, password })
-    if (!res.twoFactorRequired) setUser(res.user)
+    if (!res.twoFactorRequired){
+      setUser(res.user)
+      if(res.user)
+        setLocale(res.user.preferredLocale)
+    }
     return res                                   // the page shows the 2FA step when needed
   }, [])
 
   const verify2fa = useCallback(async (challengeToken: string, code: string) => {
-    setUser((await api.auth.verify2fa(challengeToken, code)).user)
+    const res = await api.auth.verify2fa(challengeToken, code)
+    setUser(res.user)
+    if(res.user)
+      setLocale(res.user.preferredLocale)
   }, [])
 
   const logout = useCallback(async () => {

@@ -41,3 +41,5 @@ export function validate<F extends Record<string, string>>(
   }
   return errors
 }
+
+export const isEmpty = (obj: Record<string, string>) => Object.keys(obj).length === 0;

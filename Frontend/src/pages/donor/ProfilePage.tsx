@@ -6,7 +6,7 @@ import { Field, inputClass } from '../../shared_components/base/Field'
 import { BLOOD_TYPE_OPTIONS, LOCALE_OPTIONS } from '../../lib/constants'
 import type { BloodType, IsoDate, Locale, ProfileRequest, TwoFactorSetup, User } from '../../api/types'
 import { useTranslation } from 'react-i18next'
-import { rules, validate } from '../../lib/validate'
+import { isEmpty, rules, validate } from '../../lib/validate'
 import { api, ApiError } from '../../api'
 import { useAuth } from '../../auth/useAuth'
 import { translateError } from '../../i18n/translateError'
@@ -37,8 +37,6 @@ function toProfileRequest(form: profileFormType, bloodType: BloodChoice , prefer
     preferredLocale: preferredLocale
   }
 }
-
-const isEmpty = (obj: Record<string, string>) => Object.keys(obj).length === 0;
 
 function AccountCard({user}: {user: User}) {
 

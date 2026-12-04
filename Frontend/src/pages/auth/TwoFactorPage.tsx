@@ -9,7 +9,7 @@ import { useAuth } from '../../auth/useAuth'
 import Notice from '../../shared_components/base/Notice'
 import { translateError } from '../../i18n/translateError'
 import { ApiError } from '../../api'
-import { rules, validate } from '../../lib/validate'
+import { isEmpty, rules, validate } from '../../lib/validate'
 
 export default function TwoFactorPage() {
 
@@ -22,7 +22,7 @@ export default function TwoFactorPage() {
   const [busy, setBusy] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
-  const isEmpty = (obj: Record<string, string>) => Object.keys(obj).length === 0;
+ 
 
 
 
@@ -43,6 +43,7 @@ export default function TwoFactorPage() {
     try {
       setBusy(true)
       await verify2fa(challengeToken, code)
+      
     } catch(err) {
       setServerError(translateError(err))
       if(err instanceof ApiError && err.code === "TWO_FACTOR_CHALLENGE_EXPIRED")

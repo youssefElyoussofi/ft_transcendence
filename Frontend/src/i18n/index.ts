@@ -33,6 +33,8 @@ void i18n.use(initReactI18next).init({
 
 
 export function setLocale(code: string): void {
+  if(!code)
+    return
   const locale = LOCALES.find(l => l.value === code) ?? LOCALES[1]
   void i18n.changeLanguage(locale.value)
   document.documentElement.lang = locale.value

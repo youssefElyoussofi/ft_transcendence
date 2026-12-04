@@ -161,7 +161,8 @@
     "oauthCompleteSubtitle": "Il nous manque quelques informations que {provider} ne nous transmet pas.",
     "oauthCompleteAction": "Terminer l'inscription",
     "oauthWorking": "Connexion en cours…",
-    "oauthFailed": "Cette connexion n'a pas abouti. Veuillez réessayer."
+    "oauthFailed": "Cette connexion n'a pas abouti. Veuillez réessayer.",
+    "registerSuccess": "Votre compte a été créé. Vous pouvez maintenant vous connecter."
   },
   "validation": {
     "required": "Ce champ est obligatoire",
