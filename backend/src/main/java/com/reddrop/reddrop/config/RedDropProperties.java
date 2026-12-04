@@ -20,7 +20,7 @@ public class RedDropProperties {
     private String secret;
 
     @Min(1)
-    private int accessTokenExpirationMinutes = 15;
+    private int accessTokenExpirationMinutes = 60;
 
     @Min(1)
     private int refreshTokenExpirationDays = 7;

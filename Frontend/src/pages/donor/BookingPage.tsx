@@ -393,7 +393,7 @@ export default function BookingPage() {
 
                         <span className="text-xs font-bold text-slate-400 mt-4">{t('eligibility.summaryWeight')}</span>
                         <span className="text-sm font-semibold text-slate-800 mt-0.5">
-                            {weight ? `${weight} kg` : '—'}
+                            {weight ? <span dir="ltr">{weight} kg</span> : '—'}
                         </span>
                         {pending && (
                             <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 mt-4">
