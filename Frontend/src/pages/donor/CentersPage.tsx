@@ -121,7 +121,7 @@ export default function CentersPage() {
                         </svg>
                       </div>
                       <div className="min-w-0">
-                        <h2 className="text-lg font-bold text-slate-900">{item.center.centerName}</h2>
+                        <h2 className="text-lg font-bold text-slate-900 break-words">{item.center.centerName}</h2>
                         <span className="text-sm text-slate-500">{item.center.centerCityLocation}</span>
                       </div>
                     </div>
