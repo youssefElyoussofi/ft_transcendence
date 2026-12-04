@@ -10,6 +10,7 @@ import { translateError } from '../../i18n/translateError'
 import { formatDate } from '../../lib/format'
 import Notice from '../../shared_components/base/Notice'
 import ConfirmDialog from '../../dialog/dialog_msg/ConfirmDialog'
+import { useAuth } from '../../auth/useAuth'
 
 const ROLE_BADGE: Record<SystemRole, string> = {
   SYSTEM_ADMIN: 'bg-purple-100 text-purple-700',
@@ -28,17 +29,14 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [banner, setBanner] = useState<string | null>(null)
-  // const [deletingId, setDeletingId] = useState<string | null>(null)
 
-  //for modal
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
+  const { user: me } = useAuth()
   async function loadAll() {
     try {
-      setLoading(true)
-      setError(null)
       const [usersList, centersList] = await Promise.all([
         api.users.list(),
         api.centers.list()
@@ -55,6 +53,7 @@ export default function UsersPage() {
       setUsers(usersList)
       setCenters(centersList)
       setCenterOf(dlist)
+      setError(null)
     } catch (err) {
       setError(translateError(err))
     } finally {
@@ -89,6 +88,8 @@ export default function UsersPage() {
   function handleSaved(message: string) {
     setModalTarget(null)
     setBanner(message)
+    setLoading(true)
+    setError(null)
     void loadAll()
   }
   const filtered = users.filter((u) => {
@@ -186,7 +187,7 @@ export default function UsersPage() {
                     <Button version="secondary" v_size="sm" onClick={() => setModalTarget(user)}>
                       {t('common.edit')}
                     </Button>
-                    <Button version="delete" v_size="sm" onClick={() => openDeleteDialog(user)}>
+                    <Button version="delete" v_size="sm" disabled={user.id === me?.id} onClick={() => openDeleteDialog(user)}>
                       {t('common.delete')}
                     </Button>
                   </div>

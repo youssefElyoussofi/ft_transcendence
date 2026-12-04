@@ -57,10 +57,6 @@ export default function BookingPage() {
                 return
             }
             try {
-                if (!silent) {
-                    setLoading(true)
-                    setLoadError(null)
-                }
                 const [centerRes, bookableSlots, pendingAppt] = await Promise.all(
                     [
                         api.centers.get(centerId),
@@ -71,6 +67,7 @@ export default function BookingPage() {
                 setCenter(centerRes.center)
                 setSlots(bookableSlots)
                 setPending(pendingAppt)
+                setLoadError(null)
             } catch (err) {
                 if (!silent) {
                     setLoadError(translateError(err))
@@ -108,13 +105,14 @@ export default function BookingPage() {
     const activeDay = selectedDay && slotsByDay.has(selectedDay) ? selectedDay : (days[0] ?? null)
     const daySlots = activeDay ? (slotsByDay.get(activeDay) ?? []) : []
     const selectedSlot = daySlots.find((s) => s.id === selectedSlotId) ?? null
-    // offset > 0 = towards the end of the list. In RTL the end is on the left, so the physical scroll is reversed.
+
     function scrollByOffset(offset: number) {
         const el = scrollContainerRef.current
         if (!el) return
         const rtl = getComputedStyle(el).direction === 'rtl'
         el.scrollBy({ left: rtl ? -offset : offset, behavior: 'smooth' })
     }
+
     function buildQuestionnaire(): Questionnaire {
         let weightKg: number | null = null
 
@@ -133,10 +131,17 @@ export default function BookingPage() {
             surgeryInLastSixMonths: answers.surgeryInLastSixMonths === true
         }
     }
+
+    function isValidWeight(): boolean {
+        if (!weight.trim()) return false
+        const numericWeight = Number(weight)
+        return !Number.isNaN(numericWeight) && numericWeight >= 30 && numericWeight <= 250
+    }
+
     async function handleCheckEligibility(e: React.FormEvent) {
         e.preventDefault()
-        const numericWeight = Number(weight)
-        if (!weight || Number.isNaN(numericWeight) || numericWeight <= 0) {
+        // const numericWeight = Number(weight)
+        if (!isValidWeight()) {
             setCheckError(t('donor.invalidWeight'))
             return
         }
@@ -154,6 +159,10 @@ export default function BookingPage() {
     }
     async function handleBook() {
         if (!selectedSlot || !eligibility?.eligible) {
+            return
+        }
+        if (!isValidWeight()) {
+            setSubmitError(t('donor.invalidWeight'))
             return
         }
         try {
@@ -191,7 +200,7 @@ export default function BookingPage() {
             <Card version="default" className="p-6 flex flex-col items-start gap-4">
                 <p className="text-sm text-red-700">{loadError ?? t('errors.NOT_FOUND')}</p>
                 <div className="flex gap-3">
-                    <Button version="primary" v_size="sm" onClick={() => void loadData(false)}>
+                    <Button version="primary" v_size="sm" onClick={() => { setLoading(true); setLoadError(null); void loadData(false) }}>
                         {t('common.retry')}
                     </Button>
                     <Button version="secondary" v_size="sm" onClick={() => navigate('/donor/centers')}>
@@ -292,8 +301,7 @@ export default function BookingPage() {
                                     {activeDay
                                         ? t('donor.slotsFor', {
                                             date: `${dayParts(daySlots[0].startsAt).day} ${dayParts(daySlots[0].startsAt).month}`,
-                                        })
-                                        : ''}
+                                        }) : ''}
                                 </span>
                                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-2.5">
                                     {daySlots.map((slot) => (
@@ -326,7 +334,9 @@ export default function BookingPage() {
 
                         <form onSubmit={handleCheckEligibility} className="flex flex-col mt-4">
                             <Field id="eligibility-weight" label={t('donor.weightLabel')}>
-                                <input id="eligibility-weight" type="number" value={weight} onChange={(e) => { setWeight(e.target.value); setEligibility(null) }} placeholder="68" className={inputClass} />
+                                <input id="eligibility-weight" type="number" min={30} max={250} value={weight}
+                                    onChange={(e) => { setWeight(e.target.value); setEligibility(null); setCheckError(null) }}
+                                    placeholder="68" className={inputClass} />
                             </Field>
 
                             <div className="flex flex-col gap-2.5 mt-5">

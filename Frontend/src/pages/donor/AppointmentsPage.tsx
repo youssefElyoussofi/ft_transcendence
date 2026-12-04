@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Table from '../../shared_components/base/Table'
 import Button from '../../shared_components/base/Button'
 import StatusBadge from '../../shared_components/base/StatusBadge'
@@ -9,6 +9,7 @@ import { api } from '../../api'
 import { translateError } from '../../i18n/translateError'
 import { formatDateTime } from '../../lib/format'
 import type { Appointment } from '../../api/types'
+import Notice from '../../shared_components/base/Notice'
 
 export default function AppointmentsPage() {
   const { t } = useTranslation()
@@ -20,12 +21,22 @@ export default function AppointmentsPage() {
   const [cancelling, setCancelling] = useState(false)
   const CANCEL_CUTOFF_MS = 2 * 60 * 60 * 1000
 
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60000)
+    return () => clearInterval(id)
+  }, [])
+
+  const location = useLocation()
+  const [bookedBanner, setBookedBanner] = useState(
+    Boolean((location.state as { booked?: boolean } | null)?.booked)
+  )
+
   useEffect(() => {
     let cancelled = false
     async function loadAppointments() {
       try {
-        setLoading(true)
-        setError(null)
         const data = await api.appointments.mine()
         if (!cancelled) {
           setAppointments(data)
@@ -40,11 +51,11 @@ export default function AppointmentsPage() {
         }
       }
     }
-    loadAppointments()
+    void loadAppointments()
     return () => {
       cancelled = true
     }
-  }, [t])
+  }, [])
 
 
   async function handleConfirmCancel() {
@@ -60,6 +71,7 @@ export default function AppointmentsPage() {
       )
       )
       setCancelTargetId(null)
+      setBookedBanner(false)
     } catch (err) {
       setError(translateError(err))
       setCancelTargetId(null)
@@ -88,9 +100,9 @@ export default function AppointmentsPage() {
         </Button>
       </div>
 
-      {error && (
-        <div className="mt-6 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-          {error}
+      {bookedBanner && (
+        <div className="mt-6">
+          <Notice kind="ok">{t('donor.bookingSuccess')}</Notice>
         </div>
       )}
 
@@ -99,20 +111,19 @@ export default function AppointmentsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-400">
             {t('common.loading')}
           </div>
+        ) : error ? (
+          <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+            {error}
+          </div>
         ) : appointments.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
             {t('donor.noAppointments')}
           </div>
         ) : (
           <Table
-            headers={[
-              t('staff.time'),
-              t('admin.center'),
-              t('common.status'),
-              t('common.actions'),
-            ]} >
+            headers={[ t('staff.time'), t('admin.center'), t('common.status'), t('common.actions')]} >
             {appointments.map((apt) => {
-              const tooLate = Date.parse(apt.scheduledDateAndTime) - Date.now() < CANCEL_CUTOFF_MS
+              const tooLate = Date.parse(apt.scheduledDateAndTime) - now < CANCEL_CUTOFF_MS
 
               return (
                 <tr key={apt.id} className="bg-white border-b border-slate-200">
@@ -134,7 +145,8 @@ export default function AppointmentsPage() {
                     )}
                   </td>
                 </tr>
-              )})}
+              )
+            })}
           </Table>
         )}
       </div>
