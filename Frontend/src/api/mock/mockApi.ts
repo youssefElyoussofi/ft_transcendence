@@ -153,14 +153,13 @@ export const mockApi = {
       PENDING_2FA.delete(challengeToken); setCurrent(id)
       return { twoFactorRequired: false, challengeToken: null, user: publicUser(me()) }
     }),
-    register: (b: T.RegisterRequest) => respond<T.LoginResponse>(() => {
+    register: (b: T.RegisterRequest) => respond(() => {
       if (db.users.some(u => u.email.toLowerCase() === b.email.toLowerCase()))
         fail(409, 'EMAIL_ALREADY_USED', 'That e-mail is already registered')
       const u: DbUser = { ...b, id: uid(), role: 'DONOR_USER', twoFactorEnabled: false, hasPassword: true,
                           lastDonationDate: null, donationsCount: 0, nextEligibleDate: null, eligibleNow: true,
                           createdAt: now(), centerId: null }
       db.users.push(u); save(); setCurrent(u.id)
-      return { twoFactorRequired: false, challengeToken: null, user: publicUser(u) }
     }),
     /* Google / 42 sign-up only exists on the real backend */
     completeOAuth: (b: T.OAuthCompleteRequest) => respond<T.LoginResponse>(() =>

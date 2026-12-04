@@ -161,7 +161,8 @@
     "oauthCompleteSubtitle": "نحتاج بعض المعلومات التي لا يشاركها معنا {provider}.",
     "oauthCompleteAction": "إتمام التسجيل",
     "oauthWorking": "جارٍ تسجيل دخولك…",
-    "oauthFailed": "لم ينجح تسجيل الدخول. يرجى المحاولة مرة أخرى."
+    "oauthFailed": "لم ينجح تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+    "registerSuccess": "تم إنشاء حسابك. يمكنك الآن تسجيل الدخول."
   },
   "validation": {
     "required": "هذا الحقل إلزامي",

@@ -38,8 +38,8 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthOutcome register(RegisterRequest request) {
-        var user =  userService.createLocalUser(
+    public void register(RegisterRequest request) {
+        userService.createLocalUser(
                 request.email(),
                 request.password(),
                 request.name(),
@@ -50,7 +50,6 @@ public class AuthService {
                 request.preferredLocale(),
                 SystemRole.DONOR_USER
         );
-        return new AuthOutcome(LoginResponse.completed(UserResponse.from(user)), signIn(user));
     }
 
     public AuthOutcome login(LoginRequest request) {
