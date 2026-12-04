@@ -52,10 +52,10 @@ public class DataSeeder implements ApplicationRunner {
         List<TransfusionCenter> centers = seedCenters.seed();
         List<User> staffs = seedStaffs(centers);
 
-        List<Slot> slotsCenter01 = seedSlots.seedToday(centers.getFirst());
-        List<Slot> slotsCenter02 = seedSlots.seedFuture(centers.get(1));
-        List<Slot> slotsCenter03 = seedSlots.seedFuture(centers.get(2));
-        List<Slot> slotsCenter04 = seedSlots.seedFuture(centers.get(3));
+        List<Slot> slotsCenter01 = seedSlots.seed(centers.getFirst(),2,true,true,4);
+        List<Slot> slotsCenter02 = seedSlots.seed(centers.get(1),3,true,false,6);
+        List<Slot> slotsCenter03 = seedSlots.seed(centers.get(2),5,false,true,8);
+        List<Slot> slotsCenter04 = seedSlots.seed(centers.get(3),10,true,true,3);
 
 
         int cancelCount = 0;
@@ -71,7 +71,7 @@ public class DataSeeder implements ApplicationRunner {
             User donor = donors.get(donorIndex);
             if (donorIndex < 2)
                 seedAppointments.seedValidation(slot,donor,badges);
-            if (donorIndex > 2)
+            if (donorIndex >= 2)
                 seedAppointments.seedPending(slot,donor);
             donorIndex++;
         }
