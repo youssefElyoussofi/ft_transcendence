@@ -20,9 +20,8 @@ export function connectRealtime(onNotification: (n: Notification) => void): void
       })
       useConnected.setState({ connected: true })
     },
-    onWebSocketClose: () => useConnected.setState({ connected: false }),
-    onStompError: f => console.warn('[realtime]', f.headers.message)
-  })
+    onWebSocketClose: () => useConnected.setState({ connected: false })
+    })
   client.activate()
 }
 

@@ -7,6 +7,7 @@ import type { Center, SystemRole, User } from '../../api/types'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api'
 import { translateError } from '../../i18n/translateError'
+import { formatDate } from '../../lib/format'
 import Notice from '../../shared_components/base/Notice'
 import ConfirmDialog from '../../dialog/dialog_msg/ConfirmDialog'
 
@@ -124,17 +125,17 @@ export default function UsersPage() {
         </div>
       )}
       <Card version="default" className="mt-8 p-4 w-full">
-        <label htmlFor="user-search" className="text-sm text-slate-600 font-bold ml-1">
+        <label htmlFor="user-search" className="text-sm text-slate-600 font-bold ms-1">
           {t('admin.searchUsers')}
         </label>
         <div className="flex items-center gap-3 w-full mt-2">
           <div className="relative flex-1">
-            <div className="absolute pl-4 flex items-center pointer-events-none h-full">
+            <div className="absolute ps-4 flex items-center pointer-events-none h-full">
               <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
-            <input id="user-search" type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('admin.searchUsersPlaceholder')} className="pl-11 w-full pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-brand-500 transition-all" />
+            <input id="user-search" type="text" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('admin.searchUsers')} className="ps-11 w-full pe-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-brand-500 transition-all" />
           </div>
           {query && (
             <Button version="secondary" v_size="md" onClick={() => setQuery('')}>
@@ -178,7 +179,7 @@ export default function UsersPage() {
                 </td>
                 <td className="text-sm py-4 px-6 text-slate-700">{user.donationsCount}</td>
                 <td className="text-sm py-4 px-6 text-slate-400">
-                  {new Date(user.createdAt).toLocaleDateString()}
+                  {formatDate(user.createdAt)}
                 </td>
                 <td className="text-xs py-4 px-6">
                   <div className="flex gap-2">
@@ -207,8 +208,8 @@ export default function UsersPage() {
       )}
       <ConfirmDialog
         open={deleteTarget !== null}
-        title={t('admin.deleteUserTitle', 'Delete user')}
-        text={t('admin.confirmDeleteUser', { name: deleteTarget?.name ?? '' })}
+        title={t('admin.deleteUserConfirmTitle')}
+        text={t('admin.deleteUserConfirmText', { name: deleteTarget?.name ?? '' })}
         confirmLabel={t('common.delete')}
         busy={deleting}
         error={deleteError}

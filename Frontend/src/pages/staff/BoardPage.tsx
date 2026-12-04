@@ -171,7 +171,7 @@ export default function BoardPage() {
         <>
             <div className='flex flex-col'>
                 <span className='text-[27px] font-bold'>{work.center ? t('staff.boardTitle', { center: work.center.centerName }) : t('nav.board')}</span>
-                <span className='text-sm text-slate-600 mt-2 ml-1'>{t('staff.boardSubtitle')}</span>
+                <span className='text-sm text-slate-600 mt-2 ms-1'>{t('staff.boardSubtitle')}</span>
             </div>
             <CenterPicker work={work} />
             <WithCenter work={work}>{center=><Board key={center.id} center={center}></Board>}</WithCenter>

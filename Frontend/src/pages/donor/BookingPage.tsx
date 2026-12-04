@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { Appointment, Center, EligibilityResult, Questionnaire, Slot } from '../../api/types'
 import { api, ApiError } from '../../api'
 import { useTranslation } from 'react-i18next'
+import { translateError } from '../../i18n/translateError'
 import { dayKey, dayParts, formatTime } from '../../lib/format'
 import { useTopic } from '../../realtime/useTopic'
 
@@ -72,15 +73,14 @@ export default function BookingPage() {
                 setPending(pendingAppt)
             } catch (err) {
                 if (!silent) {
-                    const code = err instanceof ApiError ? err.code : 'NETWORK'
-                    setLoadError(t(`errors.${code}`))
+                    setLoadError(translateError(err))
                 }
             } finally {
                 if (!silent) {
                     setLoading(false)
                 }
             }
-        }, [centerId, t]
+        }, [centerId]
     )
     useEffect(() => {
         void loadData(false)
@@ -108,8 +108,12 @@ export default function BookingPage() {
     const activeDay = selectedDay && slotsByDay.has(selectedDay) ? selectedDay : (days[0] ?? null)
     const daySlots = activeDay ? (slotsByDay.get(activeDay) ?? []) : []
     const selectedSlot = daySlots.find((s) => s.id === selectedSlotId) ?? null
+    // offset > 0 = towards the end of the list. In RTL the end is on the left, so the physical scroll is reversed.
     function scrollByOffset(offset: number) {
-        scrollContainerRef.current?.scrollBy({ left: offset, behavior: 'smooth' })
+        const el = scrollContainerRef.current
+        if (!el) return
+        const rtl = getComputedStyle(el).direction === 'rtl'
+        el.scrollBy({ left: rtl ? -offset : offset, behavior: 'smooth' })
     }
     function buildQuestionnaire(): Questionnaire {
         let weightKg: number | null = null
@@ -142,8 +146,7 @@ export default function BookingPage() {
             const res = await api.appointments.check(buildQuestionnaire())
             setEligibility(res)
         } catch (err) {
-            const code = err instanceof ApiError ? err.code : 'NETWORK'
-            setCheckError(t(`errors.${code}`))
+            setCheckError(translateError(err))
             setEligibility(null)
         } finally {
             setChecking(false)
@@ -166,7 +169,7 @@ export default function BookingPage() {
                 setSelectedSlotId(null)
                 return
             }
-            setSubmitError(t(`errors.${code}`))
+            setSubmitError(translateError(err))
             if (code === 'SLOT_FULL' || code === 'SLOT_ALREADY_USED') {
                 setSelectedSlotId(null)
                 void loadData(true)
@@ -208,7 +211,7 @@ export default function BookingPage() {
                     <span className="text-sm text-slate-500 mt-1">{center.centerCityLocation}</span>
                 </div>
                 <Button version="secondary" v_size="sm" onClick={() => navigate('/donor/centers')}>
-                    ← {t('common.back')}
+                    <span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {t('common.back')}
                 </Button>
             </div>
 
@@ -217,19 +220,19 @@ export default function BookingPage() {
                     <span className="flex items-center justify-center w-5 h-5 rounded-full bg-brand-600 text-white text-xs font-bold shrink-0">
                         1
                     </span>
-                    <span className="text-sm font-medium text-brand-700">Time slot</span>
+                    <span className="text-sm font-medium text-brand-700">{t('donor.stepSlot')}</span>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-white">
                     <span className="flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold shrink-0">
                         2
                     </span>
-                    <span className="text-sm font-medium text-slate-600">Questionnaire</span>
+                    <span className="text-sm font-medium text-slate-600">{t('donor.stepQuestionnaire')}</span>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-white">
                     <span className="flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold shrink-0">
                         3
                     </span>
-                    <span className="checktext-sm font-medium text-slate-600">Confirm</span>
+                    <span className="text-sm font-medium text-slate-600">{t('donor.stepConfirm')}</span>
                 </div>
             </div>
 
@@ -248,7 +251,7 @@ export default function BookingPage() {
                             <div className="flex flex-col items-start gap-3">
                                 <p className="text-sm text-slate-500">{t('donor.noSlots')}</p>
                                 <Link to="/donor/centers" className="text-sm font-semibold text-brand-600 hover:underline">
-                                    ← {t('common.back')}
+                                    <span aria-hidden="true" className="inline-block rtl:rotate-180">←</span> {t('common.back')}
                                 </Link>
                             </div>
                         ) : (<>
@@ -256,7 +259,7 @@ export default function BookingPage() {
 
                             <div className="flex flex-row items-center gap-2">
                                 <button type="button" onClick={() => scrollByOffset(-250)} className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
                                     </svg>
                                 </button>
@@ -278,7 +281,7 @@ export default function BookingPage() {
                                 </div>
 
                                 <button type="button" onClick={() => scrollByOffset(250)} className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors shrink-0">
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                                     </svg>
                                 </button>
@@ -354,7 +357,7 @@ export default function BookingPage() {
                                         {eligibility.failedRuleCodes.length > 0 && (
                                             <ul className="list-disc list-inside mt-1.5 space-y-1">
                                                 {eligibility.failedRuleCodes.map((code) => (
-                                                    <li key={code}> {t(`donor.rules.${code}`, code)} </li>
+                                                    <li key={code}> {t(`eligibility.${code}`, code)} </li>
                                                 ))}
                                             </ul>
                                         )}
@@ -388,7 +391,7 @@ export default function BookingPage() {
                             {selectedSlot ? `${dayParts(selectedSlot.startsAt).day} ${dayParts(selectedSlot.startsAt).month} · ${formatTime(selectedSlot.startsAt)}` : '—'}
                         </span>
 
-                        <span className="text-xs font-bold text-slate-400 mt-4">{t('donor.summaryWeight')}</span>
+                        <span className="text-xs font-bold text-slate-400 mt-4">{t('eligibility.summaryWeight')}</span>
                         <span className="text-sm font-semibold text-slate-800 mt-0.5">
                             {weight ? `${weight} kg` : '—'}
                         </span>

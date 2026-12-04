@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export interface Option<V extends string = string> {
   value: V
@@ -20,10 +21,11 @@ export default function Select<V extends string>({
   options,
   value,
   onChange,
-  placeholder = 'Select...',
+  placeholder,
   icon,
   className = '',
 }: SelectProps<V>) {
+  const { t } = useTranslation()
   const selectedOption = options.find((opt) => opt.value === value)
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -45,7 +47,7 @@ export default function Select<V extends string>({
         className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-sm font-medium text-slate-700 w-full">
         <span className="flex items-center gap-2 truncate">
           {icon}
-          <span>{selectedOption ? selectedOption.label : placeholder}</span>
+          <span>{selectedOption ? selectedOption.label : (placeholder ?? t('common.select'))}</span>
         </span>
         <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
@@ -64,7 +66,7 @@ export default function Select<V extends string>({
                   onChange(option.value)
                   setIsOpen(false)
                 }}
-                className="w-full text-left px-4 py-2 text-sm hover:bg-slate-50 transition-colors">
+                className="w-full text-start px-4 py-2 text-sm hover:bg-slate-50 transition-colors">
                 {option.label}
               </button>
             </li>

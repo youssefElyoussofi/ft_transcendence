@@ -11,7 +11,7 @@ interface PageStateProps {
   children: ReactNode
 }
 
-export default function PageState({ loading, error, empty, emptyMessage = 'Nothing here yet.', onRetry, children,
+export default function PageState({ loading, error, empty, emptyMessage, onRetry, children,
 }: PageStateProps) {
   const { t } = useTranslation()
   if (loading) {
@@ -37,7 +37,7 @@ export default function PageState({ loading, error, empty, emptyMessage = 'Nothi
   }
 
   if (empty) {
-    return <p className="py-12 text-center text-sm text-slate-400">{emptyMessage}</p>
+    return <p className="py-12 text-center text-sm text-slate-400">{emptyMessage ?? t('common.noResults')}</p>
   }
 
   return <>{children}</>

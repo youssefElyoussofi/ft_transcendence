@@ -15,7 +15,7 @@ export function CenterPicker({work}: {work: Work}) {
         return null
     return (
         <div className='flex flex-col mt-4'>
-            <label htmlFor="work-center" className='text-slate-600 font-bold ml-2'>{t('admin.center')}</label>
+            <label htmlFor="work-center" className='text-slate-600 font-bold ms-2'>{t('admin.center')}</label>
             <Select id="work-center" options={work.centers.map(c=>({value: c.id , label: c.centerName}))} value={work.center?.id ?? null} onChange={work.pick}/>
         </div>
     )

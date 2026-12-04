@@ -24,7 +24,9 @@
     "refresh": "تحديث",
     "retry": "إعادة المحاولة",
     "none": "لا شيء",
-    "status": "الحالة"
+    "status": "الحالة",
+    "clear": "مسح",
+    "select": "اختر…"
   },
   "a11y": {
     "skipToContent": "الانتقال إلى المحتوى الرئيسي",
@@ -305,7 +307,9 @@
       "PREGNANCY_OR_RECENT_CHILDBIRTH": "حمل أو ولادة خلال الأشهر الستة الماضية",
       "DISQUALIFYING_MEDICATION": "تناول أدوية تمنع التبرع حالياً",
       "RECENT_SURGERY": "عملية جراحية خلال الأشهر الستة الماضية"
-    }
+    },
+    "invalidWeight": "أدخل وزنك بالكيلوغرام (بين 30 و250).",
+    "donationsRequired": "{count} تبرع مطلوب"
   },
   "staff": {
     "boardTitle": "اليوم في مركز {center}",
@@ -408,7 +412,8 @@
     "address": "العنوان",
     "openingHours": "ساعات العمل",
     "openingHoursHint": "مثال: الإثنين-الجمعة 08:00-16:00، السبت 09:00-13:00",
-    "colActions": "الإجراءات"
+    "colActions": "الإجراءات",
+    "createCenter": "إنشاء المركز"
   },
   "analytics": {
     "title": "الإحصائيات",
@@ -493,7 +498,9 @@
     "OAUTH_EMAIL_MISSING": "لم يشارك هذا المزود أي عنوان بريد إلكتروني.",
     "OAUTH_EMAIL_NOT_VERIFIED": "لم يتحقق هذا المزوّد من عنوان بريدك الإلكتروني. تحقّق منه لديه ثم أعد المحاولة.",
     "OAUTH_NO_ACCOUNT_ID": "لم يحدد هذا المزود هوية الحساب.",
-    "ACCOUNT_ALREADY_LINKED": "هذا الحساب مرتبط بالفعل بمستخدم في RedDrop."
+    "ACCOUNT_ALREADY_LINKED": "هذا الحساب مرتبط بالفعل بمستخدم في RedDrop.",
+    "APPOINTMENT_NOT_FOUND": "هذا الموعد لم يعد موجوداً.",
+    "REFRESH_INVALID": "انتهت صلاحية جلستك. يرجى تسجيل الدخول مجدداً."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
