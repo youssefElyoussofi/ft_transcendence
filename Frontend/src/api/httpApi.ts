@@ -69,7 +69,6 @@ export const httpApi = {
                 .then(list => list.filter(s => !s.full && Date.parse(s.startsAt) > Date.now())),
         manage:   (centerId: string, from: string, to: string) =>
                 d<T.Slot[]>(http.get(`/centers/${centerId}/slots/manage`, { params: { from, to } })),
-        create:   (centerId: string, b: T.CreateSlotRequest) => d<T.Slot[]>(http.post(`/centers/${centerId}/slots`, b)),   // our backend answers a list
         generate: (centerId: string, b: T.GenerateSlotsRequest) =>
                 d<T.Slot[]>(http.post(`/centers/${centerId}/slots/generate`, b)),
         remove:   (slotId: string) => none(http.delete(`/slots/${slotId}`))

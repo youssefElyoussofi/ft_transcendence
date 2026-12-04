@@ -64,7 +64,6 @@ export interface Slot {
   id: Uuid; centerId: Uuid; centerName: string; startsAt: Instant; endsAt: Instant
   capacity: number; bookedCount: number; remainingSeats: number; full: boolean
 }
-export interface CreateSlotRequest { startsAt: Instant; endsAt: Instant; capacity: number }
 export interface GenerateSlotsRequest {
   fromDate: IsoDate; toDate: IsoDate; dailyStart: string; dailyEnd: string  // "09:00"
   slotMinutes: number; capacity: number; skipWeekends: boolean

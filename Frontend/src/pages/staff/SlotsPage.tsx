@@ -2,7 +2,7 @@ import Card from '../../shared_components/base/Card'
 import Button from '../../shared_components/base/Button'
 import Table from '../../shared_components/base/Table'
 import { Field, inputClass } from '../../shared_components/base/Field'
-import { at, dayEnd, dayStart, formatDateTime, isoDay } from '../../lib/format'
+import { dayEnd, dayStart, formatDateTime, isoDay } from '../../lib/format'
 import type { Center, Slot } from '../../api/types'
 import { useTranslation } from 'react-i18next'
 import useWorkCenter from '../../hooks/useWorkCenter'
@@ -25,62 +25,6 @@ function Slots({center}: {center: Center}) {
 
   const {data, loading, error, reload} = useApi(() => api.slots.manage(center.id, dayStart(range.from), dayEnd(range.to)), [center.id, range.from, range.to])
   useTopic(`/topic/centers/${center.id}/slots`, reload)
-  
-  const [slotForm, setSlotForm] = useState({ day: isoDay(1), start: '09:00', end: '10:00', capacity: '5' })
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{kind: 'ok' | 'error'; text: string} | null>(null)
-
-  async function onSubmitSlotsPerDay(e: FormEvent) {
-    e.preventDefault()
-    setMsg(null)
-    if(!slotForm.day || !slotForm.start || !slotForm.end) {
-      setMsg({kind: 'error', text: t('validation.required')})
-      return
-    }
-    if(slotForm.day > isoDay(29)) {
-      setMsg({kind: 'error', text: t('staff.dayWithin30Days')})
-      return
-    }
-    if(!isWholeNumber(slotForm.capacity) || Number(slotForm.capacity) < 1) {
-      setMsg({kind: 'error', text: t('validation.min', {min: 1})})
-      return
-    }
-    if(Number(slotForm.capacity) > 100) {
-      setMsg({kind: 'error', text: t('validation.max', {max: 100})})
-      return
-    }
-    if(slotForm.start >= slotForm.end) {
-      setMsg({kind: 'error', text:  t('errors.SLOT_END_BEFORE_START')})
-      return
-    }
-    if(!slotForm.start.endsWith(':00') || !slotForm.end.endsWith(':00')) {
-      setMsg({kind: 'error', text: t('validation.onTheHour')})
-      return
-    }
-    const startsAt = at(slotForm.day, slotForm.start)
-    const endsAt = at(slotForm.day, slotForm.end)
-    if(Date.parse(startsAt) <= Date.now()) {
-      setMsg({kind: 'error', text: t('errors.SLOT_IN_PAST')})
-      return
-    }
-    if(data?.some(s => Date.parse(s.startsAt) >= Date.parse(startsAt) && Date.parse(s.startsAt) < Date.parse(endsAt))) {
-      setMsg({kind: 'error', text: t('errors.SLOT_ALREADY_EXISTS')})
-      return
-    }
-
-    setBusy(true)
-    try{
-      await api.slots.create(center.id, {startsAt, endsAt, capacity: Number(slotForm.capacity)})
-      setMsg({kind: 'ok', text: t('staff.slotCreated')})
-      reload()
-    } catch(err) {
-      setMsg({kind: 'error', text: translateError(err)})
-    }finally{
-      setBusy(false)
-    }
-
-  }
-
 
 
   const [scheduleForm, setScheduleForm] = useState({ fromDate: isoDay(1), toDate: isoDay(14), dailyStart: '09:00', dailyEnd: '16:00', capacity: '5', skipWeekends: true })
@@ -157,39 +101,8 @@ function Slots({center}: {center: Center}) {
   }
   return (
     <>
-
-      <div className="flex flex-col lg:flex-row mt-8 gap-8 items-start">
-        <Card version="default" className="p-7 w-full lg:w-96 shrink-0">
-          <div className="flex flex-row gap-2 items-center">
-            <div className="flex items-center justify-center w-10 h-10 bg-red-50 rounded-xl text-brand-600">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 11v4m-2-2h4" />
-              </svg>
-            </div>
-            <span className="font-bold text-slate-800 text-lg">{t('staff.addSlot')}</span>
-          </div>
-          <form noValidate onSubmit={onSubmitSlotsPerDay}>
-            <Field id="slot-day" label={t('staff.dateFilter')} className="mt-3">
-              <input id="slot-day" type="date" min={isoDay()} max={isoDay(29)} className={`${inputClass} rounded-xl text-slate-700 text-sm`} value={slotForm.day} onChange={e=>setSlotForm({...slotForm, day: e.target.value})}/>
-            </Field>
-            <Field id="slot-opens-at" label={t('staff.dailyStart')} className="mt-4">
-              <input id="slot-opens-at" type="time" step={3600}  className={`${inputClass} rounded-xl text-slate-700`} value={slotForm.start} onChange={e=>setSlotForm({...slotForm, start: e.target.value})}/>
-            </Field>
-            <Field id="slot-closes-at" label={t('staff.dailyEnd')} className="mt-4">
-              <input id="slot-closes-at" type="time" step={3600} className={`${inputClass} rounded-xl text-slate-700`} value={slotForm.end} onChange={e=>setSlotForm({...slotForm, end: e.target.value})}/>
-            </Field>
-            <Field id="slot-donors" label={t('staff.capacity')} className="mt-4">
-              <input id="slot-donors" type="number" min={1} className={`${inputClass} rounded-xl text-slate-700 text-sm`} value={slotForm.capacity} onChange={e=>setSlotForm({...slotForm, capacity: e.target.value})}/>
-            </Field>
-            {msg != null && <Notice kind={msg.kind}>{msg.text}</Notice>}
-            <Button busy={busy} type="submit" version="primary" className="mt-5 w-full">
-              {t('common.create')}
-            </Button>
-          </form>
-        </Card>
-
-        <Card version="default" className="p-7 flex-1">
+      <div className="flex flex-row mt-8 gap-8 items-start justify-center">
+        <Card version="default" className="p-10 lg:px-30">
           <div className="flex flex-row gap-2 items-center">
             <div className="flex items-center justify-center w-10 h-10 bg-red-50 rounded-xl text-brand-600">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
