@@ -14,7 +14,7 @@ let refreshing: Promise<boolean> | null = null;
 export function refreshSession(): Promise<boolean> {
     if(!refreshing) {
         refreshing = http.post('/auth/refresh')
-                            .then(()=>true)
+                            .then(res => res.status === 200)
                             .catch(()=>false)
                             .finally(()=>{refreshing = null})
     }
