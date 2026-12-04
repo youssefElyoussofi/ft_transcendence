@@ -89,6 +89,8 @@ public class AuthController {
             @CookieValue(name = "${reddrop.refreshCookieName:refreshToken}", required = false) String refreshToken,
             HttpServletResponse response
     ) {
+        if (refreshToken == null || refreshToken.isBlank())
+            return ResponseEntity.noContent().build();
         try {
             var authOutcome = authService.refresh(refreshToken);
             addCookies(response, authOutcome.getCookies());
