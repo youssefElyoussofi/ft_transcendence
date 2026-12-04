@@ -11,25 +11,25 @@ function renderBadgeIcon(key: string) {
     const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, '')
 
     switch (normalized) {
-        case 'firstdrop':
+        case 'first':
             return (
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
                 </svg>
             )
-        case 'regulardonor':
+        case 'regular':
             return (
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                 </svg>
             )
-        case 'lifehero':
+        case 'hero':
             return (
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
             )
-        case 'reddropchampion':
+        case 'champion':
             return (
                 <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 21h8m-4-4v4m-5-17h10v5a5 5 0 01-10 0V4zM4 6h3v3a3 3 0 01-3-3zm16 0h-3v3a3 3 0 003-3z" />
@@ -54,8 +54,6 @@ export default function Badge() {
         let cancelled = false
         async function loadBadges() {
             try {
-                setLoading(true)
-                setError(null)
                 const [badgeList, me] = await Promise.all([
                     api.badges.mine(),
                     api.auth.me(),
@@ -74,11 +72,11 @@ export default function Badge() {
                 }
             }
         }
-        loadBadges()
+        void loadBadges()
         return () => {
             cancelled = true
         }
-    }, [t])
+    }, [])
 
     const nextBadge = badges.find((b) => !b.unlocked) ?? null
     const donationsToNext = nextBadge
@@ -149,7 +147,7 @@ export default function Badge() {
                             <Card key={badge.id}
                                 className={`p-5 flex flex-col items-center justify-between text-center transition-all ${badge.unlocked ? 'border-brand-200 bg-white' : 'opacity-60 grayscale bg-slate-50'}`} >
                                 <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-red-50 text-brand-600 mb-3">
-                                        {renderBadgeIcon(badge.badgeImageKey || badge.badgeDisplayName)}
+                                    {renderBadgeIcon(badge.badgeImageKey || badge.badgeDisplayName)}
                                 </div>
 
                                 <div>

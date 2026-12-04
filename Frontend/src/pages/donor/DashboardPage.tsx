@@ -8,6 +8,7 @@ import { api } from '../../api'
 import type { Appointment, Badge } from '../../api/types'
 import { useAuth } from '../../auth/useAuth'
 import { useTranslation } from 'react-i18next'
+import { translateError } from '../../i18n/translateError'
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -18,13 +19,12 @@ export default function DashboardPage() {
   const [badges, setBadges] = useState<Badge[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
     async function load() {
       try {
-        setLoading(true)
-        setError(null)
         const [pending, badges] = await Promise.all([
           api.appointments.pending(),
           api.badges.mine()
@@ -32,16 +32,25 @@ export default function DashboardPage() {
         if (!cancelled) {
           setNextAppointment(pending)
           setBadges(badges)
+          setError(null)
         }
       }
-      catch {//mn be3d on9adha
+      catch (err) {
+        if (!cancelled) {
+          setError(translateError(err))
+        }
       }
       finally {
-        setLoading(false)
+        if (!cancelled) {
+          setLoading(false)
+        }
       }
     }
-    load()
-  }, [])
+    void load()
+    return () => {
+      cancelled = true
+    }
+  }, [reloadKey])
 
   const isEligible = user?.eligibleNow ?? true
 
@@ -49,7 +58,10 @@ export default function DashboardPage() {
 
   const nextDate = user?.nextEligibleDate ? new Date(user.nextEligibleDate) : null
   const formattedEligibleDate = user?.nextEligibleDate ? formatDate(user.nextEligibleDate) : ''
-  const daysRemaining = nextDate ? Math.max(1, Math.ceil((nextDate.getTime() - Date.now()) / 86_400_000)) : 0
+  const [now] = useState(() => Date.now())
+  const daysRemaining = nextDate
+    ? Math.max(1, Math.ceil((nextDate.getTime() - now) / 86_400_000))
+    : 0
   return (
     <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -60,8 +72,11 @@ export default function DashboardPage() {
         <Button onClick={() => navigate('/donor/centers')}>{t('donor.bookOne')}</Button>
       </div>
       {error && (
-        <div className="mt-6 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-          {error}
+        <div className="mt-6 p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 flex items-center justify-between gap-4">
+          <span>{error}</span>
+          <Button version="secondary" v_size="sm" onClick={() => { setLoading(true); setError(null); setReloadKey((k) => k + 1) }}>
+            {t('common.retry')}
+          </Button>
         </div>
       )}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-8">
