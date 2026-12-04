@@ -2,10 +2,7 @@ package com.reddrop.reddrop.seed;
 
 import com.reddrop.reddrop.entities.*;
 import com.reddrop.reddrop.enums.AppointmentStatus;
-import com.reddrop.reddrop.repositories.AppointmentRepository;
-import com.reddrop.reddrop.repositories.CenterStaffRepository;
-import com.reddrop.reddrop.repositories.UserBadgeRepository;
-import com.reddrop.reddrop.repositories.UserRepository;
+import com.reddrop.reddrop.repositories.*;
 import com.reddrop.reddrop.services.BadgeService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -24,78 +21,49 @@ public class SeedAppointments {
     private final CenterStaffRepository centerStaffRepository;
     private final UserBadgeRepository userBadgeRepository;
     private static final ZoneId zoneId = ZoneId.of("Africa/Casablanca");
+    private final SlotRepository slotRepository;
 
     @Transactional
-    public void seed(List<Slot> slots, List<User> donors, List<GamificationBadge> badges){
-        List<Appointment> appointmentList = new ArrayList<>();
-        Appointment appointment;
-        Instant now = Instant.now();
+    public void seedValidation(Slot slot, User donor, List<GamificationBadge> badges){
 
 
-        int donorIndex = 0;
-        int countCanceled = 0;
-        for (Slot slot : slots){
-            if (donorIndex > 10)
+        List<CenterStaff> staffs = centerStaffRepository.findByCenterId(slot.getCenter().getId());
+        if (staffs.isEmpty())
+            return;
+        Appointment appointment = validate(create(slot, donor), staffs.getLast().getUser());
+        for (GamificationBadge badge : badges){
+            if (badge.getRequiredDonations() == 1){
+                UserBadge unlocked = new UserBadge();
+                unlocked.setBadge(badge);
+                unlocked.setUser(donor);
+                unlocked.setUnlockedAt(Instant.now());
+                userBadgeRepository.save(unlocked);
                 break;
-            User donor = donors.get(donorIndex);
-            if (countCanceled < 5 && slot.getStartsAt().isAfter(now)){
-                appointment = create(slot,donor);
-                appointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
-                appointmentList.add(appointment);
-                countCanceled++;
-                donorIndex++;
             }
         }
 
-
-        int validateCount = 0;
-        donorIndex = 0;
-        for (Slot slot : slots){
-            if (donorIndex > 5)
-                break;
-            User donor = donors.get(donorIndex);
-            if (validateCount < 5 && slot.getStartsAt().isBefore(now.atZone(zoneId).minusHours(1).toInstant())) {
-                List<CenterStaff> staffs = centerStaffRepository.findByCenterId(slot.getCenter().getId());
-                if (staffs.isEmpty())
-                    continue;
-                appointment = validate(create(slot, donor), staffs.getLast().getUser());
-                appointmentList.add(appointment);
-                for (GamificationBadge badge : badges){
-                    if (badge.getRequiredDonations() == 1){
-                        UserBadge unlocked = new UserBadge();
-                        unlocked.setBadge(badge);
-                        unlocked.setUser(donor);
-                        unlocked.setUnlockedAt(now);
-                        userBadgeRepository.save(unlocked);
-                        break;
-                    }
-                }
-                validateCount++;
-                donorIndex++;
-            }
-        }
-
-
-        int countPending = 0;
-        donorIndex = 5;
-        for (Slot slot : slots){
-            if (donorIndex > 10)
-                break;
-            User donor = donors.get(donorIndex);
-            if (countPending < 5 && slot.getStartsAt().isAfter(now)){
-                appointment = create(slot,donor);
-                appointmentList.add(appointment);
-                countPending++;
-                donorIndex++;
-            }
-        }
-
-        appointmentRepository.saveAll(appointmentList);
-        System.out.println("------------------created appointments-----------------");
-        for (Appointment saved : appointmentList){
-            System.out.println("Date : " + saved.getScheduledAt() + " Status : " + saved.getAppointmentStatus() + " Donor : " + saved.getUser().getEmail());
-        }
+        slot.setBookedCount(slot.getBookedCount() + 1);
+        slotRepository.save(slot);
+        appointment.setAppointmentStatus(AppointmentStatus.COMPLETED_AND_VALIDATED);
+        appointmentRepository.save(appointment);
     }
+
+    @Transactional
+    public void seedCanceled(Slot slot, User donor){
+        Appointment appointment = create(slot,donor);
+        appointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
+        appointmentRepository.save(appointment);
+    }
+
+    @Transactional
+    public void seedPending(Slot slot, User donor){
+        Appointment appointment = create(slot,donor);
+        appointment.setAppointmentStatus(AppointmentStatus.PENDING_WAITING_FOR_DONOR);
+        slot.setBookedCount(slot.getBookedCount() + 1);
+        slotRepository.save(slot);
+        appointmentRepository.save(appointment);
+    }
+
 
     private Appointment create(Slot slot,User donor){
         Appointment appointment = new Appointment();

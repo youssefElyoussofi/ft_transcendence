@@ -51,13 +51,57 @@ public class DataSeeder implements ApplicationRunner {
         List<GamificationBadge> badges = seedBadges();
         List<TransfusionCenter> centers = seedCenters.seed();
         List<User> staffs = seedStaffs(centers);
-        List<Slot> slots = seedSlots.seed(centers);
-        seedAppointments.seed(slots,donors,badges);
+
+        List<Slot> slotsCenter01 = seedSlots.seedToday(centers.getFirst());
+        List<Slot> slotsCenter02 = seedSlots.seedFuture(centers.get(1));
+        List<Slot> slotsCenter03 = seedSlots.seedFuture(centers.get(2));
+        List<Slot> slotsCenter04 = seedSlots.seedFuture(centers.get(3));
+
+
+        int cancelCount = 0;
+        int donorIndex = 0;
+        for(Slot slot : slotsCenter01){
+            if (cancelCount < 3){
+                seedAppointments.seedCanceled(slot,donors.get(cancelCount));
+                cancelCount++;
+                continue;
+            }
+            if (donorIndex >= 4)
+                break;
+            User donor = donors.get(donorIndex);
+            if (donorIndex < 2)
+                seedAppointments.seedValidation(slot,donor,badges);
+            if (donorIndex > 2)
+                seedAppointments.seedPending(slot,donor);
+            donorIndex++;
+        }
+
+        donorIndex = 4;
+        for (Slot slot : slotsCenter02){
+            if (donorIndex >= 8)
+                break;
+            User donor = donors.get(donorIndex);
+            if (donorIndex == 7)
+                seedAppointments.seedPending(slot,donor);
+            else
+                seedAppointments.seedCanceled(slot,donors.get(donorIndex));
+            donorIndex++;
+        }
+
+        donorIndex = 8;
+        for (Slot slot : slotsCenter03){
+            if (donorIndex >= 10)
+                break;
+            User donor = donors.get(donorIndex);
+            seedAppointments.seedPending(slot,donor);
+            donorIndex++;
+        }
+
         printCredentials(admin,staffs,donors);
     }
     private List<GamificationBadge> seedBadges(){
         String[] names = {"First Drop","Regular Donor","Life Hero","RedDrop Champion"};
-        String[] keys = {"first","regular","hero","champion"};
+        String[] keys = {"firstdrop","regulardonor","lifehero","reddropchampion"};
         List<GamificationBadge> badgesList = new ArrayList<>();
         for (int i = 0;i < names.length;i++){
             GamificationBadge badge = new GamificationBadge();
