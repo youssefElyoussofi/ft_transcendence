@@ -18,33 +18,22 @@ public class SeedSlots {
 
     private static final ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
+
+
     @Transactional
-    public List<Slot> seedToday(TransfusionCenter center){
+    public List<Slot> seed(TransfusionCenter center, int days, boolean morningHours,boolean eveningHours, int capacity) {
         List<Slot> slots = new ArrayList<>();
         LocalDate dateNow = LocalDate.now(zoneId);
 
-        for (int i = 8; i < 18; i++){
+        int start = 8;
+        int end = 18;
+        if (!morningHours)
+            start = 14;
+        if (!eveningHours)
+            end = 12;
 
-            if (i > 11 && i < 14)
-                continue;
-            Slot slot = new Slot();
-            slot.setStartsAt(LocalDateTime.of(dateNow,LocalTime.of(i,0)).atZone(zoneId).toInstant());
-            slot.setEndsAt(LocalDateTime.of(dateNow, LocalTime.of(i,0).plusHours(1)).atZone(zoneId).toInstant());
-            slot.setCapacity(5);
-            slot.setCenter(center);
-            slots.add(slot);
-        }
-        slotRepository.saveAll(slots);
-        return slots;
-    }
-
-    @Transactional
-    public List<Slot> seedFuture(TransfusionCenter center) {
-        List<Slot> slots = new ArrayList<>();
-        LocalDate dateNow = LocalDate.now(zoneId);
-
-        for (int day = 1; day < 3; day++){
-            for (int j = 8; j < 18; j++) {
+        for (int day = 0; day < days; day++){
+            for (int j = start; j < end; j++) {
 
                 if (j > 11 && j < 14)
                     continue;
@@ -53,7 +42,7 @@ public class SeedSlots {
                 Slot slot = new Slot();
                 slot.setStartsAt(LocalDateTime.of(dateNow.plusDays(day), hour).atZone(zoneId).toInstant());
                 slot.setEndsAt(LocalDateTime.of(dateNow.plusDays(day), hour.plusHours(1)).atZone(zoneId).toInstant());
-                slot.setCapacity(10);
+                slot.setCapacity(capacity);
                 slot.setCenter(center);
                 slots.add(slot);
 
