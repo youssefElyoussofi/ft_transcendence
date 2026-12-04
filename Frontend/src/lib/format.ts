@@ -30,9 +30,6 @@ export const isoDay = (plusDays = 0) => {
 export const dayStart = (date: string) => new Date(`${date}T00:00:00`).toISOString()
 export const dayEnd = (date: string) => new Date(`${date}T23:59:59`).toISOString()
 
-/** A day and a time from two inputs ("2026-11-16", "09:00") as an instant. */
-export const at = (date: string, time: string) => new Date(`${date}T${time}:00`).toISOString()
-
 /** Whole days until an instant; 0 once it has passed. */
 export const daysUntil = (iso: string | null) =>
   iso ? Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000)) : 0
