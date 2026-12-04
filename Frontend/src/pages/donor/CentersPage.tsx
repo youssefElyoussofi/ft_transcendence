@@ -113,20 +113,20 @@ export default function CentersPage() {
             return (
               <Card key={item.center.id} version="default" className="p-5 flex flex-col justify-between">
                 <div>
-                  <div className="flex justify-between items-start gap-4">
-                    <div className="flex gap-4">
+                  <div className="flex flex-wrap justify-between items-start gap-x-4 gap-y-3">
+                    <div className="flex gap-4 min-w-0">
                       <div className="flex items-center justify-center w-12 h-12 bg-red-50 rounded-xl text-brand-600 shrink-0">
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
                       </div>
-                      <div>
-                        <h2 className="text-lg font-bold text-slate-900">{item.center.centerName}</h2>
+                      <div className="min-w-0">
+                        <h2 className="text-lg font-bold text-slate-900 break-words">{item.center.centerName}</h2>
                         <span className="text-sm text-slate-500">{item.center.centerCityLocation}</span>
                       </div>
                     </div>
 
-                    <span className="bg-amber-100 text-brand-600 px-3 py-1 rounded-full text-xs font-bold shrink-0">
+                    <span className="bg-amber-100 text-brand-600 px-3 py-1 rounded-full text-xs font-bold max-w-full">
                       {item.availableSlotCount > 0
                         ? t('donor.slotsAvailable', { count: item.availableSlotCount })
                         : t('donor.noSlots')}
