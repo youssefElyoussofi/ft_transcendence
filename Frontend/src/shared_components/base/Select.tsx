@@ -47,7 +47,7 @@ export default function Select<V extends string>({
         className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-sm font-medium text-slate-700 w-full">
         <span className="flex items-center gap-2 truncate">
           {icon}
-          <span>{selectedOption ? selectedOption.label : (placeholder ?? t('common.select'))}</span>
+          <span dir="auto">{selectedOption ? selectedOption.label : (placeholder ?? t('common.select'))}</span>
         </span>
         <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
@@ -67,7 +67,7 @@ export default function Select<V extends string>({
                   setIsOpen(false)
                 }}
                 className="w-full text-start px-4 py-2 text-sm hover:bg-slate-50 transition-colors">
-                {option.label}
+                <span dir="auto">{option.label}</span>
               </button>
             </li>
           ))}
