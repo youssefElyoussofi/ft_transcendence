@@ -24,7 +24,9 @@
     "refresh": "Actualiser",
     "retry": "Réessayer",
     "none": "Aucun",
-    "status": "Statut"
+    "status": "Statut",
+    "clear": "Effacer",
+    "select": "Choisir…"
   },
   "a11y": {
     "skipToContent": "Aller au contenu principal",
@@ -305,7 +307,9 @@
       "PREGNANCY_OR_RECENT_CHILDBIRTH": "Grossesse ou accouchement au cours des 6 derniers mois",
       "DISQUALIFYING_MEDICATION": "Prise actuelle de médicaments contre-indiqués",
       "RECENT_SURGERY": "Intervention chirurgicale au cours des 6 derniers mois"
-    }
+    },
+    "invalidWeight": "Saisissez votre poids en kg (entre 30 et 250).",
+    "donationsRequired": "{count} don(s) requis"
   },
   "staff": {
     "boardTitle": "Aujourd'hui au centre {center}",
@@ -408,7 +412,8 @@
     "openingHours": "Heures d'ouverture",
     "openingHoursHint": "ex. Lun-Ven 08:00-16:00, Sam 09:00-13:00",
     "colRegistered": "Inscrit le",
-    "colActions": "Actions"
+    "colActions": "Actions",
+    "createCenter": "Créer le centre"
   },
   "analytics": {
     "title": "Statistiques",
@@ -493,7 +498,9 @@
     "OAUTH_EMAIL_MISSING": "Ce fournisseur n'a pas transmis d'adresse e-mail.",
     "OAUTH_EMAIL_NOT_VERIFIED": "Ce fournisseur n'a pas vérifié votre adresse e-mail. Vérifiez-la auprès de lui, puis réessayez.",
     "OAUTH_NO_ACCOUNT_ID": "Ce fournisseur n'a pas identifié le compte.",
-    "ACCOUNT_ALREADY_LINKED": "Ce compte est déjà lié à un utilisateur RedDrop."
+    "ACCOUNT_ALREADY_LINKED": "Ce compte est déjà lié à un utilisateur RedDrop.",
+    "APPOINTMENT_NOT_FOUND": "Ce rendez-vous n’existe plus.",
+    "REFRESH_INVALID": "Votre session a expiré. Veuillez vous reconnecter."
   },
   "notFound": {
     "title": "Page introuvable",

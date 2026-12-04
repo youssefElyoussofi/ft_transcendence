@@ -5,10 +5,12 @@ import { BLOOD_TYPES } from '../../lib/constants'
 import { BLOOD_LABEL, type CenterSearchResult } from '../../api/types'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { api, ApiError } from '../../api'
+import { api } from '../../api'
+import { translateError } from '../../i18n/translateError'
+import { formatDateTime } from '../../lib/format'
 
 export default function CentersPage() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [cityQuery, setCityQuery] = useState('')
   const [results, setResults] = useState<CenterSearchResult[]>([])
@@ -45,8 +47,7 @@ export default function CentersPage() {
       }catch(err){
         if (!cancelled)
         {
-          const code = err instanceof ApiError ? err.code : 'NETWORK'
-          setError(t(`errors.${code}`))
+          setError(translateError(err))
         }
       }
       finally{
@@ -61,38 +62,32 @@ export default function CentersPage() {
     clearTimeout(timer)
    }},[cityQuery, t])
 
-   const formatSlotDate = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language, {
-      timeZone: 'Africa/Casablanca',
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(iso))
 
   return (
     <>
       <div className="flex flex-col">
-        <h1 className="text-3xl font-bold text-slate-900">Find a transfusion center</h1>
+        <h1 className="text-3xl font-bold text-slate-900">{t('donor.findCenterTitle')}</h1>
         <span className="text-sm text-slate-500 mt-1">
-          Enter your city to see the centers around you.
+          {t('donor.findCenterSubtitle')}
         </span>
       </div>
 
       <Card version="default" className="mt-8 p-4 w-full">
-        <label htmlFor="center-city-search" className="text-sm text-slate-600 font-bold ml-1">
-          Your City
+        <label htmlFor="center-city-search" className="text-sm text-slate-600 font-bold ms-1">
+          {t('donor.cityLabel')}
         </label>
         <div className="flex items-center gap-3 w-full mt-2">
           <div className="relative flex-1">
-            <div className="absolute pl-4 flex items-center pointer-events-none h-full">
+            <div className="absolute ps-4 flex items-center pointer-events-none h-full">
               <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
-            <input id="center-city-search" type="text" value={cityQuery} onChange={(e) => setCityQuery(e.target.value)} placeholder={t('donor.cityPlaceholder')} className="pl-11 w-full pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-brand-500 transition-all"/>
+            <input id="center-city-search" type="text" value={cityQuery} onChange={(e) => setCityQuery(e.target.value)} placeholder={t('donor.cityPlaceholder')} className="ps-11 w-full pe-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:border-brand-500 transition-all"/>
           </div>
           {cityQuery && (
             <Button version="secondary" v_size="md" className="shrink-0" onClick={() => setCityQuery('')}>
-              Clear
+              {t('common.clear')}
             </Button>
           )}
         </div>
@@ -172,7 +167,7 @@ export default function CentersPage() {
                       </svg>
                       <span>
                         {item.nextAvailableSlot
-                          ? `${t('donor.nextSlot')}: ${formatSlotDate(item.nextAvailableSlot.startsAt)}`
+                          ? `${t('donor.nextSlot')}: ${formatDateTime(item.nextAvailableSlot.startsAt)}`
                           : t('donor.noSlots')}
                       </span>
                     </div>

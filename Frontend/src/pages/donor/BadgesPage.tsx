@@ -4,6 +4,7 @@ import { api } from "../../api";
 import { useTranslation } from "react-i18next";
 import type { Badge } from "../../api/types";
 import { translateError } from "../../i18n/translateError";
+import { formatDate } from "../../lib/format";
 import Notice from "../../shared_components/base/Notice";
 
 function renderBadgeIcon(key: string) {
@@ -44,7 +45,7 @@ function renderBadgeIcon(key: string) {
 }
 
 export default function Badge() {
-    const { t, i18n } = useTranslation()
+    const { t } = useTranslation()
     const [badges, setBadges] = useState<Badge[]>([])
     const [donationsCount, setDonationsCount] = useState(0)
     const [loading, setLoading] = useState(true)
@@ -78,10 +79,6 @@ export default function Badge() {
             cancelled = true
         }
     }, [t])
-    const formatUnlockDate = (iso: string) =>
-        new Intl.DateTimeFormat(i18n.language, {
-            dateStyle: 'medium',
-        }).format(new Date(iso))
 
     const nextBadge = badges.find((b) => !b.unlocked) ?? null
     const donationsToNext = nextBadge
@@ -91,10 +88,10 @@ export default function Badge() {
         <>
             <div className="flex flex-col">
                 <h1 className="text-3xl font-bold text-slate-900">
-                    {t('donor.badgesTitle', 'My badges')}
+                    {t('donor.badgesTitle')}
                 </h1>
                 <span className="text-sm text-slate-500 mt-1">
-                    {t('donor.badgesSubtitle', 'Every donation counts. Keep going!')}
+                    {t('donor.badgesSubtitle')}
                 </span>
             </div>
             {error && (
@@ -102,7 +99,7 @@ export default function Badge() {
             )}
             {loading ? (
                 <Card className="p-6 mt-8 text-sm text-slate-400">
-                    {t('common.loading', 'Loading...')}
+                    {t('common.loading')}
                 </Card>
             ) : (
                 <>
@@ -116,7 +113,7 @@ export default function Badge() {
                                 </div>
                                 <div className="flex flex-col">
                                     <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
-                                        {t('donor.donationsSoFar', 'Donations so far')}
+                                        {t('donor.donationsSoFar')}
                                     </span>
                                     <span className="font-bold text-3xl text-slate-800">
                                         {donationsCount}
@@ -129,19 +126,17 @@ export default function Badge() {
                                         <span className="font-semibold text-slate-800">
                                             {t('donor.nextBadge', {
                                                 name: nextBadge.badgeDisplayName,
-                                                defaultValue: `Next badge: ${nextBadge.badgeDisplayName}`,
                                             })}
                                         </span>
                                         <span className="text-slate-400 text-sm">
                                             {t('donor.donationsToNext', {
                                                 count: donationsToNext,
-                                                defaultValue: `${donationsToNext} more donation(s) to unlock it`,
                                             })}
                                         </span>
                                     </>
                                 ) : (
                                     <span className="font-semibold text-green-600">
-                                        {t('donor.allBadgesUnlocked', 'All badges unlocked!')}
+                                        {t('donor.allBadgesUnlocked')}
                                     </span>
                                 )}
                             </div>
@@ -162,13 +157,12 @@ export default function Badge() {
                                     <p className="text-xs text-slate-500 mt-1">
                                         {t('donor.donationsRequired', {
                                             count: badge.donationsRequiredToUnlockBadge,
-                                            defaultValue: `${badge.donationsRequiredToUnlockBadge} donation(s)`,
                                         })}
                                     </p>
                                 </div>
 
                                 <span className={`mt-4 px-3 py-1 rounded-full text-xs font-semibold ${badge.unlocked ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'}`}>
-                                    {badge.unlocked && badge.unlockedAt ? formatUnlockDate(badge.unlockedAt) : t('donor.locked', 'Locked')}
+                                    {badge.unlocked && badge.unlockedAt ? formatDate(badge.unlockedAt) : t('donor.locked')}
                                 </span>
                             </Card>
                         ))}

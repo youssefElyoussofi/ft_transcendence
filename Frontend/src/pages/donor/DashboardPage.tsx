@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { formatDate, formatDateTime } from '../../lib/format'
 import Button from '../../shared_components/base/Button'
 import Card from '../../shared_components/base/Card'
 import StatusBadge from '../../shared_components/base/StatusBadge'
@@ -10,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
 
   const [nextAppointment, setNextAppointment] = useState<Appointment | null>(null)
@@ -47,20 +48,14 @@ export default function DashboardPage() {
   const unlockedCount = badges.filter((b) => b.unlocked).length
 
   const nextDate = user?.nextEligibleDate ? new Date(user.nextEligibleDate) : null
-  const formattedEligibleDate = nextDate ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(nextDate) : ''
+  const formattedEligibleDate = user?.nextEligibleDate ? formatDate(user.nextEligibleDate) : ''
   const daysRemaining = nextDate ? Math.max(1, Math.ceil((nextDate.getTime() - Date.now()) / 86_400_000)) : 0
-  const formatSlotDate = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language, {
-      timeZone: 'Africa/Casablanca',
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(iso))
   return (
     <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-col">
           <h1 className="text-3xl font-bold text-slate-900">{t('donor.dashboardTitle', { name: user?.name ?? '' })}</h1>
-          <span className="text-sm text-slate-500 mt-1">Donor</span>
+          <span className="text-sm text-slate-500 mt-1">{user && t(`roles.${user.role}`)}</span>
         </div>
         <Button onClick={() => navigate('/donor/centers')}>{t('donor.bookOne')}</Button>
       </div>
@@ -147,7 +142,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex flex-col gap-1">
                 <span className="font-bold text-slate-900">{nextAppointment.centerName}</span>
-                <span className="text-sm text-slate-600">{formatSlotDate(nextAppointment.scheduledDateAndTime)}</span>
+                <span className="text-sm text-slate-600">{formatDateTime(nextAppointment.scheduledDateAndTime)}</span>
                 <div className="flex items-center gap-1.5 text-slate-400 text-sm">
                   <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -161,7 +156,7 @@ export default function DashboardPage() {
             <div className="flex gap-3 items-center self-start md:self-center">
               <StatusBadge status="PENDING_WAITING_FOR_DONOR" />
               <Button version="secondary" v_size="sm" onClick={() => navigate('/donor/appointments')}>
-                See all
+                {t('donor.viewAll')}
               </Button>
             </div>
           </Card>) :

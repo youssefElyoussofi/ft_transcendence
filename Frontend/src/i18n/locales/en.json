@@ -24,7 +24,9 @@
     "refresh": "Refresh",
     "retry": "Try again",
     "none": "None",
-    "status": "Status"
+    "status": "Status",
+    "clear": "Clear",
+    "select": "Select…"
   },
   "a11y": {
     "skipToContent": "Skip to main content",
@@ -305,7 +307,9 @@
       "PREGNANCY_OR_RECENT_CHILDBIRTH": "Pregnancy or childbirth in the last 6 months",
       "DISQUALIFYING_MEDICATION": "Currently taking disqualifying medication",
       "RECENT_SURGERY": "Surgery in the last 6 months"
-    }
+    },
+    "invalidWeight": "Enter your weight in kg (between 30 and 250).",
+    "donationsRequired": "{count} donation(s) required"
   },
   "staff": {
     "boardTitle": "Today at {center}",
@@ -408,7 +412,8 @@
     "colActions": "Actions",
     "address": "Address",
     "openingHours": "Opening hours",
-    "openingHoursHint": "e.g. Mon-Fri 08:00-16:00, Sat 09:00-13:00"
+    "openingHoursHint": "e.g. Mon-Fri 08:00-16:00, Sat 09:00-13:00",
+    "createCenter": "Create center"
   },
   "analytics": {
     "title": "Analytics",
@@ -493,7 +498,9 @@
     "OAUTH_EMAIL_MISSING": "That provider did not share an e-mail address.",
     "OAUTH_EMAIL_NOT_VERIFIED": "That provider has not verified your e-mail address. Verify it with them, then try again.",
     "OAUTH_NO_ACCOUNT_ID": "That provider did not identify the account.",
-    "ACCOUNT_ALREADY_LINKED": "That account is already linked to a RedDrop user."
+    "ACCOUNT_ALREADY_LINKED": "That account is already linked to a RedDrop user.",
+    "APPOINTMENT_NOT_FOUND": "This appointment no longer exists.",
+    "REFRESH_INVALID": "Your session has expired. Please sign in again."
   },
   "notFound": {
     "title": "Page not found",

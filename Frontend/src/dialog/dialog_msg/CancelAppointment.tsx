@@ -1,5 +1,6 @@
 import Button from "../../shared_components/base/Button";
 import { Modal } from "../../shared_components/base/Modal";
+import { useTranslation } from "react-i18next";
 
 interface CancelAppointmentDialogProps {
     isOpen: boolean;
@@ -8,18 +9,19 @@ interface CancelAppointmentDialogProps {
 }
 
 export default function CancelAppointmentDialog({ isOpen, onClose, onConfirm }: CancelAppointmentDialogProps) {
+    const { t } = useTranslation();
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Cancel this appointment?">
+        <Modal isOpen={isOpen} onClose={onClose} title={t('donor.cancelConfirmTitle')}>
             <div className="flex flex-col gap-5">
                 <p className="text-slate-600">
-                    Your slot will be given back to another donor. You can book again afterwards.
+                    {t('donor.cancelConfirmText')}
                 </p>
                 <div className="flex justify-end gap-3">
                     <Button type="button" version="secondary" onClick={onClose}>
-                        Back
+                        {t('common.back')}
                     </Button>
                     <Button type="button" version="delete" onClick={onConfirm ?? onClose}>
-                        Cancel
+                        {t('donor.cancelAppointment')}
                     </Button>
                 </div>
             </div>

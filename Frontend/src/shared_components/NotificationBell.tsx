@@ -43,18 +43,18 @@ export default function NotificationBell() {
           <div className="h-14 px-5 border-b border-slate-200 flex items-center justify-between">
             <span className="font-bold text-sm">{t('header.notifications')}</span>
             {unread > 0 && (
-              <button type="button" onClick={() => void markAllRead()} className="text-xs text-brand-600">{t('notifications.markAllRead')}</button>
+              <button type="button" onClick={() => { markAllRead().catch(() => {}) }} className="text-xs text-brand-600">{t('notifications.markAllRead')}</button>
             )}
           </div>
           {items.length === 0 && <p className="p-5 text-sm text-slate-400">{t('notifications.empty')}</p>}
           <ul className="p-2 flex flex-col gap-1">
             {items.map(n => (
               <li key={n.id}>
-                <button type="button" onClick={() => { if (!n.read) void markRead(n.id) }}
+                <button type="button" onClick={() => { if (!n.read) markRead(n.id).catch(() => {}) }}
                         className={`w-full text-start flex gap-2 p-2 rounded-2xl ${n.read ? '' : 'bg-slate-100'}`}>
                   <span className={`mt-2 h-2 w-2 rounded-full shrink-0 ${n.read ? 'bg-transparent' : 'bg-brand-600'}`} />
                   <span className="flex flex-col">
-                    <span className="text-sm">{n.message}</span>
+                    <span dir="auto" className="text-sm">{n.message}</span>
                     <span className="text-xs text-slate-400">{formatDateTime(n.sentAt)}</span>
                   </span>
                 </button>

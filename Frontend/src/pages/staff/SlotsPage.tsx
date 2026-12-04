@@ -311,7 +311,7 @@ export default function SlotsPage() {
       </div>
       {isAdmin && centers.length > 0 &&
                       <div className='flex flex-col mt-4'>
-                          <label htmlFor="slots-center" className='text-slate-600 font-bold ml-2'>{t('admin.center')}</label>
+                          <label htmlFor="slots-center" className='text-slate-600 font-bold ms-2'>{t('admin.center')}</label>
                           <Select id="slots-center" options={centers.map(c=>({value: c.id , label: c.centerName}))} value={center?.id ?? null} onChange={pick}/>
                       </div>
                   }

@@ -200,7 +200,7 @@ export default function CentersAdminPage() {
                 {isExpanded && (
                   <div className="mt-4 px-2 flex flex-col gap-3">
                     {staffList.length === 0 ? (
-                      <span className="text-xs text-slate-400">{t('admin.noStaffAssigned')}</span>
+                      <span className="text-xs text-slate-400">{t('admin.noStaff')}</span>
                     ) : (
                       staffList.map((staff) => (
                         <div key={staff.userId} className="flex items-center justify-between">
@@ -231,8 +231,8 @@ export default function CentersAdminPage() {
       )}
       <ConfirmDialog
         open={deleteTarget !== null}
-        title={t('admin.deleteCenterTitle', 'Delete center')}
-        text={t('admin.confirmDeleteCenter', { name: deleteTarget?.centerName ?? '' })}
+        title={t('admin.deleteCenterConfirmTitle')}
+        text={t('admin.deleteCenterConfirmText', { name: deleteTarget?.centerName ?? '' })}
         confirmLabel={t('common.delete')}
         busy={deleting}
         error={deleteError}

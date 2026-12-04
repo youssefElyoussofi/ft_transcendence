@@ -111,12 +111,12 @@ export default function StockPage() {
                     <span className='text-[27px] font-bold'>
                         {center ? t('staff.stockTitle', { center: center.centerName }) : t('nav.stock')}
                     </span>
-                    <span className='text-sm text-slate-600 mt-2 ml-1'>{t('staff.stockSubtitle')}</span>
+                    <span className='text-sm text-slate-600 mt-2 ms-1'>{t('staff.stockSubtitle')}</span>
                 </div>
             </div>
             {isAdmin && centers.length > 0 &&
                 <div className='flex flex-col mt-4'>
-                    <label htmlFor="stock-center" className='text-slate-600 font-bold ml-2'>{t('admin.center')}</label>
+                    <label htmlFor="stock-center" className='text-slate-600 font-bold ms-2'>{t('admin.center')}</label>
                     <Select id="stock-center" options={centers.map(c=>({value: c.id , label: c.centerName}))} value={center?.id ?? null} onChange={(value) => {pick(value); setSuccess(null)}}/>
                 </div>
             }
