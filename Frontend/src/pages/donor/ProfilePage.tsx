@@ -128,7 +128,7 @@ function AccountCard({user}: {user: User}) {
               <input id="account-full-name" type="text" placeholder={t('auth.namePlaceholder')} autoComplete="name" className={inputClass} value={form.name} onChange={set('name')}/>
             </Field>
             <Field id="account-dob" label={t('auth.dateOfBirth')} error={errors.dateOfBirth}>
-              <input id="account-dob" type="date" autoComplete="bday" className={inputClass} value={form.dateOfBirth} onChange={set('dateOfBirth')}/>
+              <input id="account-dob" type="date" className={inputClass} value={form.dateOfBirth} onChange={set('dateOfBirth')}/>
             </Field>
             <Field id="account-city" label={t('auth.city')} error={errors.city}>
               <input id="account-city" type="text" placeholder={t('auth.cityPlaceholder')} autoComplete="address-level2" className={inputClass} value={form.city} onChange={set('city')} />
@@ -137,10 +137,10 @@ function AccountCard({user}: {user: User}) {
               <input id="account-phone" type="tel" placeholder={t('auth.phonePlaceholder')} autoComplete="tel" dir="ltr" className={inputClass} value={form.phoneNumber} onChange={set('phoneNumber')} />
             </Field>
             <Field id="account-blood" label={t('auth.bloodType')} error={errors.bloodType}>
-              <Dropdown options={bloodOptions} value={bloodType} onChange={setBloodType} className="w-full"/>
+              <Dropdown id="account-blood" options={bloodOptions} value={bloodType} onChange={setBloodType} className="w-full"/>
             </Field>
             <Field id="account-lang" label={t('auth.preferredLanguage')} error={errors.preferredLocale}>
-              <Dropdown options={LOCALE_OPTIONS} value={preferredLocale} onChange={setPreferredLocale} className="w-full"/>
+              <Dropdown id="account-lang" options={LOCALE_OPTIONS} value={preferredLocale} onChange={setPreferredLocale} className="w-full"/>
             </Field>
           </div>
 

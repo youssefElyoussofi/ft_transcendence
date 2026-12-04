@@ -172,21 +172,21 @@ export default function UserFormModal({ user, centers = [], centerOf = {}, onClo
         </Field>
 
         <Field id="user-blood" label={t('auth.bloodType')}>
-          <Dropdown options={BLOOD_TYPE_OPTIONS} value={bloodType} placeholder={t('bloodTypes.unknown')} onChange={(v) => setBloodType((v as BloodType) || null)} className="w-full" />
+          <Dropdown id="user-blood" options={BLOOD_TYPE_OPTIONS} value={bloodType} placeholder={t('bloodTypes.unknown')} onChange={(v) => setBloodType((v as BloodType) || null)} className="w-full" />
         </Field>
 
         <Field id="user-lang" label={t('auth.preferredLanguage')}>
-          <Dropdown options={LOCALE_OPTIONS} value={preferredLocale} onChange={(v) => setPreferredLocale(v as Locale)} className="w-full" />
+          <Dropdown id="user-lang" options={LOCALE_OPTIONS} value={preferredLocale} onChange={(v) => setPreferredLocale(v as Locale)} className="w-full" />
         </Field>
 
         <Field id="user-role" label={t('admin.role')}>
-          <Dropdown options={roleOptions} value={role} onChange={(v) => setRole(v as SystemRole)} className="w-full" />
+          <Dropdown id="user-role" options={roleOptions} value={role} onChange={(v) => setRole(v as SystemRole)} className="w-full" />
         </Field>
 
         {role === 'CENTER_STAFF' && (
           <div className="md:col-span-2">
             <Field id="user-center" label={t('admin.center')} hint={t('admin.centerRequired')} error={errors.centerId}>
-              <Dropdown options={centerOptions} value={centerId || null} placeholder={t('admin.centerRequired')}
+              <Dropdown id="user-center" options={centerOptions} value={centerId || null} placeholder={t('admin.centerRequired')}
                 onChange={(v) => {
                   setCenterId(v)
                   if (errors.centerId) {

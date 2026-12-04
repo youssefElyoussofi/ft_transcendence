@@ -178,7 +178,7 @@ export default function OAuthCallbackPage() {
           </Field>
 
           <Field id="signup-dob" label={t('auth.dateOfBirth')} error={errors.dateOfBirth}>
-            <input id="signup-dob" type="date" autoComplete="bday" value={form.dateOfBirth} onChange={set('dateOfBirth')} className={inputClass}/>
+            <input id="signup-dob" type="date" value={form.dateOfBirth} onChange={set('dateOfBirth')} className={inputClass}/>
           </Field>
 
           <Field id="signup-city" label={t('auth.city')} error={errors.city}>
