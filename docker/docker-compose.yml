@@ -1,21 +1,23 @@
 name: reddrop
 
 services:
-  nginx:
+  caddy:
     build:
-      context: ..                          # repo root: this image also builds the frontend
-      dockerfile: docker/nginx/Dockerfile
+      context: ..
+      dockerfile: docker/caddy/Dockerfile
     restart: unless-stopped
     depends_on:
       - backend
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data
     networks:
       - reddrop-net
   backend:
     build:
-      context: ../backend                        # relative to this compose file
+      context: ../backend
       dockerfile: ../docker/backend/Dockerfile
     restart: unless-stopped
     networks:
@@ -92,5 +94,7 @@ services:
 
 volumes:
   reddrop_pgdata:
+  caddy_data:
+
 networks:
   reddrop-net:
