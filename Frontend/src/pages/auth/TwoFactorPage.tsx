@@ -22,12 +22,10 @@ export default function TwoFactorPage() {
   const [busy, setBusy] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [expired, setExpired] = useState(false)
- 
-
-
 
   const location = useLocation();
   const challengeToken = location?.state?.challengeToken
+
   if(!challengeToken)
     return <Navigate to={"/auth/login" +  location.search} replace />
 
@@ -68,7 +66,6 @@ export default function TwoFactorPage() {
             dir="ltr"
             inputMode={useBackup ? 'text' : 'numeric'}
             autoComplete="one-time-code"
-            maxLength={useBackup ? 8 : 6}
             placeholder={useBackup ? t('auth.backupCodePlaceholder') : t('auth.twoFactorCodePlaceholder')}
             value={code}
             onChange={(e) => setCode(e.target.value.replaceAll(' ', ''))}

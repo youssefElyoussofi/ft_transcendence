@@ -74,12 +74,12 @@ function Dashboard({center}: {center: Center}) {
     return (
         <>
             <Card version="default" className="p-5 w-full mt-8">
-                <form onSubmit={onSubmitDates} className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 w-full">
-                    <Field id="date-from" label={t('analytics.filterFrom')} className="w-full md:w-auto flex-1">
+                <form onSubmit={onSubmitDates} className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-4 w-full">
+                    <Field id="date-from" label={t('analytics.filterFrom')} className="w-full lg:w-auto flex-1">
                         <input id="date-from" type="date" className={`${inputClass} rounded-xl text-slate-700`} value={dates.from} onChange={(e)=>{setDates({...dates, from: e.target.value}); setDateError(null)}}/>
                     </Field>
 
-                    <Field id="date-to" label={t('analytics.filterTo')} className="w-full md:w-auto flex-1" error={dateError}>
+                    <Field id="date-to" label={t('analytics.filterTo')} className="w-full lg:w-auto flex-1" error={dateError}>
                         <input id="date-to" type="date" className={`${inputClass} rounded-xl text-slate-700`} value={dates.to} onChange={(e)=>{setDates({...dates, to: e.target.value}); setDateError(null)}}/>
                     </Field>
 

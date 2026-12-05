@@ -17,7 +17,7 @@ export default function Navbar() {
         <div className="w-10 h-10 rounded-2xl bg-[#E82B4B] text-white flex items-center justify-center shadow-lg shadow-black/20">
           <LogoDropIcon/>
         </div>
-        <span className="font-bold text-black tracking-tight">RedDrop</span>
+        <span className="hidden sm:inline font-bold text-black tracking-tight">RedDrop</span>
       </Link>
 
       <div className="flex items-center gap-1.5 md:gap-3">
