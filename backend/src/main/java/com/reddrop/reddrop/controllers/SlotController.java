@@ -24,11 +24,12 @@ import java.util.UUID;
 public class SlotController {
     private final SlotService slotService;
 
-    @PostMapping("/centers/{centerId}/slots")
+    @PostMapping("/centers/{centerId}/slots/generate")
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
     @ResponseStatus(HttpStatus.CREATED)
-    public List<SlotResponse> create(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId, @Valid @RequestBody CreateSlotRequest request){
-        return slotService.create(me.getId(),me.getRole(),centerId,request);
+    public List<SlotResponse> generate(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId,
+                                              @Valid @RequestBody GenerateSlotsRequest request){
+        return slotService.generate(me.getId(),me.getRole(),centerId,request);
     }
 
     @DeleteMapping("/slots/{slotId}")
@@ -36,15 +37,6 @@ public class SlotController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal AuthenticatedUser me,@PathVariable UUID slotId){
         slotService.deleteSlot(me.getId(),slotId,me.getRole());
-    }
-
-    @PostMapping("/centers/{centerId}/slots/generate")
-    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
-    @ResponseStatus(HttpStatus.CREATED)
-    public List<SlotResponse> generate(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable UUID centerId,
-                                              @Valid @RequestBody GenerateSlotsRequest request){
-
-        return slotService.generate(me.getId(),me.getRole(),centerId,request);
     }
 
     @GetMapping("/centers/{centerId}/slots")
