@@ -86,7 +86,7 @@ Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AN
 | [Docker Engine](https://docs.docker.com/engine/install/) or Docker Desktop | 24+                                           | runs the whole stack              |
 | [Docker Compose v2](https://docs.docker.com/compose/install/)              | 2.20+                                         | `docker compose` (with a space) |
 | [GNU Make](https://www.gnu.org/software/make/)                             | any                                           | the project commands              |
-| Free local ports                                                          | `80`, `443`, `5432`, `1025`, `8025` | nginx, PostgreSQL, MailHog        |
+| Free local ports                                                          | `80`, `443`, `5432`                           | nginx, PostgreSQL                 |
 
 Nothing else is needed: the Java backend and the React frontend are built inside Docker.
 To work on the frontend outside Docker you also need **Node.js 22** (see [Developing the frontend](#developing-the-frontend)).
@@ -127,7 +127,7 @@ Then open `.env` and set at least:
    make
    ```
 
-   The first build takes a few minutes: it compiles the backend with Maven, builds the frontend with Vite, and generates a self-signed HTTPS certificate. Four containers start: **nginx** (frontend + reverse proxy), **backend** (Spring Boot), **postgres** and **mailhog**. The database schema is created automatically by Flyway migrations.
+   The first build takes a few minutes: it compiles the backend with Maven, builds the frontend with Vite, and generates a self-signed HTTPS certificate. Three containers start: **nginx** (frontend + reverse proxy), **backend** (Spring Boot) and **postgres**. The database schema is created automatically by Flyway migrations.
 3. Open the application:
 
    | Service                            | URL                                                                   |
@@ -135,7 +135,6 @@ Then open `.env` and set at least:
    | Web app                            | [https://localhost](https://localhost)                                 |
    | REST API                           | [https://localhost/api/v1/](https://localhost/api/v1/)                 |
    | API documentation (Swagger UI)     | [https://localhost/swagger-ui.html](https://localhost/swagger-ui.html) |
-   | MailHog (development mail catcher) | [http://localhost:8025](http://localhost:8025)                         |
 
    The certificate is self-signed, so your browser asks you to accept it the first time.
 4. Stop the services:
@@ -275,9 +274,8 @@ Every part of the project was reviewed, run and tested by the team, and each mem
 
 ### Infrastructure
 
-- **Docker + Docker Compose**: one command starts the four services with the same setup on every machine.
+- **Docker + Docker Compose**: one command starts the three services with the same setup on every machine.
 - **nginx**: serves the built frontend, terminates **HTTPS** (self-signed certificate generated at build time), proxies `/api`, `/ws` (WebSocket upgrade), the OAuth routes and Swagger to the backend, and **rate-limits** the API and the sign-in endpoints.
-- **MailHog**: catches outgoing e-mail during development.
 
 ### Justification for major technical choices
 
@@ -608,7 +606,7 @@ Major module = 2 points, Minor module = 1 point.
 │       ├── i18n/                     # en / fr / ar translations
 │       └── routes/                   # Router and role guards
 ├── docker/
-│   ├── docker-compose.yml            # nginx, backend, postgres, mailhog
+│   ├── docker-compose.yml            # nginx, backend, postgres
 │   ├── backend/Dockerfile
 │   └── nginx/                        # Dockerfile, nginx.conf, certificate script
 ├── Makefile                          # Project commands

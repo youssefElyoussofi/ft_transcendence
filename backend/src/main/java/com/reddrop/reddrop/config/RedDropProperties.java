@@ -54,8 +54,5 @@ public class RedDropProperties {
     @Min(0)
     private int cancellationCutoffHours	= 2;
 
-    @NotBlank
-    private String mailFrom = "no-reply@reddrop.ma";
-
     private boolean seedEnabled = true;
 }
