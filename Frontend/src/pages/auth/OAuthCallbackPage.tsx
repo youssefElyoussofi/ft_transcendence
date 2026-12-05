@@ -41,6 +41,7 @@ function toCompleteForm(form: formType, bloodType: BloodChoice , preferredLocale
   }
 }
 
+
 export default function OAuthCallbackPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
