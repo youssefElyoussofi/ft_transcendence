@@ -33,60 +33,6 @@ public class SlotService {
     public ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
     @Transactional
-    public List<SlotResponse> create(UUID actorId, SystemRole actorRole, UUID centerId, CreateSlotRequest request){
-
-        TransfusionCenter center = centerService.requireStaffOf(actorId,actorRole,centerId);
-
-        LocalDate slotDate = request.startsAt().atZone(zoneId).toLocalDate();
-        LocalTime strictStartAtHour = LocalTime.of(request.startsAt().atZone(zoneId).getHour(),0);
-        LocalTime strictEndAtHour = LocalTime.of(request.endsAt().atZone(zoneId).getHour(),0);
-
-        Instant actualStart = LocalDateTime.of(slotDate, strictStartAtHour).atZone(zoneId).toInstant();
-        if (!actualStart.isAfter(Instant.now()))
-            throw new BadRequestException("SLOT_IN_PAST", "Cannot create slots in the past");
-        if (!strictEndAtHour.isAfter(strictStartAtHour))
-            throw new BadRequestException("SLOT_END_BEFORE_START", "The slot must end after it starts");
-        if (LocalDate.now(zoneId).plusDays(29).isBefore(slotDate))
-            throw new BadRequestException("DATE_RANGE_TOO_LONG", "cannot create slots for date pass next 30 days");
-        if (slotRepository.existsByCenterIdAndStartsAt(centerId, LocalDateTime.of(slotDate,strictStartAtHour).atZone(zoneId).toInstant()))
-            throw new ConflictException("SLOT_ALREADY_EXISTS", "This center already has a slot starting at that time");
-
-        List<Slot> slots = new ArrayList<>();
-        for (LocalTime time = strictStartAtHour; time.isBefore(strictEndAtHour); time= time.plusHours(1)){
-            Instant start = LocalDateTime.of(slotDate,time).atZone(zoneId).toInstant();
-            Instant end = LocalDateTime.of(slotDate,time.plusHours(1)).atZone(zoneId).toInstant();
-            if (slotRepository.existsByCenterIdAndStartsAt(centerId,start))
-                continue;
-            Slot slot = new Slot();
-            slot.setStartsAt(start);
-            slot.setEndsAt(end);
-            slot.setCenter(center);
-            slot.setCapacity(request.capacity());
-            slot.setBookedCount(0);
-            slots.add(slot);
-        }
-        List<Slot> saved = slotRepository.saveAll(slots);
-        for(Slot slot: saved){
-            realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
-        }
-        List<Slot> responseSlots = slotRepository.findByCenterIdAndStartsAtBetweenOrderByStartsAt(centerId,
-                LocalDateTime.of(slotDate,strictStartAtHour).atZone(zoneId).toInstant(),
-                LocalDateTime.of(slotDate,strictEndAtHour.minusHours(1)).atZone(zoneId).toInstant());
-        return SlotResponse.toList(responseSlots);
-    }
-
-    @Transactional
-    public void deleteSlot(UUID actorId ,UUID slotId, SystemRole actorRole){
-        Slot slot = getEntity(slotId);
-        UUID centerId = slot.getCenter().getId();
-        centerService.requireStaffOf(actorId,actorRole,centerId);
-        if (slot.getBookedCount() > 0 || appointmentRepository.existsBySlot_Id(slotId))
-            throw new ConflictException("SLOT_HAS_BOOKINGS","cannot delete slot have already donors book on it");
-        slotRepository.deleteById(slotId);
-        realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
-    }
-
-    @Transactional
     public List<SlotResponse> generate(UUID actorId,SystemRole actorRole,UUID centerId,GenerateSlotsRequest request){
 
         TransfusionCenter center = centerService.requireStaffOf(actorId,actorRole,centerId);
@@ -141,6 +87,22 @@ public class SlotService {
         return SlotResponse.toList(slots);
     }
 
+    private boolean isWeekendDay(LocalDate date){
+        DayOfWeek day = date.getDayOfWeek();
+        return day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY;
+    }
+
+    @Transactional
+    public void deleteSlot(UUID actorId ,UUID slotId, SystemRole actorRole){
+        Slot slot = getEntity(slotId);
+        UUID centerId = slot.getCenter().getId();
+        centerService.requireStaffOf(actorId,actorRole,centerId);
+        if (slot.getBookedCount() > 0 || appointmentRepository.existsBySlot_Id(slotId))
+            throw new ConflictException("SLOT_HAS_BOOKINGS","cannot delete slot have already donors book on it");
+        slotRepository.deleteById(slotId);
+        realtimeEventPublisher.slotChanged(centerId,SlotResponse.from(slot));
+    }
+
     public List<SlotResponse> listBookable(UUID centerId) {
         Instant currHour = ZonedDateTime.now(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
         return SlotResponse.toList(slotRepository.findByCenterIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(centerId,currHour));
@@ -153,11 +115,6 @@ public class SlotService {
         if (!end.isAfter(start))
             throw new BadRequestException("DATE_RANGE_INVALID", "provided dates 'from' cannot be after 'to'");
         return SlotResponse.toList(slotRepository.findByCenterIdAndStartsAtBetweenOrderByStartsAt(centerId,start,end));
-    }
-
-    private boolean isWeekendDay(LocalDate date){
-        DayOfWeek day = date.getDayOfWeek();
-        return day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY;
     }
 
     @Transactional
