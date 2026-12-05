@@ -58,9 +58,7 @@ public class AppointmentService {
     @Transactional
     public EligibilityResultResponse check(UUID donorId, EligibilityQuestionnaireRequest request) {
         List<String> failedList = eligibilityRuleEngine.evaluate(userService.getEntity(donorId),request);
-        if (!failedList.isEmpty())
-            throw new NotEligibleException(failedList);
-        return new EligibilityResultResponse(true,failedList);
+        return new EligibilityResultResponse(failedList.isEmpty(),failedList);
     }
 
     @Transactional

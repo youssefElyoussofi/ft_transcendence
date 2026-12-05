@@ -29,13 +29,13 @@ public class EligibilityRuleEngine {
         if (questionnaire.takingDisqualifyingMedication())
             failed.add("DISQUALIFYING_MEDICATION");
         if (questionnaire.currentIllnessOrFever())
-            failed.add("CURRENT_SICK");
+            failed.add("CURRENT_ILLNESS_OR_FEVER");
         if (questionnaire.pregnantOrRecentChildbirth())
-            failed.add("PREGNANT_OR_RECENT_CHILDBIRTH");
+            failed.add("PREGNANCY_OR_RECENT_CHILDBIRTH");
         if (questionnaire.surgeryInLastSixMonths())
             failed.add("RECENT_SURGERY");
         if (questionnaire.recentTattooOrPiercing())
-            failed.add("RECENT_TATTOO");
+            failed.add("RECENT_TATTOO_OR_PIERCING");
 
         return failed;
     }
