@@ -38,6 +38,7 @@
   "header": {
     "signIn": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
+    "goToApp": "فتح التطبيق",
     "signOut": "تسجيل الخروج",
     "account": "حسابي",
     "menu": "القائمة",
@@ -178,6 +179,8 @@
     "pastDate": "يجب أن يكون التاريخ في الماضي",
     "futureDate": "يجب أن يكون التاريخ في المستقبل",
     "pattern": "هذه القيمة ليست بالصيغة المتوقعة",
+    "length": "يجب أن يتراوح الطول بين 2 و120 حرفا",
+    "invalid": "هذه القيمة غير صالحة",
     "codeFormat": "أدخل 6 أرقام، أو رمز طوارئ من 8 خانات",
     "onTheHour": "استعمل ساعة كاملة، مثلا 09:00."
   },
@@ -262,6 +265,12 @@
     "unlockedOn": "فُتحت في {date}",
     "locked": "مقفلة",
     "badgeUnlockedToast": "شارة جديدة: {name}!",
+    "badgeNames": {
+      "firstdrop": "القطرة الأولى",
+      "regulardonor": "متبرع منتظم",
+      "lifehero": "بطل الحياة",
+      "reddropchampion": "بطل RedDrop"
+    },
     "profileTitle": "ملفي الشخصي",
     "accountTitle": "حسابي",
     "profileSaved": "تم حفظ ملفك الشخصي.",

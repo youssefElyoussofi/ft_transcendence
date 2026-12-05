@@ -3,7 +3,7 @@ import ConfirmDonation from '../../dialog/dialog_msg/ConfirmDonation';
 import Button from '../../shared_components/base/Button';
 import Table from '../../shared_components/base/Table'
 import MarkAsAbsentDialog from '../../dialog/dialog_msg/absent_msg';
-import { dayEnd, dayStart, formatDateTime, formatTime, isoDay } from '../../lib/format';
+import { badgeName, dayEnd, dayStart, formatDateTime, formatTime, isoDay } from '../../lib/format';
 import { Field, inputClass } from '../../shared_components/base/Field';
 import StatusBadge from '../../shared_components/base/StatusBadge';
 import useWorkCenter from '../../hooks/useWorkCenter';
@@ -39,7 +39,7 @@ function Board({center}:{center: Center}) {
         const r = await api.appointments.validate(a.id)
         if(r.alreadyValidated)
             return [t('staff.alreadyValidated')]
-        return [t('staff.validated', { name: a.donorName }), ...r.newlyUnlockedBadges.map(b => t('donor.badgeUnlockedToast', { name: b.badgeDisplayName }))]
+        return [t('staff.validated', { name: a.donorName }), ...r.newlyUnlockedBadges.map(b => t('donor.badgeUnlockedToast', { name: badgeName(b) }))]
     }
 
     async function absent(a: Appointment) {

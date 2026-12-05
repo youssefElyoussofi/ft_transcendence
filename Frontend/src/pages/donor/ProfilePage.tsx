@@ -16,6 +16,15 @@ import { setLocale } from '../../i18n'
 
 type BloodChoice = BloodType | 'UNKNOWN'
 
+// The backend's validation messages are in English: show our own, chosen by field.
+const FIELD_MESSAGE: Record<string, string> = {
+  dateOfBirth: 'validation.pastDate',
+  phoneNumber: 'validation.phone',
+  name: 'validation.length',
+  city: 'validation.length',
+}
+const SHOWN_FIELDS = ['name', 'dateOfBirth', 'city', 'phoneNumber', 'bloodType', 'preferredLocale']
+
 type profileFormType = {
   name: string,
   dateOfBirth: IsoDate,
@@ -91,9 +100,9 @@ function AccountCard({user}: {user: User}) {
         if(err instanceof ApiError && err.code === "VALIDATION_FAILED") {
           let error: Record<string, string>= {}
           err.details?.forEach(line => {
-            const [key, msg] = line.split(": ");
-            if(!error[key.trim()] && msg && msg.trim())
-              error = {...error, [key.trim()]: msg.trim()}
+            const field = line.split(":")[0].trim()
+            if(SHOWN_FIELDS.includes(field) && !error[field])
+              error = {...error, [field]: t(FIELD_MESSAGE[field] ?? 'validation.invalid')}
           })
           if(isEmpty(error))
             setServerError(translateError(err))

@@ -14,6 +14,7 @@ import { BLOOD_TYPE_OPTIONS, LOCALE_OPTIONS } from '../../lib/constants'
 import Notice from '../../shared_components/base/Notice'
 import Button from '../../shared_components/base/Button'
 import { setLocale } from '../../i18n'
+import { redirect } from '../../routes/roles'
 
 type BloodChoice = BloodType | 'UNKNOWN'
 
@@ -74,7 +75,7 @@ export default function OAuthCallbackPage() {
       }
       setUser(user)
       setLocale(user.preferredLocale)
-      navigate('/donor/dashboard', {replace: true})
+      navigate(redirect(user.role), {replace: true})
     })
     .catch(err =>{
       setFailed(true)

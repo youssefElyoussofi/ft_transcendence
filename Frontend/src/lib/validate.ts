@@ -1,4 +1,5 @@
 import i18n from '../i18n'
+import { isoDay } from './format'
 
 export type Rule = (v: string) => string | null
 
@@ -24,8 +25,9 @@ export const rules = {
   },
   phone: (): Rule => (v) =>
     v === '' || /^[+0-9 ()-]{8,20}$/.test(v) ? null : tr('phone'),
+  // Compare calendar days ("2026-12-05" strings sort like dates): today is not in the past, as for the backend's @Past.
   past: (): Rule => (v) =>
-    v && new Date(v) < new Date() ? null : tr('pastDate'),
+    v && v < isoDay() ? null : tr('pastDate'),
   code6: (): Rule => v => (/^\d{6}$/.test(v.trim()) ? null : tr('codeFormat')),
   code8: (): Rule => v => (/^[A-Za-z0-9]{8}$/.test(v.trim()) ? null : tr('codeFormat'))
 }

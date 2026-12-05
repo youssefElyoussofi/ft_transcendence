@@ -4,7 +4,7 @@ import { api } from "../../api";
 import { useTranslation } from "react-i18next";
 import type { Badge } from "../../api/types";
 import { translateError } from "../../i18n/translateError";
-import { formatDate } from "../../lib/format";
+import { badgeName, formatDate } from "../../lib/format";
 import Notice from "../../shared_components/base/Notice";
 
 function renderBadgeIcon(key: string) {
@@ -123,7 +123,7 @@ export default function Badge() {
                                     <>
                                         <span className="font-semibold text-slate-800">
                                             {t('donor.nextBadge', {
-                                                name: nextBadge.badgeDisplayName,
+                                                name: badgeName(nextBadge),
                                             })}
                                         </span>
                                         <span className="text-slate-400 text-sm">
@@ -151,7 +151,7 @@ export default function Badge() {
                                 </div>
 
                                 <div>
-                                    <h2 className="font-bold text-slate-900">{badge.badgeDisplayName}</h2>
+                                    <h2 className="font-bold text-slate-900">{badgeName(badge)}</h2>
                                     <p className="text-xs text-slate-500 mt-1">
                                         {t('donor.donationsRequired', {
                                             count: badge.donationsRequiredToUnlockBadge,
