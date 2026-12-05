@@ -1,5 +1,4 @@
 import {http, refreshSession} from './http'
-import {ApiError} from './errors'
 import type * as T from './types'
 
 
@@ -64,7 +63,6 @@ export const httpApi = {
         remove: (id: string) => none(http.delete(`/users/${id}`))
     },
     slots: {
-        // the backend also returns full slots and the one that started this hour: keep only what a donor can book
         bookable: (centerId: string) => d<T.Slot[]>(http.get(`/centers/${centerId}/slots`))
                 .then(list => list.filter(s => !s.full && Date.parse(s.startsAt) > Date.now())),
         manage:   (centerId: string, from: string, to: string) =>
@@ -74,14 +72,8 @@ export const httpApi = {
         remove:   (slotId: string) => none(http.delete(`/slots/${slotId}`))
     },
     appointments: {
-        // the backend reads the questionnaire flat (not wrapped in { questionnaire }) here,
-        // and answers "not eligible" with a 422 NOT_ELIGIBLE error: turn it back into a result
         check:   (questionnaire: T.Questionnaire) =>
-               d<T.EligibilityResult>(http.post('/appointments/eligibility-check', questionnaire))
-                 .catch((err: unknown): T.EligibilityResult => {
-                     if (err instanceof ApiError && err.code === 'NOT_ELIGIBLE') return { eligible: false, failedRuleCodes: err.details ?? [] }
-                     throw err
-                 }),
+               d<T.EligibilityResult>(http.post('/appointments/eligibility-check', questionnaire)),
         book:    (slotId: string, questionnaire: T.Questionnaire) =>
                d<T.Appointment>(http.post('/appointments', { slotId, questionnaire })),
         mine:    () => d<T.Appointment[]>(http.get('/appointments/mine')),
