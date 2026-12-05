@@ -91,10 +91,7 @@ export interface Badge {
   id: Uuid; badgeDisplayName: string; badgeImageKey: string
   donationsRequiredToUnlockBadge: number; unlocked: boolean; unlockedAt: Instant | null
 }
-export interface BadgeProgress {
-  donationsCount: number; badges: Badge[]; nextBadge: Badge | null
-  donationsToNext: number; progressPercent: number
-}
+
 export interface ValidateDonationResponse {
   appointment: Appointment; donorDonationsCount: number; donorNextEligibleDate: Instant | null
   newlyUnlockedBadges: Badge[]; alreadyValidated: boolean
