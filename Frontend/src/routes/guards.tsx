@@ -37,5 +37,5 @@ export function GuestOnly({ children }: { children: ReactNode }) {
   if (!ready) 
     return null
 
-  return user ? <Navigate to={safeNext(params.get('next'))} replace /> : children
+  return user ? <Navigate to={safeNext(params.get('next'), user.role)} replace /> : children
 }
