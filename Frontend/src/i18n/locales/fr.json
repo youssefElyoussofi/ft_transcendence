@@ -38,6 +38,7 @@
   "header": {
     "signIn": "Se connecter",
     "signUp": "S'inscrire",
+    "goToApp": "Ouvrir l'application",
     "signOut": "Se déconnecter",
     "account": "Mon compte",
     "menu": "Menu",
@@ -178,6 +179,8 @@
     "pastDate": "La date doit être dans le passé",
     "futureDate": "La date doit être dans le futur",
     "pattern": "Cette valeur n'a pas le format attendu",
+    "length": "Doit contenir entre 2 et 120 caractères",
+    "invalid": "Cette valeur n'est pas valide",
     "codeFormat": "Saisissez 6 chiffres, ou un code de secours de 8 caractères",
     "onTheHour": "Utilisez une heure pleine, par exemple 09:00."
   },
@@ -262,6 +265,12 @@
     "unlockedOn": "Débloqué le {date}",
     "locked": "Verrouillé",
     "badgeUnlockedToast": "Badge débloqué : {name} !",
+    "badgeNames": {
+      "firstdrop": "Première goutte",
+      "regulardonor": "Donneur régulier",
+      "lifehero": "Héros de la vie",
+      "reddropchampion": "Champion RedDrop"
+    },
     "profileTitle": "Mon profil",
     "accountTitle": "Mon compte",
     "profileSaved": "Votre profil a été enregistré.",

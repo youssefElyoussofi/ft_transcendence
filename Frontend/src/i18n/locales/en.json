@@ -38,6 +38,7 @@
   "header": {
     "signIn": "Sign in",
     "signUp": "Sign up",
+    "goToApp": "Open the app",
     "signOut": "Sign out",
     "account": "My account",
     "menu": "Menu",
@@ -178,6 +179,8 @@
     "pastDate": "The date must be in the past",
     "futureDate": "The date must be in the future",
     "pattern": "This value is not in the expected format",
+    "length": "Must be between 2 and 120 characters",
+    "invalid": "This value is not valid",
     "codeFormat": "Enter 6 digits, or an 8-character backup code",
     "onTheHour": "Use a whole hour, for example 09:00."
   },
@@ -262,6 +265,12 @@
     "unlockedOn": "Unlocked on {date}",
     "locked": "Locked",
     "badgeUnlockedToast": "Badge unlocked: {name}!",
+    "badgeNames": {
+      "firstdrop": "First Drop",
+      "regulardonor": "Regular Donor",
+      "lifehero": "Life Hero",
+      "reddropchampion": "RedDrop Champion"
+    },
     "profileTitle": "My profile",
     "accountTitle": "My account",
     "profileSaved": "Your profile has been saved.",

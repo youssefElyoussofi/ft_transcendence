@@ -1,4 +1,4 @@
-import { currentLocale } from '../i18n'
+import i18n, { currentLocale } from '../i18n'
 
 /* The backend sends ISO instants (UTC). Show them in Morocco's time zone, in the current language. */
 const TZ = 'Africa/Casablanca'
@@ -20,15 +20,28 @@ export const dayParts = (iso: string) => ({
 export const dayKey = (iso: string) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
 
-/** Today, or today + n days, as "2026-11-16" for a date input. */
+/** Today in Morocco, or today + n days, as "2026-11-16" for a date input (whatever the computer's time zone). */
 export const isoDay = (plusDays = 0) => {
-  const d = new Date(); d.setDate(d.getDate() + plusDays)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const d = new Date(`${dayKey(new Date().toISOString())}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + plusDays)
+  return d.toISOString().slice(0, 10)
 }
 
-/* The API takes instants for from/to. Turn a day from a date input ("2026-11-16") into the start or the end of that day. */
-export const dayStart = (date: string) => new Date(`${date}T00:00:00`).toISOString()
-export const dayEnd = (date: string) => new Date(`${date}T23:59:59`).toISOString()
+/** Morocco's offset from UTC on that day, as "+00:00", read from the browser's time zone data. */
+const offsetOn = (date: string) => {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'longOffset' })
+    .formatToParts(new Date(`${date}T12:00:00Z`))
+    .find(p => p.type === 'timeZoneName')!.value   // "GMT" or "GMT+01:00"
+  return name === 'GMT' ? '+00:00' : name.slice(3)
+}
+
+/* The API takes instants for from/to. Turn a day from a date input ("2026-11-16") into the start or the end of that day in Morocco. */
+export const dayStart = (date: string) => new Date(`${date}T00:00:00${offsetOn(date)}`).toISOString()
+export const dayEnd = (date: string) => new Date(`${date}T23:59:59.999${offsetOn(date)}`).toISOString()
+
+/** A badge's name in the current language, found by its key; the backend's English name for a badge with no translation. */
+export const badgeName = (b: { badgeImageKey: string; badgeDisplayName: string }) =>
+  i18n.t(`donor.badgeNames.${b.badgeImageKey}`, { defaultValue: b.badgeDisplayName })
 
 /** Whole days until an instant; 0 once it has passed. */
 export const daysUntil = (iso: string | null) =>

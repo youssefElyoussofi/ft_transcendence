@@ -5,5 +5,7 @@ export const DONOR: SystemRole[] = ['DONOR_USER']
 export const STAFF: SystemRole[] = ['CENTER_STAFF', 'SYSTEM_ADMIN']
 export const ADMIN: SystemRole[] = ['SYSTEM_ADMIN']
 
+export const redirect = (role: SystemRole): string => (role === 'DONOR_USER' ? '/donor/dashboard' : '/analytics')
+
 export const safeNext = (next: string | null, role: SystemRole) =>
-  next && next.startsWith('/') && !next.startsWith('//') ? next : (role === 'DONOR_USER' ? '/donor/dashboard' : '/analytics')
+  next && next.startsWith('/') && !next.startsWith('//') ? next : redirect(role)
