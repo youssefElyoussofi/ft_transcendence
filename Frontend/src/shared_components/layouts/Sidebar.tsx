@@ -99,7 +99,7 @@ export default function Sidebar({
           </div>
           <div className="flex flex-col min-w-0">
             <span className="font-bold text-sm text-slate-900 truncate">{user?.name}</span>
-            <span className="text-xs text-slate-500 truncate">{user && t(`roles.${user.role}`)}</span>
+            <span className="text-xs text-slate-500 break-words">{user && t(`roles.${user.role}`)}</span>
           </div>
         </div>
         <button disabled={busy} onClick={onClick} type="button" aria-label={t('header.signOut')} className="p-2 text-slate-400 hover:text-slate-700 transition-colors rounded-lg border border-slate-200 shrink-0">

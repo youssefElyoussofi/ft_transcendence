@@ -12,8 +12,6 @@ export default function LanguageSwitcher() {
 
   async function change(code: Locale) {
     setLocale(code)
-    // Signed in: save it on the account, so it survives a new session and
-    // notifications are written in this language.
     if (user) { try { setUser(await api.me.setLocale(code)) } catch { /* not fatal */ } }
   }
 

@@ -427,7 +427,7 @@ export default function ProfilePage() {
   if(!user)
     return <Navigate to={"/auth/login" +  location.search} replace />
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto mb-4">
       <div className="flex flex-col">
         <h1 className="text-3xl font-bold text-slate-900">{t('donor.profileTitle')}</h1>
         <span className="text-sm text-slate-500 mt-1">{user.email}</span>
