@@ -1,7 +1,6 @@
 package com.reddrop.reddrop.security;
 
 import com.reddrop.reddrop.enums.SystemRole;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.security.core.AuthenticatedPrincipal;
 import org.springframework.security.core.GrantedAuthority;

@@ -43,14 +43,12 @@ export const httpApi = {
     centers: {
         list:    () => d<T.Center[]>(http.get('/centers')),
         get:     (id: string) => d<T.CenterSearchResult>(http.get(`/centers/${id}`)),
-        cities:  () => d<string[]>(http.get('/centers/cities')),
         search:  (city: string) => d<T.CenterSearchResult[]>(http.get('/centers/search', { params: { city } })),
         mine:    () => d<T.Center | null>(http.get('/centers/my')),
         create:  (b: T.CenterRequest) => d<T.Center>(http.post('/centers', b)),
         update:  (id: string, b: T.CenterRequest) => d<T.Center>(http.put(`/centers/${id}`, b)),
         remove:  (id: string) => none(http.delete(`/centers/${id}`)),
         staff:   (id: string) => d<T.CenterStaff[]>(http.get(`/centers/${id}/staff`)),
-        assign:  (id: string, userId: string) => d<T.CenterStaff>(http.post(`/centers/${id}/staff`, { userId })),
         unassign:(userId: string) => none(http.delete(`/centers/staff/${userId}`)),
         stock:   (id: string) => d<T.BloodStock[]>(http.get(`/centers/${id}/stock`)),
         setStock:(id: string, bloodType: T.BloodType, quantity: number) =>

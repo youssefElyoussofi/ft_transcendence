@@ -24,22 +24,16 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Turns every exception into an {@link ApiError}. Nothing else in the codebase
- * builds an error response by hand.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /** Errors RedDrop raises on purpose: they already know their status and code. */
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiError> handleApiException(ApiException ex, HttpServletRequest request) {
         return build(ex.getStatus(), ex.getCode(), ex.getMessage(), request, ex.getDetails());
     }
 
-    /** Bean Validation on a @RequestBody DTO. One detail entry per bad field. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex,
                                                      HttpServletRequest request) {
@@ -50,11 +44,6 @@ public class GlobalExceptionHandler {
                 "Request body failed validation", request, fields);
     }
 
-    /**
-     * Bean Validation on a @RequestParam or @PathVariable (@Min, @Size ...). Since Spring 6.1
-     * the MVC layer validates these itself and raises this exception; the
-     * ConstraintViolationException handler below covers classes annotated @Validated.
-     */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ApiError> handleMethodValidation(HandlerMethodValidationException ex,
                                                            HttpServletRequest request) {
@@ -67,7 +56,6 @@ public class GlobalExceptionHandler {
                 "Request parameters failed validation", request, violations);
     }
 
-    /** Bean Validation on a @RequestParam or @PathVariable. */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException ex,
                                                               HttpServletRequest request) {
@@ -86,7 +74,6 @@ public class GlobalExceptionHandler {
                 "Request could not be read", request, List.of());
     }
 
-    /** An endpoint exists at this path, but not for this HTTP method. */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiError> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex,
                                                              HttpServletRequest request) {
@@ -94,7 +81,6 @@ public class GlobalExceptionHandler {
                 "This endpoint does not support " + ex.getMethod(), request, List.of());
     }
 
-    /** A body in a format the endpoint does not read (the API reads JSON). */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ApiError> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex,
                                                                 HttpServletRequest request) {
@@ -109,10 +95,6 @@ public class GlobalExceptionHandler {
                 "You are not allowed to do this", request, List.of());
     }
 
-    /**
-     * A database constraint fired that the service layer should have caught first.
-     * Reaching this handler is a bug, so it is logged at WARN with the cause.
-     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex,
                                                         HttpServletRequest request) {
@@ -122,13 +104,6 @@ public class GlobalExceptionHandler {
                 "This change conflicts with data that already exists", request, List.of());
     }
 
-    /**
-     * Two transactions collided on the same rows: an optimistic-lock conflict, a lock
-     * that could not be acquired, or a deadlock PostgreSQL broke by aborting one side.
-     * Nothing was changed; the caller should simply retry. ConcurrencyFailureException is
-     * the common parent of OptimisticLockingFailureException and
-     * PessimisticLockingFailureException.
-     */
     @ExceptionHandler(ConcurrencyFailureException.class)
     public ResponseEntity<ApiError> handleConcurrencyFailure(ConcurrencyFailureException ex,
                                                              HttpServletRequest request) {
@@ -136,18 +111,12 @@ public class GlobalExceptionHandler {
                 "Someone else changed this at the same time, please try again", request, List.of());
     }
 
-    /**
-     * An unknown URL. Spring 7 raises NoResourceFoundException for it (the static-resource
-     * handler is the last resort for any path); NoHandlerFoundException is kept for the
-     * case where static resources are turned off.
-     */
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
     public ResponseEntity<ApiError> handleNoHandler(Exception ex,
                                                     HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "No such endpoint", request, List.of());
     }
 
-    /** Anything unforeseen. Logged with the stack trace; the client learns nothing internal. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest request) {
         log.error("Unhandled exception on {} {}", request.getMethod(), request.getRequestURI(), ex);

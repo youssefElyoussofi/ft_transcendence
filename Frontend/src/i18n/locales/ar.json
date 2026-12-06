@@ -388,7 +388,6 @@
     "DATE_RANGE_INVALID": "تاريخ النهاية قبل تاريخ البداية.",
     "DATE_RANGE_TOO_LONG": "ولّد 30 يوما من الفترات كحد أقصى، خلال الثلاثين يوما القادمة.",
     "ALREADY_HAS_PENDING_APPOINTMENT": "لديك موعد في الانتظار. ألغه قبل حجز موعد آخر.",
-    "NOT_ELIGIBLE": "لا يمكنك التبرع حاليا.",
     "NOT_YOUR_APPOINTMENT": "هذا ليس موعدك.",
     "APPOINTMENT_NOT_PENDING": "لم يعد هذا الموعد في الانتظار.",
     "APPOINTMENT_NOT_PAST_YET": "لم يحن وقت هذا الموعد بعد.",

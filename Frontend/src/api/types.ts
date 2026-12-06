@@ -1,6 +1,6 @@
 export type Uuid = string
-export type Instant = string   // "2026-11-16T09:30:00Z"
-export type IsoDate = string   // "2026-11-16"
+export type Instant = string
+export type IsoDate = string
 
 export type SystemRole = 'DONOR_USER' | 'CENTER_STAFF' | 'SYSTEM_ADMIN'
 export type BloodType = 'A_POS' | 'A_NEG' | 'B_POS' | 'B_NEG' | 'AB_POS' | 'AB_NEG' | 'O_POS' | 'O_NEG'
@@ -13,12 +13,11 @@ export type NotificationCategory =
   | 'DONATION_VALIDATED' | 'COOLDOWN_ENDED' | 'BADGE_UNLOCKED'
   | 'STAFF_ASSIGNED' | 'CENTER_UPDATED'
 
-/* errors: every non-2xx body */
+
 export interface ApiErrorBody {
   status: number; code: string; message: string; details: string[] | null
 }
 
-/* users & auth */
 export interface User {
   id: Uuid; email: string; name: string
   bloodType: BloodType | null; dateOfBirth: IsoDate; city: string
@@ -29,8 +28,8 @@ export interface User {
 }
 export interface LoginResponse {
   twoFactorRequired: boolean
-  challengeToken: string | null   // set only when twoFactorRequired
-  user: User | null               // set only when signed in
+  challengeToken: string | null
+  user: User | null
 }
 export interface TwoFactorSetup { secret: string; qrDataUri: string; backupCodes: string[] }
 
@@ -45,7 +44,6 @@ export interface AdminUserRequest extends ProfileRequest {
   email: string; password?: string; role: SystemRole; centerId: Uuid | null
 }
 
-/* centres */
 export interface Center {
   id: Uuid; centerName: string; centerCityLocation: string; physicalAddress: string
   phoneNumber: string | null; openingHours: string | null
@@ -59,17 +57,15 @@ export interface CenterStaff {
   userId: Uuid; name: string; email: string; centerId: Uuid; centerName: string; assignedAt: Instant
 }
 
-/* slots */
 export interface Slot {
   id: Uuid; centerId: Uuid; centerName: string; startsAt: Instant; endsAt: Instant
   capacity: number; bookedCount: number; remainingSeats: number; full: boolean
 }
 export interface GenerateSlotsRequest {
   fromDate: IsoDate; toDate: IsoDate; dailyStart: string; dailyEnd: string  // "09:00"
-  slotMinutes: number; capacity: number; skipWeekends: boolean
+  capacity: number; skipWeekends: boolean
 }
 
-/* appointments */
 export interface Questionnaire {
   weightKg: number | null
   recentTattooOrPiercing: boolean; currentIllnessOrFever: boolean
@@ -86,7 +82,6 @@ export interface Appointment {
   validatedByName: string | null; validatedAt: Instant | null; createdAt: Instant
 }
 
-/* donations, badges, notifications */
 export interface Badge {
   id: Uuid; badgeDisplayName: string; badgeImageKey: string
   donationsRequiredToUnlockBadge: number; unlocked: boolean; unlockedAt: Instant | null
@@ -100,7 +95,6 @@ export interface Notification {
   id: Uuid; message: string; category: NotificationCategory; read: boolean; sentAt: Instant
 }
 
-/* analytics */
 export interface AnalyticsDashboard {
   summary: { totalDonations: number; totalDonors: number; centers: number
              upcomingAppointments: number; noShowRatePercent: number }
@@ -111,7 +105,6 @@ export interface AnalyticsDashboard {
   stockLevels: { centerId: Uuid; centerName: string; bloodType: BloodType; quantity: number }[]
 }
 
-/* labels for the UI: the API sends A_POS, people read A+ */
 export const BLOOD_LABEL: Record<BloodType, string> = {
   A_POS: 'A+', A_NEG: 'A-', B_POS: 'B+', B_NEG: 'B-', AB_POS: 'AB+', AB_NEG: 'AB-', O_POS: 'O+', O_NEG: 'O-'
 }

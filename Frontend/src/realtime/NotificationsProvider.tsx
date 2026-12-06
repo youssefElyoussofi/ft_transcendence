@@ -9,18 +9,18 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { user, needsTwoFactorSetup } = useAuth()
   const [items, setItems] = useState<Notification[]>([])
   const [unread, setUnread] = useState(0)
-  const live = !!user && !needsTwoFactorSetup        // staff without 2FA are refused everything
+  const live = !!user && !needsTwoFactorSetup
 
   useEffect(() => {
     if (!live) return
     Promise.all([api.notifications.list(), api.notifications.unread()])
       .then(([list, count]) => { setItems(list ?? []); setUnread(count?.count ?? 0) })
-      .catch(() => {})                                  // the bell is never worth an error
-    if (!isMock) connectRealtime(n => {                 // a push: newest first, keep 30
+      .catch(() => {})
+    if (!isMock) connectRealtime(n => {
       setItems(prev => [n, ...prev].slice(0, 30))
       setUnread(c => c + 1)
     })
-    return () => { disconnectRealtime(); setItems([]); setUnread(0) }   // logout
+    return () => { disconnectRealtime(); setItems([]); setUnread(0) }
   }, [live])
 
   const markRead = useCallback(async (id: string) => {

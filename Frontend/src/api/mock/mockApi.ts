@@ -196,7 +196,6 @@ export const mockApi = {
   centers: {
     list: () => respond(() => [...db.centers]),
     get: (id: string) => respond(() => searchResult(center(id))),
-    cities: () => respond(() => [...new Set(db.centers.map(c => c.centerCityLocation))].sort()),
     search: (city: string) => respond<T.CenterSearchResult[]>(() =>
       db.centers.filter(c => plain(c.centerCityLocation).includes(plain(city))).map(searchResult)),
     mine: () => respond(() => { const u = role('CENTER_STAFF', 'SYSTEM_ADMIN'); return db.centers.find(c => c.id === u.centerId) ?? null }),
@@ -221,13 +220,6 @@ export const mockApi = {
       db.slots = db.slots.filter(s => s.centerId !== id); save()
     }),
     staff: (id: string) => respond(() => { staffOf(id); return db.users.filter(u => u.centerId === id).map(staffRow) }),
-    assign: (id: string, userId: string) => respond(() => {
-      role('SYSTEM_ADMIN'); const c = center(id), u = user(userId)
-      if (u.role === 'SYSTEM_ADMIN') fail(409, 'CANNOT_ASSIGN_ADMIN', 'An administrator already has access to every center')
-      u.role = 'CENTER_STAFF'; u.centerId = c.id; db.staffSince[u.id] = now()
-      notify(u.id, 'STAFF_ASSIGNED', `You are now part of the staff of ${c.centerName}.`)
-      save(); return staffRow(u)
-    }),
     unassign: (userId: string) => respond(() => {
       role('SYSTEM_ADMIN'); const u = user(userId)
       u.centerId = null; u.role = 'DONOR_USER'; delete db.staffSince[u.id]; save()

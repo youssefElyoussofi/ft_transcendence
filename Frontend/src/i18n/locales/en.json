@@ -387,7 +387,6 @@
     "DATE_RANGE_INVALID": "The end date is before the start date.",
     "DATE_RANGE_TOO_LONG": "Generate at most 30 days of slots, within the next 30 days.",
     "ALREADY_HAS_PENDING_APPOINTMENT": "You already have an appointment waiting. Cancel it before booking another.",
-    "NOT_ELIGIBLE": "You cannot donate right now.",
     "NOT_YOUR_APPOINTMENT": "That is not your appointment.",
     "APPOINTMENT_NOT_PENDING": "That appointment is no longer waiting.",
     "APPOINTMENT_NOT_PAST_YET": "This appointment has not happened yet.",
