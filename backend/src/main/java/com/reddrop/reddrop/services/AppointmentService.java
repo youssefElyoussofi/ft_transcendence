@@ -118,9 +118,10 @@ public class AppointmentService {
             throw new ForbiddenException("NOT_YOUR_APPOINTMENT","that is not your appointment");
         if (!lockedAppointment.isPending())
             throw new ConflictException("APPOINTMENT_NOT_PENDING","you can cancel only pending appointment");
-        Instant now = Instant.now().atZone(zoneId).minusHours(properties.getCancellationCutoffHours()).toInstant();
-        if (now.isAfter(lockedAppointment.getScheduledAt()))
-            throw new ConflictException("CANCELLATION_TOO_LATE", "you cannot cancel appointment");
+        Instant limit = Instant.now().plus(Duration.ofHours(properties.getCancellationCutoffHours()));
+        if (limit.isAfter(lockedAppointment.getScheduledAt()))
+            throw new ConflictException("CANCELLATION_TOO_LATE", "you cannot cancel less than "
+                    + properties.getCancellationCutoffHours() + " hours before the appointment");
 
         lockedAppointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
         Appointment saved = appointmentRepository.save(lockedAppointment);
