@@ -7,7 +7,7 @@ export default function Homepage() {
     return (
         <div className="min-h-screen">
             <div className="bg-slate-100 flex flex-col">
-                <div className="w-screen flex flex-row mt-5">
+                <div className="w-full flex flex-row mt-5">
                     <div className="w-max md:w-1/2 p-10 md:p-20">
                         <div>
                             <span className="text-5xl font-extrabold">{t('home.title')}</span>
