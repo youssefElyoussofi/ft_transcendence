@@ -74,8 +74,8 @@ export const httpApi = {
     appointments: {
         check:   (questionnaire: T.Questionnaire) =>
                d<T.EligibilityResult>(http.post('/appointments/eligibility-check', questionnaire)),
-        book:    (slotId: string, questionnaire: T.Questionnaire) =>
-               d<T.Appointment>(http.post('/appointments', { slotId, questionnaire })),
+        book:    (slotId: string) =>
+               d<T.Appointment>(http.post('/appointments', { slotId })),
         mine:    () => d<T.Appointment[]>(http.get('/appointments/mine')),
         pending: () => d<T.Appointment | null>(http.get('/appointments/mine/pending')),
         cancel:  (id: string) => d<T.Appointment>(http.post(`/appointments/${id}/cancel`)),
