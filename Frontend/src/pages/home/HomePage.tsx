@@ -1,9 +1,14 @@
-import Button from "../../shared_components/base/Button"
+import { Link } from "react-router-dom"
+import { buttonClass } from "../../shared_components/base/buttonStyles"
 import Card from "../../shared_components/base/Card"
 import { useTranslation } from "react-i18next"
+import { useAuth } from "../../auth/useAuth"
+import { redirect } from "../../routes/roles"
 
 export default function Homepage() {
     const { t } = useTranslation()
+    const {user} = useAuth()
+    
     return (
         <div className="min-h-screen">
             <div className="bg-slate-100 flex flex-col">
@@ -14,8 +19,16 @@ export default function Homepage() {
                             <p className="text-sm text-slate-500 mt-4">{t('home.subtitle')}</p>
                         </div>
                         <div className="flex flex-col md:flex-row gap-4 mt-7">
-                            <Button version="primary" v_size="sm" className="w-40">{t('home.ctaPrimary')}</Button>
-                            <Button version="secondary" v_size="sm" className="w-40">{t('home.ctaSecondary')}</Button>
+
+
+                            {user
+                                ? 
+                                <Link to={redirect(user.role)} className={buttonClass('primary', 'md')}>{t('header.goToApp')}</Link>
+                                : 
+                                <>
+                                    <Link to="/auth/login"    className={buttonClass('primary', 'md')}>{t('home.ctaPrimary')}</Link>
+                                </>
+                            }
                         </div>
                     </div>
                     <div className="md:w-1/2 h-80 hidden md:flex items-center justify-center">
