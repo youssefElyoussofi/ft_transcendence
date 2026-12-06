@@ -23,20 +23,15 @@ import java.util.List;
 @RequiredArgsConstructor
 @Component
 public class DataSeeder implements ApplicationRunner {
-    private static final String PASSWORD = "Test123456";
     private static final ZoneId zoneId = ZoneId.of("Africa/Casablanca");
 
     private final RedDropProperties properties;
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final TransfusionCenterRepository centerRepository;
-    private final CenterStaffRepository centerStaffRepository;
-    private final BloodStockRepository bloodStockRepository;
     private final GamificationBadgeRepository badgeRepository;
-
     private final SeedAppointments seedAppointments;
     private final SeedSlots seedSlots;
     private final SeedCenters seedCenters;
+    private final SeedUsers seedUsers;
 
     @Override
     @Transactional
@@ -46,44 +41,36 @@ public class DataSeeder implements ApplicationRunner {
             return;
         if (userRepository.count() > 0)
             return;
-        User admin = seedAdmin();
-        List<User> donors = seedDonors();
+        User admin = seedUsers.seedAdmin();
+        List<User> donors = seedUsers.seedDonors();
         List<GamificationBadge> badges = seedBadges();
         List<TransfusionCenter> centers = seedCenters.seed();
-        List<User> staffs = seedStaffs(centers);
+        List<User> staffs = seedUsers.seedStaffs(centers);
 
         LocalDate now = LocalDate.now(zoneId);
-
-
-        if (!donors.isEmpty())
-            donors = donors.subList(0, donors.size() - 1);
         List<Slot> past = seedSlots.seed(centers.getFirst(),now.minusMonths(3).minusDays(10),1,false,4);
-        seedAppointments.seed(past,donors,badges,3,2,0);
-        past = seedSlots.seed(centers.getFirst(),now.minusMonths(2).minusDays(8),1,false,4);
-        seedAppointments.seed(past,donors.subList(2, donors.size()),badges,2,1,0);
+        seedAppointments.seed(past,donors,badges,0,2,0);
 
-        List<Slot> slotsCenter01 = seedSlots.seed(centers.get(0),now,3,true,4);
-        List<Slot> slotsCenter02 = seedSlots.seed(centers.get(1),now,5,false,6);
-        List<Slot> slotsCenter03 = seedSlots.seed(centers.get(2),now,4,false,8);
-        List<Slot> slotsCenter04 = seedSlots.seed(centers.get(3),now,2,true,2);
+        List<Slot> slotsCenter01 = seedSlots.seed(centers.get(0),now,5,false,4);
+        List<Slot> slotsCenter02 = seedSlots.seed(centers.get(1),now,4,false,6);
+        List<Slot> slotsCenter03 = seedSlots.seed(centers.get(2),now,3,true,8);
+        seedSlots.seed(centers.get(3),now,3,true,2);
 
 
-        seedAppointments.seed(slotsCenter01.subList(3,slotsCenter01.size()),donors.subList(3, donors.size()),badges,3,1,2);
-        seedAppointments.seed(slotsCenter02,donors.subList(6, donors.size()),badges,2,0,3);
-        seedAppointments.seed(slotsCenter03,donors.subList(9, donors.size()),badges,3,0,2);
-        seedAppointments.seed(slotsCenter04,donors.subList(11, donors.size()),badges,2,0,0);
+        seedAppointments.seed(slotsCenter01,donors.subList(2, 6),badges,2,1,3);
+        seedAppointments.seed(slotsCenter02,donors.subList(6,10),badges,3,0,1);
+        seedAppointments.seed(slotsCenter03,donors.subList(10, donors.size()),badges,4,0,2);
 
         printCredentials(admin,staffs,donors);
     }
     private List<GamificationBadge> seedBadges(){
         String[] names = {"First Drop","Regular Donor","Life Hero","RedDrop Champion"};
-        String[] keys = {"firstdrop","regulardonor","lifehero","reddropchampion"};
         List<GamificationBadge> badgesList = new ArrayList<>();
         for (int i = 0;i < names.length;i++){
             GamificationBadge badge = new GamificationBadge();
             badge.setDisplayName(names[i]);
             badge.setRequiredDonations(i == 3 ? 5 : i + 1);
-            badge.setImageKey(keys[i]);
+            badge.setImageKey(names[i].replace(" ","").toLowerCase());
             badgesList.add(badge);
         }
         List<GamificationBadge> saved = badgeRepository.saveAll(badgesList);
@@ -94,86 +81,18 @@ public class DataSeeder implements ApplicationRunner {
         return saved;
     }
 
-    private User seedAdmin(){
-        User admin = user("admin@reddrop.ma","Amina El Fassi",SystemRole.SYSTEM_ADMIN, "Rabat",
-                "+212606007553",LocalDate.of(1990,2,20),"fr");
-        return userRepository.save(admin);
-    }
-
-    private List<User> seedStaffs(List<TransfusionCenter> centers){
-        String[][] people = {
-                {"staff.01@reddrop.ma", "Youssef Staff 01","Rabat"},
-                {"staff.02@reddrop.ma", "Khadija Staff 02","Marrakesh"},
-                {"staff.03@reddrop.ma", "Mehdi Staff 03","Agadir"},
-                {"staff.04@reddrop.ma", "Salma Staff 04","Fes"},
-        };
-        List<User> staffs = new ArrayList<>();
-        for (int i = 0; i < 4;i++){
-            User user = userRepository.save(user(people[i][0],people[i][1],SystemRole.CENTER_STAFF,people[i][2], "0606007553"
-                    ,LocalDate.of(2000,1,22).plusDays((i + 1) * 10).plusYears(i),"fr"));
-            CenterStaff membership = new CenterStaff();
-            membership.setUser(user);
-            membership.setCenter(centers.get(i));
-            centerStaffRepository.save(membership);
-            staffs.add(user);
-        }
-        return staffs;
-    }
-
-    private List<User> seedDonors(){
-        String[][] people = {
-                {"donor.01@reddrop.ma", "Omar 01", "Rabat","0620888999"},
-                {"donor.02@reddrop.ma", "Fatima 02", "Rabat","0630888111"},
-                {"donor.03@reddrop.ma", "Hamza 03", "Sale","0740888222"},
-                {"donor.04@reddrop.ma", "Nadia 04", "Sale","0650888000"},
-                {"donor.05@reddrop.ma", "Rachid 05", "Casablanca","0670888555"},
-                {"donor.06@reddrop.ma", "Imane 06", "Casablanca","0680888444"},
-                {"donor.07@reddrop.ma", "Karim 07", "Casablanca","0690888000"},
-                {"donor.08@reddrop.ma", "Sanaa 08", "Fes","0799888121"},
-                {"donor.09@reddrop.ma", "Hicham 09", "Agadir","0766888545"},
-                {"donor.10@reddrop.ma", "Hassan 10", "Safe","0700888787"},
-                {"donor.11@reddrop.ma", "Rania 11", "Rabat","0700118281"},
-                {"donor.12@reddrop.ma", "Said 12", "Dakhla","0700118284"},
-                {"donor.13@reddrop.ma", "Nabil 13", "Agadir","0700110003"},
-                {"donor.14@reddrop.ma", "Abbas 14", "Marrakech","0700118001"},
-                {"donor.15@reddrop.ma", "Achraf 15", "Rabat","0700118002"},
-        };
-        List<User> donorsList = new ArrayList<>();
-        for (int i = 0;i < people.length;i++){
-            User donor = user(people[i][0],people[i][1],SystemRole.DONOR_USER,people[i][2],people[i][3],
-                    LocalDate.of(1990,2,13).plusYears(i == 14 ? 20 : i).plusDays(i),i % 2 == 0 ?"en":"fr");
-            donorsList.add(donor);
-        }
-        return userRepository.saveAll(donorsList);
-    }
-
-
-    private User user(String email, String name, SystemRole role, String city, String phoneNumber,
-                      LocalDate birth, String locale ){
-        User user = new User();
-        user.setEmail(email);
-        user.setName(name);
-        user.setPassword(passwordEncoder.encode(PASSWORD));
-        user.setRole(role);
-        user.setCity(city);
-        user.setPhoneNumber(phoneNumber);
-        user.setDateOfBirth(birth);
-        user.setPreferredLocale(PreferredLocale.fromCode(locale));
-        return user;
-    }
-
     private void printCredentials(User admin, List<User> staffs, List<User> donors){
         System.out.println("----------------Users Credentials-------------------");
-        System.out.println("admin \nemail : " + admin.getEmail());
-        System.out.println("Staffs emails : ");
+        System.out.println("admin:\n" + admin.getEmail());
+        System.out.println("Staffs:");
         for (User staff : staffs){
             System.out.println(staff.getEmail());
         }
-        System.out.println("donors emails : ");
+        System.out.println("donors:");
         for (User donor : donors){
             System.out.println(donor.getEmail());
         }
-        System.out.println("all use same password : " + PASSWORD);
+        System.out.println("all use same password : " + SeedUsers.PASSWORD);
         System.out.println("-----------------------------------------------------");
     }
 }
