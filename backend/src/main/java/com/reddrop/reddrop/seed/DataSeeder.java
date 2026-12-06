@@ -52,50 +52,26 @@ public class DataSeeder implements ApplicationRunner {
         List<TransfusionCenter> centers = seedCenters.seed();
         List<User> staffs = seedStaffs(centers);
 
-        List<Slot> slotsCenter01 = seedSlots.seed(centers.getFirst(),2,true,true,4);
-        List<Slot> slotsCenter02 = seedSlots.seed(centers.get(1),3,true,false,6);
-        List<Slot> slotsCenter03 = seedSlots.seed(centers.get(2),5,false,true,8);
-        List<Slot> slotsCenter04 = seedSlots.seed(centers.get(3),10,true,true,3);
+        LocalDate now = LocalDate.now(zoneId);
 
 
-        int cancelCount = 0;
-        int donorIndex = 0;
-        for(Slot slot : slotsCenter01){
-            if (cancelCount < 3){
-                seedAppointments.seedCanceled(slot,donors.get(cancelCount));
-                cancelCount++;
-                continue;
-            }
-            if (donorIndex >= 4)
-                break;
-            User donor = donors.get(donorIndex);
-            if (donorIndex < 2)
-                seedAppointments.seedValidation(slot,donor,badges);
-            if (donorIndex >= 2)
-                seedAppointments.seedPending(slot,donor);
-            donorIndex++;
-        }
+        if (!donors.isEmpty())
+            donors = donors.subList(0, donors.size() - 1);
+        List<Slot> past = seedSlots.seed(centers.getFirst(),now.minusMonths(3).minusDays(10),1,false,4);
+        seedAppointments.seed(past,donors,badges,3,2,0);
+        past = seedSlots.seed(centers.getFirst(),now.minusMonths(2).minusDays(8),1,false,4);
+        seedAppointments.seed(past,donors.subList(2, donors.size()),badges,2,1,0);
 
-        donorIndex = 4;
-        for (Slot slot : slotsCenter02){
-            if (donorIndex >= 8)
-                break;
-            User donor = donors.get(donorIndex);
-            if (donorIndex == 7)
-                seedAppointments.seedPending(slot,donor);
-            else
-                seedAppointments.seedCanceled(slot,donors.get(donorIndex));
-            donorIndex++;
-        }
+        List<Slot> slotsCenter01 = seedSlots.seed(centers.get(0),now,3,true,4);
+        List<Slot> slotsCenter02 = seedSlots.seed(centers.get(1),now,5,false,6);
+        List<Slot> slotsCenter03 = seedSlots.seed(centers.get(2),now,4,false,8);
+        List<Slot> slotsCenter04 = seedSlots.seed(centers.get(3),now,2,true,2);
 
-        donorIndex = 8;
-        for (Slot slot : slotsCenter03){
-            if (donorIndex >= 10)
-                break;
-            User donor = donors.get(donorIndex);
-            seedAppointments.seedPending(slot,donor);
-            donorIndex++;
-        }
+
+        seedAppointments.seed(slotsCenter01.subList(3,slotsCenter01.size()),donors.subList(3, donors.size()),badges,3,1,2);
+        seedAppointments.seed(slotsCenter02,donors.subList(6, donors.size()),badges,2,0,3);
+        seedAppointments.seed(slotsCenter03,donors.subList(9, donors.size()),badges,3,0,2);
+        seedAppointments.seed(slotsCenter04,donors.subList(11, donors.size()),badges,2,0,0);
 
         printCredentials(admin,staffs,donors);
     }
@@ -110,12 +86,12 @@ public class DataSeeder implements ApplicationRunner {
             badge.setImageKey(keys[i]);
             badgesList.add(badge);
         }
-        badgeRepository.saveAll(badgesList);
+        List<GamificationBadge> saved = badgeRepository.saveAll(badgesList);
         System.out.println("------------------created badges-----------------");
-        for (GamificationBadge badge : badgesList){
+        for (GamificationBadge badge : saved){
             System.out.println("Badge Name : " + badge.getDisplayName() + " required Donations count : " + badge.getRequiredDonations());
         }
-        return badgesList;
+        return saved;
     }
 
     private User seedAdmin(){
@@ -157,11 +133,15 @@ public class DataSeeder implements ApplicationRunner {
                 {"donor.09@reddrop.ma", "Hicham 09", "Agadir","0766888545"},
                 {"donor.10@reddrop.ma", "Hassan 10", "Safe","0700888787"},
                 {"donor.11@reddrop.ma", "Rania 11", "Rabat","0700118281"},
+                {"donor.12@reddrop.ma", "Said 12", "Dakhla","0700118284"},
+                {"donor.13@reddrop.ma", "Nabil 13", "Agadir","0700110003"},
+                {"donor.14@reddrop.ma", "Abbas 14", "Marrakech","0700118001"},
+                {"donor.15@reddrop.ma", "Achraf 15", "Rabat","0700118002"},
         };
         List<User> donorsList = new ArrayList<>();
         for (int i = 0;i < people.length;i++){
             User donor = user(people[i][0],people[i][1],SystemRole.DONOR_USER,people[i][2],people[i][3],
-                    LocalDate.of(1995,2,13).plusYears(i == 10 ? 15 : i).plusDays(i),i % 2 == 0 ?"en":"fr");
+                    LocalDate.of(1990,2,13).plusYears(i == 14 ? 20 : i).plusDays(i),i % 2 == 0 ?"en":"fr");
             donorsList.add(donor);
         }
         return userRepository.saveAll(donorsList);
