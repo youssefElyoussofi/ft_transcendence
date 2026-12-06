@@ -26,7 +26,6 @@ public class UserBadge {
     @JoinColumn(name = "badge_id")
     private GamificationBadge badge;
 
-    @CreationTimestamp
-    @Column(name = "unlocked_at", updatable = false)
+    @Column(name = "unlocked_at")
     private Instant unlockedAt;
 }

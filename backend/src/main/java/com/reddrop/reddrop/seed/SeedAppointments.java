@@ -23,8 +23,28 @@ public class SeedAppointments {
     private static final ZoneId zoneId = ZoneId.of("Africa/Casablanca");
     private final SlotRepository slotRepository;
 
+
     @Transactional
-    public void seedValidation(Slot slot, User donor, List<GamificationBadge> badges){
+    public void seed(List<Slot> slots,List<User> donors,List<GamificationBadge> badges,int canceled,int validate,int pending){
+
+        int i = 0;
+        while (i < donors.size() && i < slots.size()){
+            if (validate > 0){
+                seedValidation(slots.get(i), donors.get(i),badges);
+                validate--;
+            } else if (pending > 0){
+                seedPending(slots.get(i),donors.get(i));
+                pending--;
+            } else if (canceled > 0) {
+                seedCanceled(slots.get(i),donors.get(i));
+                canceled--;
+            }else
+                break;
+            i++;
+        }
+    }
+
+    private void seedValidation(Slot slot, User donor, List<GamificationBadge> badges){
 
 
         List<CenterStaff> staffs = centerStaffRepository.findByCenterId(slot.getCenter().getId());
@@ -36,7 +56,7 @@ public class SeedAppointments {
                 UserBadge unlocked = new UserBadge();
                 unlocked.setBadge(badge);
                 unlocked.setUser(donor);
-                unlocked.setUnlockedAt(Instant.now());
+                unlocked.setUnlockedAt(slot.getStartsAt().atZone(zoneId).plusMinutes(40).toInstant());
                 userBadgeRepository.save(unlocked);
                 break;
             }
@@ -48,15 +68,15 @@ public class SeedAppointments {
         appointmentRepository.save(appointment);
     }
 
-    @Transactional
-    public void seedCanceled(Slot slot, User donor){
+
+    private void seedCanceled(Slot slot, User donor){
         Appointment appointment = create(slot,donor);
         appointment.setAppointmentStatus(AppointmentStatus.CANCELLED_BY_DONOR);
         appointmentRepository.save(appointment);
     }
 
-    @Transactional
-    public void seedPending(Slot slot, User donor){
+
+    private void seedPending(Slot slot, User donor){
         Appointment appointment = create(slot,donor);
         appointment.setAppointmentStatus(AppointmentStatus.PENDING_WAITING_FOR_DONOR);
         slot.setBookedCount(slot.getBookedCount() + 1);
