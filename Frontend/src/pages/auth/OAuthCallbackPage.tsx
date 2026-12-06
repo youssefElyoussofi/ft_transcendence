@@ -42,48 +42,14 @@ function toCompleteForm(form: formType, bloodType: BloodChoice , preferredLocale
   }
 }
 
-
-export default function OAuthCallbackPage() {
-  const [searchParams] = useSearchParams()
+function CompleteOauth({name, email, token}:{name: string | null, email: string | null, token: string} ) {
+  const {setUser } = useAuth()
   const navigate = useNavigate()
   const {t, i18n} = useTranslation()
-  const {setUser } = useAuth()
 
-  const status = searchParams.get('status')
-  const code = searchParams.get('code')
-  const challenge = searchParams.get('challenge')
-  const token = searchParams.get('token')
-  const email = searchParams.get('email')
-  const name = searchParams.get('name')
-
-  const [failed, setFailed] = useState(false)
-  const [failedMsg, setFailedMsg] = useState('')
-
-  useEffect(()=>{
-    if(status === 'two-factor' && challenge) {
-      navigate('/auth/2fa' , {state: {challengeToken: challenge}, replace: true})
-      return
-    }
-    if(status !== 'ok')
-      return
-    api.auth.me()
-    .then(user =>{ 
-      if(user == null) {
-        setFailed(true)
-        setFailedMsg(t('auth.oauthFailed'))
-        return;
-      }
-      setUser(user)
-      setLocale(user.preferredLocale)
-      navigate(redirect(user.role), {replace: true})
-    })
-    .catch(err =>{
-      setFailed(true)
-      setFailedMsg(translateError(err))
-    })
-  },[status, challenge, navigate, setUser, t])
 
   const [bloodType, setBloodType] = useState<BloodChoice>('UNKNOWN')
+  const [failed, setFailed] = useState(false)
   const [preferredLocale, setPreferredLocale] = useState<Locale>(i18n.language.slice(0, 2) as Locale)
   const [form, setForm] = useState({
     name: name ?? '',
@@ -94,38 +60,15 @@ export default function OAuthCallbackPage() {
   const [busy, setBusy] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
+
   const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
   const bloodOptions: Option<BloodChoice>[] = [
       ...BLOOD_TYPE_OPTIONS,
       { value: 'UNKNOWN', label: t('auth.bloodTypeUnknown') },
   ]
-  if(status === 'error') {
-    const msg = i18n.exists(`errors.${code}`) ? t(`errors.${code}`) : t('auth.oauthFailed')
-    return (      
-        <AuthCard title={t('auth.signIn')}>
-          <div className="py-8 text-sm text-slate-500">{msg}</div>
-          <Link to="/auth/login" replace className={buttonClass('primary', 'md', '')}>
-              {t('auth.signIn')}
-            </Link>
-        </AuthCard>
-    )
-  }
 
-  if(status === 'ok') {
-    return (
-      <AuthCard title={t('auth.signIn')}>
-        <div className="py-8 text-sm text-slate-500">{failed ? failedMsg : t('auth.oauthWorking')}</div>
-        {failed && <Link to="/auth/login" replace className={buttonClass('primary', 'md', '')}>
-          {t('auth.signIn')}
-        </Link>}
-      </AuthCard>
-    )
-  }
-
-  if(status === 'complete-profile' && token) {
-
-    async function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
       e.preventDefault()
       const found = validate(form, {
         name: [rules.required(), rules.length(2, 120)],
@@ -140,7 +83,7 @@ export default function OAuthCallbackPage() {
         return;
       try {
         setBusy(true)
-        const res = await api.auth.completeOAuth(toCompleteForm(form, bloodType, preferredLocale, token ?? ''))
+        const res = await api.auth.completeOAuth(toCompleteForm(form, bloodType, preferredLocale, token))
         setUser(res.user)
         setLocale(res.user?.preferredLocale ?? preferredLocale)
         navigate('/donor/dashboard', {replace: true})
@@ -149,11 +92,11 @@ export default function OAuthCallbackPage() {
           if(err.code === "OAUTH_REGISTRATION_EXPIRED") {
             setServerError(translateError(err))
             setFailed(true)
-          } else if(err instanceof ApiError && err.code === "VALIDATION_FAILED") {
+          } else if(err.code === "VALIDATION_FAILED") {
             let error: Record<string, string>= {}
             err.details?.forEach(line => {
               const [key, msg] = line.split(": ");
-              if(!error[key.trim()])
+              if(!error[key.trim()] && msg && msg.trim())
                 error = {...error, [key.trim()]: msg.trim()}
             })
             setErrors(error); 
@@ -217,6 +160,75 @@ export default function OAuthCallbackPage() {
         </form>
       </AuthCard>
     )
+}
+
+export default function OAuthCallbackPage() {
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const {t, i18n} = useTranslation()
+  const {setUser } = useAuth()
+
+  const status = searchParams.get('status')
+  const code = searchParams.get('code')
+  const challenge = searchParams.get('challenge')
+  const token = searchParams.get('token')
+  const email = searchParams.get('email')
+  const name = searchParams.get('name')
+  
+  const [failed, setFailed] = useState(false)
+  const [failedMsg, setFailedMsg] = useState('')
+
+  useEffect(()=>{
+    if(status === 'two-factor' && challenge) {
+      navigate('/auth/2fa' , {state: {challengeToken: challenge}, replace: true})
+      return
+    }
+    if(status !== 'ok')
+      return
+
+    api.auth.me()
+        .then(user =>{ 
+          if(user == null) {
+            setFailed(true)
+            setFailedMsg(t('auth.oauthFailed'))
+            return;
+          }
+          setUser(user)
+          setLocale(user.preferredLocale)
+          navigate(redirect(user.role), {replace: true})
+    })
+    .catch(err =>{
+      setFailed(true)
+      setFailedMsg(translateError(err))
+    })
+  },[status, challenge, navigate, setUser, t])
+
+
+  if(status === 'error') {
+    const msg = i18n.exists(`errors.${code}`) ? t(`errors.${code}`) : t('auth.oauthFailed')
+    return (      
+        <AuthCard title={t('auth.signIn')}>
+          <div className="py-8 text-sm text-slate-500">{msg}</div>
+          <Link to="/auth/login" replace className={buttonClass('primary', 'md', '')}>
+              {t('auth.signIn')}
+            </Link>
+        </AuthCard>
+    )
+  }
+
+  if(status === 'ok') {
+    return (
+      <AuthCard title={t('auth.signIn')}>
+        <div className="py-8 text-sm text-slate-500">{failed ? failedMsg : t('auth.oauthWorking')}</div>
+        {failed && <Link to="/auth/login" replace className={buttonClass('primary', 'md', '')}>
+          {t('auth.signIn')}
+        </Link>}
+      </AuthCard>
+    )
+  }
+
+  if(status === 'complete-profile' && token) {
+    return <CompleteOauth name={name} email={email} token={token}/>
   }
   
 

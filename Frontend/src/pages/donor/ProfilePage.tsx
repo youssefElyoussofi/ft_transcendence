@@ -16,7 +16,6 @@ import { setLocale } from '../../i18n'
 
 type BloodChoice = BloodType | 'UNKNOWN'
 
-// The backend's validation messages are in English: show our own, chosen by field.
 const FIELD_MESSAGE: Record<string, string> = {
   dateOfBirth: 'validation.pastDate',
   phoneNumber: 'validation.phone',
@@ -298,7 +297,7 @@ function TwoFactorCard({user} : {user: User}) {
       setCode('')
       setSuccess(t('auth.twoFactorEnabled'))
     } catch (err) {
-      setServerError(translateError(err))   // wrong code: setup stays, the user can try again
+      setServerError(translateError(err))
     } finally {
       setBusy(false)
     }
@@ -388,8 +387,7 @@ function TwoFactorCard({user} : {user: User}) {
             </form>
           </>
         }
-        {
-          user.twoFactorEnabled &&
+        {user.twoFactorEnabled &&
           <>
             <p className="text-sm text-slate-500">{t('donor.twoFactorOnText')}</p>
             <Notice kind="ok">{success}</Notice>
@@ -397,11 +395,11 @@ function TwoFactorCard({user} : {user: User}) {
             {user.role === 'DONOR_USER' && (
               !user.hasPassword
                 ? <p className="text-sm text-slate-500">{t('donor.disableNeedsPassword')}</p>
-                : !showDisable
-                  ? <Button version="secondary" className="w-max" onClick={() => { setSuccess(null); setShowDisable(true) }}>
+                : (!showDisable
+                  ? (<Button version="secondary" className="w-max" onClick={() => { setSuccess(null); setShowDisable(true) }}>
                       {t('donor.disableTwoFactor')}
-                    </Button>
-                  : <form onSubmit={disable2fa} className="flex flex-col gap-3">
+                    </Button>)
+                  : (<form onSubmit={disable2fa} className="flex flex-col gap-3">
                       <p className="text-sm text-slate-500">{t('donor.disableTwoFactorText')}</p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Field id="twofa-disable-password" label={t('auth.password')}>
@@ -420,7 +418,8 @@ function TwoFactorCard({user} : {user: User}) {
                         <Button type="submit" busy={busy}>{t('common.confirm')}</Button>
                         <Button version="secondary" onClick={closeDisable}>{t('common.cancel')}</Button>
                       </div>
-                    </form>
+                    </form>)
+                  )
             )}
           </>
         }
