@@ -28,19 +28,25 @@ public class SeedAppointments {
     public void seed(List<Slot> slots,List<User> donors,List<GamificationBadge> badges,int canceled,int validate,int pending){
 
         int i = 0;
-        while (i < donors.size() && i < slots.size()){
+        int donorIndex = 0;
+        while (i < slots.size() && i < canceled && donorIndex < donors.size()){
+            seedCanceled(slots.get(i), donors.get(donorIndex));
+            i++;
+            donorIndex++;
+        }
+
+        donorIndex = 0;
+        while (i < slots.size() && donorIndex < donors.size()){
             if (validate > 0){
-                seedValidation(slots.get(i), donors.get(i),badges);
+                seedValidation(slots.get(i), donors.get(donorIndex),badges);
                 validate--;
             } else if (pending > 0){
-                seedPending(slots.get(i),donors.get(i));
+                seedPending(slots.get(i),donors.get(donorIndex));
                 pending--;
-            } else if (canceled > 0) {
-                seedCanceled(slots.get(i),donors.get(i));
-                canceled--;
             }else
                 break;
             i++;
+            donorIndex++;
         }
     }
 
@@ -90,7 +96,7 @@ public class SeedAppointments {
         appointment.setUser(donor);
         appointment.setCenter(slot.getCenter());
         appointment.setSlot(slot);
-        appointment.setScheduledAt(slot.getStartsAt().atZone(zoneId).plusMinutes(30).toInstant());
+        appointment.setScheduledAt(slot.getStartsAt());
         appointment.setAppointmentStatus(AppointmentStatus.PENDING_WAITING_FOR_DONOR);
         return appointment;
     }

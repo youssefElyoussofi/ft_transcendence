@@ -9,6 +9,7 @@ import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.repositories.BloodStockRepository;
 import com.reddrop.reddrop.repositories.TransfusionCenterRepository;
 import com.reddrop.reddrop.repositories.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -22,6 +23,7 @@ public class SeedCenters {
     private final TransfusionCenterRepository centerRepository;
     private final BloodStockRepository bloodStockRepository;
 
+    @Transactional
     public List<TransfusionCenter> seed(){
         List<TransfusionCenter> centers = List.of(
                 center("CRTS 01 Rabat", "Rabat", "Avenue France, Agdal", "+21250500080"),
@@ -37,7 +39,6 @@ public class SeedCenters {
             stock.setCenter(centers.get(i));
             bloodStockRepository.save(stock);
         }
-        centerRepository.saveAll(centers);
         return centers;
     }
 
