@@ -62,7 +62,6 @@ function Dashboard({center}: {center: Center}) {
 
     const bloodTypesData = data?.donationsByBloodType.map(item=>({...item, label: BLOOD_LABEL[item.bloodType]})) ?? []
 
-    //appointment stats
     const as = data?.appointmentBreakdown
     const outcomes = as ? [
         {name: t('analytics.completed'), value: as.completed},

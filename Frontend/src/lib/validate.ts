@@ -3,7 +3,6 @@ import { isoDay } from './format'
 
 export type Rule = (v: string) => string | null
 
-// Messages are translated when the rule runs, so they follow the current language.
 const tr = (key: string, opts: Record<string, unknown> = {}) => i18n.t(`validation.${key}`, opts)
 
 export const rules = {
@@ -25,7 +24,6 @@ export const rules = {
   },
   phone: (): Rule => (v) =>
     v === '' || /^[+0-9 ()-]{8,20}$/.test(v) ? null : tr('phone'),
-  // Compare calendar days ("2026-12-05" strings sort like dates): today is not in the past, as for the backend's @Past.
   past: (): Rule => (v) =>
     v && v < isoDay() ? null : tr('pastDate'),
   code6: (): Rule => v => (/^\d{6}$/.test(v.trim()) ? null : tr('codeFormat')),

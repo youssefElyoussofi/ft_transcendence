@@ -106,7 +106,7 @@ const ALL : NavSection = {
 }
 
 export function getNavSections(role: SystemRole): NavSection[] {
-  if (role === 'SYSTEM_ADMIN') return [ALL, STAFF_SECTION, ADMIN_SECTION]
-  if (role === 'CENTER_STAFF') return [ALL, STAFF_SECTION]
+  if (role === 'SYSTEM_ADMIN') return [STAFF_SECTION, ADMIN_SECTION, ALL]
+  if (role === 'CENTER_STAFF') return [STAFF_SECTION, ALL]
   return [DONOR_SECTION]
 }

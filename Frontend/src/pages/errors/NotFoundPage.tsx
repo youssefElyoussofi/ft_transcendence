@@ -1,4 +1,3 @@
-// import Card from "../../components/base/Card";
 import { Link } from "react-router-dom";
 import Button from "../../shared_components/base/Button";
 import { useTranslation } from "react-i18next";

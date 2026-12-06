@@ -31,7 +31,7 @@ export const isoDay = (plusDays = 0) => {
 const offsetOn = (date: string) => {
   const name = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'longOffset' })
     .formatToParts(new Date(`${date}T12:00:00Z`))
-    .find(p => p.type === 'timeZoneName')!.value   // "GMT" or "GMT+01:00"
+    .find(p => p.type === 'timeZoneName')!.value
   return name === 'GMT' ? '+00:00' : name.slice(3)
 }
 
@@ -43,6 +43,3 @@ export const dayEnd = (date: string) => new Date(`${date}T23:59:59.999${offsetOn
 export const badgeName = (b: { badgeImageKey: string; badgeDisplayName: string }) =>
   i18n.t(`donor.badgeNames.${b.badgeImageKey}`, { defaultValue: b.badgeDisplayName })
 
-/** Whole days until an instant; 0 once it has passed. */
-export const daysUntil = (iso: string | null) =>
-  iso ? Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000)) : 0

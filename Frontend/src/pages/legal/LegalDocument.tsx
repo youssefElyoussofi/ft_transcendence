@@ -1,7 +1,5 @@
 import { useTranslation } from "react-i18next";
 
-/* One legal text from the translation files: legal.<doc>.title and intro, then the sections s1, s2, …
-   Each section has a title (sNTitle) and, when they exist: sNIntro, sNBody, sNItem1…, sNNote, sNLegal. */
 export default function LegalDocument({ doc }: { doc: 'privacy' | 'terms' }) {
     const { t, i18n } = useTranslation()
     const has = (key: string) => i18n.exists(`legal.${doc}.${key}`)

@@ -65,7 +65,7 @@ function Slots({center}: {center: Center}) {
     }
     setScheduleBusy(true)
     try{
-      await api.slots.generate(center.id, {...scheduleForm, slotMinutes: 60, capacity: Number(scheduleForm.capacity)})
+      await api.slots.generate(center.id, {...scheduleForm, capacity: Number(scheduleForm.capacity)})
       setScheduleMsg({kind: 'ok',text: t('staff.scheduleGenerated')})
       reload()
     } catch(err) {

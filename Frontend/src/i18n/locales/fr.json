@@ -388,7 +388,6 @@
     "DATE_RANGE_INVALID": "La date de fin est antérieure à la date de début.",
     "DATE_RANGE_TOO_LONG": "Générez au maximum 30 jours de créneaux, dans les 30 prochains jours.",
     "ALREADY_HAS_PENDING_APPOINTMENT": "Vous avez déjà un rendez-vous en attente. Annulez-le avant d'en réserver un autre.",
-    "NOT_ELIGIBLE": "Vous ne pouvez pas donner pour le moment.",
     "NOT_YOUR_APPOINTMENT": "Ce n'est pas votre rendez-vous.",
     "APPOINTMENT_NOT_PENDING": "Ce rendez-vous n'est plus en attente.",
     "APPOINTMENT_NOT_PAST_YET": "Ce rendez-vous n'a pas encore eu lieu.",

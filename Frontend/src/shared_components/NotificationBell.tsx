@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useBell } from '../realtime/useBell'
 import { formatDateTime } from '../lib/format'
 
-/** The bell in the top bar: unread count, the 30 newest notifications, mark as read. */
 export default function NotificationBell() {
   const { t } = useTranslation()
   const { items, unread, markRead, markAllRead } = useBell()

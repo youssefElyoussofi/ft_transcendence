@@ -20,9 +20,6 @@ export function useApi<T>(load: ()=>Promise<T>, deps: unknown[] = []) {
         return ()=> {current = false}
             // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [...deps, attempt])
-
-
-    //reload is used to force reload for example : Retry after an error: the network failed. Nothing changed in deps, but trying again might work.
     const reload = useCallback(() => {
 
         setState(s => ({...s, loading: s.data === null, error: null}))

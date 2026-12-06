@@ -25,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if(res.user)
         setLocale(res.user.preferredLocale)
     }
-    return res                                   // the page shows the 2FA step when needed
+    return res
   }, [])
 
   const verify2fa = useCallback(async (challengeToken: string, code: string) => {
