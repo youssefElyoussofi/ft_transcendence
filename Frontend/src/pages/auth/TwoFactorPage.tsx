@@ -68,7 +68,7 @@ export default function TwoFactorPage() {
             autoComplete="one-time-code"
             placeholder={useBackup ? t('auth.backupCodePlaceholder') : t('auth.twoFactorCodePlaceholder')}
             value={code}
-            onChange={(e) => setCode(e.target.value.replaceAll(' ', ''))}
+            onChange={(e) => setCode(e.target.value.replaceAll(' ', '').slice(0, useBackup ? 8 : 6))}
             className={inputClass}/>
         </Field>
 
