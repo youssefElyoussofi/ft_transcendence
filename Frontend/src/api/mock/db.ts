@@ -94,8 +94,8 @@ export function seed(): Db {
                bookedCount: booked, remainingSeats: 3 - booked, full: booked === 3 }
     })))
   const badges: T.Badge[] = ([
-    ['b1', 'First Drop', 1, 'first-drop'], ['b2', 'Regular Donor', 3, 'regular'],
-    ['b3', 'Life Hero', 5, 'hero'], ['b4', 'RedDrop Champion', 10, 'champion']
+    ['b1', 'First Drop', 1, 'firstdrop'], ['b2', 'Regular Donor', 3, 'regulardonor'],
+    ['b3', 'Life Hero', 5, 'lifehero'], ['b4', 'RedDrop Champion', 10, 'reddropchampion']
   ] as const).map(([id, name, n, file]) => ({
     id, badgeDisplayName: name, badgeImageKey: `/assets/badges/${file}.svg`,
     donationsRequiredToUnlockBadge: n, unlocked: false, unlockedAt: null }))

@@ -184,10 +184,10 @@ export default function UsersPage() {
                 </td>
                 <td className="text-xs py-4 px-6">
                   <div className="flex gap-2">
-                    <Button version="secondary" v_size="sm" onClick={() => setModalTarget(user)}>
+                    <Button version="secondary" v_size="sm" onClick={() => setModalTarget(user)} className={`${user.id === me?.id ? "hidden" : ""}`}>
                       {t('common.edit')}
                     </Button>
-                    <Button version="delete" v_size="sm" disabled={user.id === me?.id} onClick={() => openDeleteDialog(user)}>
+                    <Button version="delete" v_size="sm" className={`${user.id === me?.id ? "hidden" : ""}`} onClick={() => openDeleteDialog(user)}>
                       {t('common.delete')}
                     </Button>
                   </div>

@@ -1,6 +1,6 @@
 import { createBrowserRouter, Outlet } from 'react-router-dom'
 import { GuestOnly, RequireRole } from './guards'
-import { ALL, STAFF, ADMIN } from './roles'
+import { ALL, STAFF, ADMIN, DONOR } from './roles'
 import PublicLayout from '../shared_components/layouts/PublicLayout'
 import AppLayout from '../shared_components/layouts/AppLayout'
 
@@ -55,11 +55,10 @@ export const router = createBrowserRouter([
       </RequireRole>
     ),
     children: [
-      { path: '/donor/centers', element: <CentersPage /> },
       { path: '/donor/profile', element: <ProfilePage /> },
       {
         element: (
-          <RequireRole roles={ALL}>
+          <RequireRole roles={DONOR}>
             <Outlet />
           </RequireRole>
         ),
@@ -68,6 +67,8 @@ export const router = createBrowserRouter([
           { path: '/donor/centers/:centerId/book', element: <BookingPage /> },
           { path: '/donor/appointments', element: <AppointmentsPage /> },
           { path: '/donor/badges', element: <BadgesPage /> },
+          { path: '/donor/centers', element: <CentersPage /> },
+
         ],
       },
       
