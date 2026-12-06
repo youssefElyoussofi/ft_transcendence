@@ -1,7 +1,5 @@
 package com.reddrop.reddrop.services;
 
-import com.reddrop.reddrop.entities.SystemNotification;
-import com.reddrop.reddrop.entities.User;
 import lombok.AllArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;

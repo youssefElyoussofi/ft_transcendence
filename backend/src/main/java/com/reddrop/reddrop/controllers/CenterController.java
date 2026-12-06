@@ -55,13 +55,6 @@ public class CenterController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{id}/staff")
-    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
-    public ResponseEntity<CenterStaffResponse> assignStaff(@Valid @RequestBody AssignStaffRequest request, @PathVariable(name = "id") UUID centerId) {
-        CenterStaffResponse centerStaffResponse = centerService.assignStaff(request.userId(), centerId);
-        return ResponseEntity.ok(centerStaffResponse);
-    }
-
     @DeleteMapping("/staff/{userId}")
     @PreAuthorize("hasRole('SYSTEM_ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -87,14 +80,7 @@ public class CenterController {
     public List<CenterSearchResult> searchByCity(@RequestParam(required = false) String city) {
         return centerSearchService.searchByCity(city);
     }
-
-    @GetMapping("/cities")
-    public List<String> listCities() {
-        return centerService.listCities();
-    }
-
-    //
-//    @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','CENTER_STAFF')")
+    
     @GetMapping("/{id}/stock")
     public List<BloodStockResponse> listStock(@PathVariable(name = "id") UUID centerId) {
         return centerService.listStock(centerId);

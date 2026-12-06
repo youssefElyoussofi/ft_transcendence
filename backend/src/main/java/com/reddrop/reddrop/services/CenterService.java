@@ -143,9 +143,6 @@ public class CenterService {
     public void unassignStaff(UUID userId) {
         CenterStaff centerStaff = centerStaffRepository.findByUserId(userId).orElseThrow(() -> new NotFoundException("Staff membership", userId));
         centerStaffRepository.delete(centerStaff);
-
-//        User user = userService.getEntity(userId);
-//        if (user.getRole() == SystemRole.CENTER_STAFF)
         userService.changeRole(userId, SystemRole.DONOR_USER);
     }
 
@@ -160,13 +157,6 @@ public class CenterService {
         return centerStaff.getCenter();
      }
 
-    public UUID findCenterIdOfStaff(UUID userId, SystemRole role) {
-        if (role == SystemRole.SYSTEM_ADMIN)
-            return null;
-        CenterStaff centerStaff = centerStaffRepository.findByUserId(userId).orElseThrow(() ->
-                new ForbiddenException("NOT_ASSIGNED_TO_CENTER", "You are not assigned to any center"));
-        return centerStaff.getCenter().getId();
-    }
 
     public UUID findCenterIdOfStaffOrNull(UUID userId, SystemRole role) {
         if (role == SystemRole.SYSTEM_ADMIN)
@@ -192,10 +182,6 @@ public class CenterService {
         return listAll().stream()
                 .filter(center -> TextSearch.contains(center.centerCityLocation(), city))
                 .toList();
-    }
-
-    public List<String> listCities() {
-        return transfusionCenterRepository.findDistinctCities();
     }
 
     @Transactional
