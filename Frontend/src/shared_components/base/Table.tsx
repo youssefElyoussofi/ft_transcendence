@@ -11,7 +11,7 @@ interface TableProps {
 export default function Table({
   headers,
   children,
-  empty = "Nothing here yet.",
+  empty,
   isEmpty = false,
 }: TableProps) {
   const { t } = useTranslation();
@@ -31,7 +31,7 @@ export default function Table({
           {isEmpty ? (
             <tr>
               <td colSpan={headers.length} className="py-10 text-center text-slate-400 text-sm">
-                {empty ?? t('common.noData')}
+                {empty ?? t('common.noResults')}
               </td>
             </tr>
           ) : (
