@@ -150,13 +150,8 @@ export default function UsersPage() {
         {loading ? (
           <p className="text-sm text-slate-500 py-8 text-center">{t('common.loading')}</p>
         ) : (
-          <Table
-            headers={[
-              t('admin.colUser'),
-              t('admin.colRole'),
-              t('admin.colDonations'),
-              t('admin.colRegistered'),
-              t('admin.colActions'),
+          <Table isEmpty={filtered.length === 0} empty={query.trim() ? t('admin.noUsersMatch') : t('admin.noUsers')}
+            headers={[ t('admin.colUser'), t('admin.colRole'), t('admin.colDonations'), t('admin.colRegistered'), t('admin.colActions')
             ]}>
             {filtered.map((user) => (
               <tr key={user.id} className="bg-white border-b border-slate-200">

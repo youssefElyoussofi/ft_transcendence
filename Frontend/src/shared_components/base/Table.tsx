@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslation } from "react-i18next";
 
 interface TableProps {
   headers: string[];
@@ -13,6 +14,7 @@ export default function Table({
   empty = "Nothing here yet.",
   isEmpty = false,
 }: TableProps) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-2xl overflow-hidden border border-slate-200 mt-5 overflow-x-auto">
       <table className="w-full">
@@ -29,7 +31,7 @@ export default function Table({
           {isEmpty ? (
             <tr>
               <td colSpan={headers.length} className="py-10 text-center text-slate-400 text-sm">
-                {empty}
+                {empty ?? t('common.noData')}
               </td>
             </tr>
           ) : (

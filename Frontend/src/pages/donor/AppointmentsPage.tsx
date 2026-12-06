@@ -49,8 +49,8 @@ export default function AppointmentsPage() {
       } finally {
         if (!cancelled) {
           setLoading(false)
-        if (bookedBanner)
-          navigate('.', { replace: true, state: null })
+          if (bookedBanner)
+            navigate('.', { replace: true, state: null })
         }
 
       }
@@ -120,13 +120,10 @@ export default function AppointmentsPage() {
           <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
             {error}
           </div>
-        ) : appointments.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
-            {t('donor.noAppointments')}
-          </div>
         ) : (
-          <Table
-            headers={[t('staff.time'), t('admin.center'), t('common.status'), t('common.actions')]} >
+          <Table isEmpty={appointments.length === 0} empty={t('donor.noAppointments')}
+            headers={[t('staff.time'), t('admin.center'), t('common.status'), t('common.actions')]}
+          >
             {appointments.map((apt) => {
               const tooLate = Date.parse(apt.scheduledDateAndTime) - now < CANCEL_CUTOFF_MS
 
