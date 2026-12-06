@@ -35,6 +35,7 @@ export default function AppointmentsPage() {
 
   useEffect(() => {
     let cancelled = false
+    const wasBooked = Boolean((location.state as { booked?: boolean } | null)?.booked)
     async function loadAppointments() {
       try {
         const data = await api.appointments.mine()
@@ -49,8 +50,9 @@ export default function AppointmentsPage() {
       } finally {
         if (!cancelled) {
           setLoading(false)
-          if (bookedBanner)
+          if (wasBooked) {
             navigate('.', { replace: true, state: null })
+          }
         }
 
       }
@@ -60,7 +62,7 @@ export default function AppointmentsPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [location.state, navigate])
 
 
   async function handleConfirmCancel() {

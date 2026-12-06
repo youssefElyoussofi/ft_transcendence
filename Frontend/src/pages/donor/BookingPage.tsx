@@ -80,7 +80,9 @@ export default function BookingPage() {
         }, [centerId]
     )
     useEffect(() => {
-        void loadData(false)
+        void (async () => {
+            await loadData(false)
+        })()
     }, [loadData])
 
     useTopic(centerId ? `/topic/centers/${centerId}/slots` : null, () => {
