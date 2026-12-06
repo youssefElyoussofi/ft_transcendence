@@ -10,7 +10,6 @@ import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
 import com.reddrop.reddrop.repositories.UserRepository;
 import com.reddrop.reddrop.utils.TextSearch;
-import lombok.AllArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
