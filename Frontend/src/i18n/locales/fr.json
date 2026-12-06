@@ -246,6 +246,7 @@
     "checkEligibility": "Vérifier si je peux donner",
     "eligibleYes": "Vous êtes éligible au don ! Vous pouvez maintenant confirmer votre rendez-vous.",
     "eligibleNo": "Vous ne pouvez pas donner pour le moment pour la ou les raisons suivantes :",
+
     "invalidWeight": "Saisissez votre poids en kg (entre 30 et 250).",
     "donationsRequired": "{count} don(s) requis"
   },
