@@ -310,7 +310,7 @@ export const mockApi = {
 
   appointments: {
     check: (q: T.Questionnaire) => respond<T.EligibilityResult>(() => eligibility(active(), q)),
-    book: (slotId: string, q: T.Questionnaire) => respond<T.Appointment>(() => {
+    book: (slotId: string) => respond<T.Appointment>(() => {
       const u = role('DONOR_USER')
       const slot = db.slots.find(s => s.id === slotId) ?? fail(404, 'NOT_FOUND', 'Slot not found')
       if (slot.startsAt <= now()) fail(400, 'SLOT_IN_THE_PAST', 'That slot has already started')

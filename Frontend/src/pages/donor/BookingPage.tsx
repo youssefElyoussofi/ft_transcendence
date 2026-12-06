@@ -31,23 +31,18 @@ export default function BookingPage() {
     const ELIGIBILITY_QUESTIONS = [
         {
             id: 'recentTattooOrPiercing',
-            label: 'I got a tattoo or piercing in the last 4 months',
         },
         {
             id: 'currentIllnessOrFever',
-            label: 'I currently have a fever, cold, or infection',
         },
         {
             id: 'pregnantOrRecentChildbirth',
-            label: 'I am pregnant or gave birth in the last 6 months',
         },
         {
             id: 'takingDisqualifyingMedication',
-            label: 'I am currently taking antibiotics or disqualifying medication',
         },
         {
             id: 'surgeryInLastSixMonths',
-            label: 'I had surgery in the last 6 months',
         },
     ] as const
 
@@ -142,7 +137,6 @@ export default function BookingPage() {
 
     async function handleCheckEligibility(e: React.FormEvent) {
         e.preventDefault()
-        // const numericWeight = Number(weight)
         if (!isValidWeight()) {
             setCheckError(t('donor.invalidWeight'))
             return
@@ -170,7 +164,7 @@ export default function BookingPage() {
         try {
             setSubmitting(true)
             setSubmitError(null)
-            await api.appointments.book(selectedSlot.id, buildQuestionnaire())
+            await api.appointments.book(selectedSlot.id)
             navigate('/donor/appointments', { state: { booked: true } })
         }
         catch (err) {

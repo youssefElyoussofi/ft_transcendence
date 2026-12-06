@@ -151,8 +151,9 @@ export default function UsersPage() {
       <div className="mt-6">
         {loading ? (
           <p className="text-sm text-slate-500 py-8 text-center">{t('common.loading')}</p>
-        ) : (
-          <Table isEmpty={filtered.length === 0} empty={query.trim() ? t('admin.noUsersMatch') : t('admin.noUsers')}
+        ) : error && users.length === 0 ? null : 
+        (
+          <Table isEmpty={filtered.length === 0} empty={t('admin.noUsers')}
             headers={[ t('admin.colUser'), t('admin.colRole'), t('admin.colDonations'), t('admin.colRegistered'), t('admin.colActions')
             ]}>
             {filtered.map((user) => (
