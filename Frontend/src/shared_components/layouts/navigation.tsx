@@ -101,8 +101,12 @@ const ADMIN_SECTION: NavSection = {
   ],
 }
 
+const ALL : NavSection = {
+  items : [{ to: '/donor/profile', title: 'nav.profile', icon: ICONS.profile}]
+}
+
 export function getNavSections(role: SystemRole): NavSection[] {
-  if (role === 'SYSTEM_ADMIN') return [DONOR_SECTION, STAFF_SECTION, ADMIN_SECTION]
-  if (role === 'CENTER_STAFF') return [DONOR_SECTION, STAFF_SECTION]
+  if (role === 'SYSTEM_ADMIN') return [ALL, STAFF_SECTION, ADMIN_SECTION]
+  if (role === 'CENTER_STAFF') return [ALL, STAFF_SECTION]
   return [DONOR_SECTION]
 }

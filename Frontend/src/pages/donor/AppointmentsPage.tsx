@@ -41,6 +41,7 @@ export default function AppointmentsPage() {
         if (!cancelled) {
           setAppointments(data)
         }
+
       } catch (err) {
         if (!cancelled) {
           setError(translateError(err))
@@ -48,10 +49,14 @@ export default function AppointmentsPage() {
       } finally {
         if (!cancelled) {
           setLoading(false)
+        if (bookedBanner)
+          navigate('.', { replace: true, state: null })
         }
+
       }
     }
     void loadAppointments()
+
     return () => {
       cancelled = true
     }
@@ -121,7 +126,7 @@ export default function AppointmentsPage() {
           </div>
         ) : (
           <Table
-            headers={[ t('staff.time'), t('admin.center'), t('common.status'), t('common.actions')]} >
+            headers={[t('staff.time'), t('admin.center'), t('common.status'), t('common.actions')]} >
             {appointments.map((apt) => {
               const tooLate = Date.parse(apt.scheduledDateAndTime) - now < CANCEL_CUTOFF_MS
 

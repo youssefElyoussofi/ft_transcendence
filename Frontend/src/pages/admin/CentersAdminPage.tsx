@@ -3,13 +3,11 @@ import Card from '../../shared_components/base/Card'
 import Button from '../../shared_components/base/Button'
 import CenterFormModal from '../../dialog/dialog_forms/CenterFromModal'
 import { useTranslation } from 'react-i18next'
-import type { Center, CenterStaff, User } from '../../api/types'
+import type { Center, CenterStaff } from '../../api/types'
 import { api } from '../../api'
 import { translateError } from '../../i18n/translateError'
 import Notice from '../../shared_components/base/Notice'
 import ConfirmDialog from '../../dialog/dialog_msg/ConfirmDialog'
-import type { Option } from '../../shared_components/base/Select'
-import Select from '../../shared_components/base/Select'
 
 
 export default function CentersAdminPage() {
@@ -28,18 +26,10 @@ export default function CentersAdminPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [unassigningId, setUnassigningId] = useState<string | null>(null)
 
-  const [allUsers, setAllUsers] = useState<User[]>([])
-  const [selectedStaffInDropdown, setselectedStaffInDropdown] = useState<Record<string, string>>({})
-  const [assigningCenterId, setAssigningCenterId] = useState<string | null>(null)
 
   async function loadAll() {
     try {
-      setLoading(true)
-      setError(null)
-      const [centersList, usersList] = await Promise.all([
-        api.centers.list(),
-        api.users.list(),
-      ])
+      const centersList = await api.centers.list()
       const staffGroups = await Promise.all(
         centersList.map((c) => api.centers.staff(c.id))
       )
@@ -49,7 +39,8 @@ export default function CentersAdminPage() {
       })
       setCenters(centersList)
       setStaffByCenter(grouped)
-      setAllUsers(usersList)
+      setError(null)
+
     } catch (err) {
       setError(translateError(err))
     } finally {
@@ -57,7 +48,7 @@ export default function CentersAdminPage() {
     }
   }
   useEffect(() => {
-    void loadAll()
+    loadAll()
   }, [])
 
   function openDeleteDialog(target: Center) {
@@ -105,42 +96,6 @@ export default function CentersAdminPage() {
       setUnassigningId(null)
     }
   }
-
-  const assignedIds: string[] = []
-  for (const staffList of Object.values(staffByCenter)) {
-    for (const s of staffList) {
-      assignedIds.push(s.userId)
-    }
-  }
-
-  const unassignedStaff = allUsers.filter((u) => u.role === 'CENTER_STAFF' && !assignedIds.includes(u.id))
-
-  async function handleAssignStaff(centerId: string) {
-    const userId = selectedStaffInDropdown[centerId]
-    if (!userId) {
-      return
-    }
-    try {
-      setAssigningCenterId(centerId)//Button assign (spinner / loading) 
-      setError(null)
-      setBanner(null)
-      const created = await api.centers.assign(centerId, userId)
-      setStaffByCenter((prev) => ({// Llista dyal les staff li maffichiya f lcarte
-        ...prev, [centerId]: [...(prev[centerId] ?? []), created]
-      }))
-      setselectedStaffInDropdown((prev) => ({ ...prev, [centerId]: '' }))// cleanitha
-      setBanner(t('admin.staffAssigned'))
-    } catch (err) {
-      setError(translateError(err))
-    } finally {
-      setAssigningCenterId(null)
-    }
-  }
-
-  const staffOptions: Option<string>[] = unassignedStaff.map((u) => ({
-    value: u.id,
-    label: `${u.name} (${u.email})`
-  }))
 
   return (
     <>
@@ -260,26 +215,7 @@ export default function CentersAdminPage() {
                         </div>
                       ))
                     )}
-                    {unassignedStaff.length > 0 && (
-                      <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-                        <div className="flex-1">
-                          <Select options={staffOptions} value={selectedStaffInDropdown[center.id] || null} placeholder={t('admin.selectStaffPlaceholder')}
-                            onChange={(userId) =>
-                              setselectedStaffInDropdown((prev) => ({
-                                ...prev,
-                                [center.id]: userId,
-                              }))
-                            }
-                          />
-                        </div>
-                        <Button version="primary" v_size="sm" disabled={!selectedStaffInDropdown[center.id]}
-                          busy={assigningCenterId === center.id}
-                          onClick={() => void handleAssignStaff(center.id)}>
-                          {t('admin.assignStaff')}
-                        </Button>
-                      </div>
-                    )
-                    }
+
                   </div>
                 )}
               </Card>
