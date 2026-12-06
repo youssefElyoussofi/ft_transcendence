@@ -80,7 +80,7 @@ export default function Badge() {
         return () => {
             cancelled = true
         }
-    }, [])
+    }, [setUser])
 
     const nextBadge = badges.find((b) => !b.unlocked) ?? null
     const donationsToNext = nextBadge

@@ -61,7 +61,9 @@ export default function UsersPage() {
     }
   }
   useEffect(() => {
-    void loadAll()
+    void (async () => {
+      await loadAll()
+    })()
   }, [])
 
   function openDeleteDialog(target: User) {

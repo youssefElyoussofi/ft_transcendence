@@ -48,7 +48,9 @@ export default function CentersAdminPage() {
     }
   }
   useEffect(() => {
-    loadAll()
+    void (async () => {
+      await loadAll()
+    })()
   }, [])
 
   function openDeleteDialog(target: Center) {

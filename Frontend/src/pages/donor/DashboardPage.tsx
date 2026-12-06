@@ -53,7 +53,7 @@ export default function DashboardPage() {
     return () => {
       cancelled = true
     }
-  }, [reloadKey])
+  }, [reloadKey, setUser])
 
   const isEligible = user?.eligibleNow ?? true
 
