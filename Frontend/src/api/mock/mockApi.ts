@@ -316,8 +316,6 @@ export const mockApi = {
       if (slot.startsAt <= now()) fail(400, 'SLOT_IN_THE_PAST', 'That slot has already started')
       if (db.appointments.some(a => a.userId === u.id && a.currentDonationStatus === 'PENDING_WAITING_FOR_DONOR'))
         fail(409, 'ALREADY_HAS_PENDING_APPOINTMENT', 'You already have an appointment waiting')
-      const verdict = eligibility(u, q)
-      if (!verdict.eligible) fail(422, 'NOT_ELIGIBLE', 'You cannot donate right now', verdict.failedRuleCodes)
       if (slot.full) fail(409, 'SLOT_FULL', 'That time slot has just filled up')
       slot.bookedCount++; slot.remainingSeats--; slot.full = slot.remainingSeats === 0
       const c = center(slot.centerId)

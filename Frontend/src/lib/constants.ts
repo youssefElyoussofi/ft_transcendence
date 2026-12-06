@@ -1,4 +1,4 @@
-import type { BloodType, Locale, Questionnaire, AppointmentStatus } from '../api/types'
+import type { BloodType, Locale, AppointmentStatus } from '../api/types'
 import type { Option } from '../shared_components/base/Select'
 
 export const BLOOD_TYPES: BloodType[] = ['A_POS', 'A_NEG', 'B_POS', 'B_NEG', 'AB_POS', 'AB_NEG', 'O_POS', 'O_NEG']
