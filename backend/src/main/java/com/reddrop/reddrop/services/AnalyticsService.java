@@ -3,8 +3,10 @@ package com.reddrop.reddrop.services;
 import com.reddrop.reddrop.dtos.analytic.Dashboard;
 import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.enums.SystemRole;
+import com.reddrop.reddrop.exceptions.BadRequestException;
 import com.reddrop.reddrop.repositories.AnalyticsRepository;
 import lombok.AllArgsConstructor;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,8 @@ public class AnalyticsService {
             to = Instant.now().plus(1, ChronoUnit.DAYS);
         if (from == null)
             from = to.minus(365, ChronoUnit.DAYS);
+        if (from.isAfter(to))
+            throw new BadRequestException("DATE_RANGE_INVALID", "provided dates 'from' cannot be after 'to'");
         return new Window(from, to);
     }
 
