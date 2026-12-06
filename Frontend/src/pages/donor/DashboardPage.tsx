@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { translateError } from '../../i18n/translateError'
 
 export default function DashboardPage() {
-  const { user } = useAuth()
+  const { user , setUser} = useAuth()
   const { t } = useTranslation()
   const navigate = useNavigate()
 
@@ -25,14 +25,17 @@ export default function DashboardPage() {
     let cancelled = false
     async function load() {
       try {
-        const [pending, badges] = await Promise.all([
+        const [pending, badges, me] = await Promise.all([
           api.appointments.pending(),
-          api.badges.mine()
+          api.badges.mine(),
+          api.auth.me()
         ])
         if (!cancelled) {
           setNextAppointment(pending)
           setBadges(badges)
           setError(null)
+          if (me)
+            setUser(me)
         }
       }
       catch (err) {
