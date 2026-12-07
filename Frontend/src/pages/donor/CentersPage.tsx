@@ -24,26 +24,8 @@ export default function CentersPage() {
       try {
         setError(null)
         const data = await api.centers.search(cityQuery)
-
-        const corrected = await Promise.all(
-          data.map(async (r) => {
-            try{
-              const slots = await api.slots.bookable(r.center.id)
-              return{
-                ...r,
-                nextAvailableSlot : slots[0] ?? null,
-                availableSlotCount : slots.length
-              }
-            }catch{
-              return r
-            }
-          }
-          )
-        )
-        if (!cancelled)
-        {
-          setResults(corrected) 
-        }
+        if(!cancelled)
+          setResults(data)
       }catch(err){
         if (!cancelled)
         {

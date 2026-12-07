@@ -164,7 +164,7 @@ export default function BookingPage() {
         try {  
             setSubmitting(true)
             setSubmitError(null)
-            await api.appointments.book(selectedSlot.id)
+            await api.appointments.book(selectedSlot.id, buildQuestionnaire())
             navigate('/donor/appointments', { state: { booked: true } })
         }
         catch (err) {
@@ -175,7 +175,7 @@ export default function BookingPage() {
                 return
             }
             setSubmitError(translateError(err))
-            if (code === 'SLOT_FULL' || code === 'SLOT_ALREADY_USED') {
+            if (code === 'SLOT_FULL' || code === 'SLOT_ALREADY_USED' || code === 'SLOT_IN_THE_PAST') {
                 setSelectedSlotId(null)
                 void loadData(true)
             }
