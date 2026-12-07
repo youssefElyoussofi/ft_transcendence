@@ -9,7 +9,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
-[![nginx](https://img.shields.io/badge/nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)](https://nginx.org/)
+[![Caddy](https://img.shields.io/badge/Caddy-1F88C0?style=for-the-badge&logo=caddy&logoColor=white)](https://caddyserver.com/)
 
 **Connecting blood donors with transfusion centres across Morocco.**
 
@@ -20,6 +20,7 @@
   - [Prerequisites](#prerequisites)
   - [Configuration (.env)](#configuration-env)
   - [Install and run](#install-and-run)
+  - [Test accounts](#test-accounts)
   - [Make commands](#make-commands)
   - [Developing the frontend](#developing-the-frontend)
 - [Resources](#resources)
@@ -32,6 +33,7 @@
 - [Modules](#modules)
 - [Individual Contributions](#individual-contributions)
 - [Project structure](#project-structure)
+- [License](#license)
 
 ---
 
@@ -54,7 +56,7 @@ Everything updates **live**: free seats drop as other donors book, the staff boa
 ### The two core flows
 
 ```
-Booking:     city → centres nearby → eligibility questionnaire → pick a slot → booked
+Booking:     city → centres nearby → pick a slot → eligibility questionnaire → confirm → booked
 
 Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AND_VALIDATED
                                                   → donations count + 1
@@ -69,9 +71,9 @@ Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AN
 | Find centres by city                            | Daily board of expected donors, live             | Create, edit and delete centres     |
 | Eligibility questionnaire with clear reasons    | **Confirm a donation**                     | Assign and remove staff             |
 | Book, and cancel up to 2 h before the slot      | Mark a donor absent (no-show)                    | Manage users and roles              |
-| Past and upcoming appointments                  | Create slots one by one or generate them in bulk | Global analytics across all centres |
+| Past and upcoming appointments                  | Generate hourly slots for one day or a range     | Analytics for any centre            |
 | Badges and progress to the next one             | Update the centre's blood stock                  | CSV export                          |
-| Live notification bell                          | Analytics for their own centre                   |                                     |
+| Live notification bell                          | Analytics and CSV export for their own centre    |                                     |
 | Sign in with e-mail, Google or 42; optional 2FA | 2FA required                                     | 2FA required                        |
 | English, French and Arabic (right-to-left)      |                                                  |                                     |
 
@@ -86,10 +88,10 @@ Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AN
 | [Docker Engine](https://docs.docker.com/engine/install/) or Docker Desktop | 24+                                           | runs the whole stack              |
 | [Docker Compose v2](https://docs.docker.com/compose/install/)              | 2.20+                                         | `docker compose` (with a space) |
 | [GNU Make](https://www.gnu.org/software/make/)                             | any                                           | the project commands              |
-| Free local ports                                                          | `80`, `443`, `5432`                           | nginx, PostgreSQL                 |
+| Free local ports                                                          | `8080`, `8443`, `5432` (with `.env.example`)  | Caddy (HTTP, HTTPS), PostgreSQL   |
 
 Nothing else is needed: the Java backend and the React frontend are built inside Docker.
-To work on the frontend outside Docker you also need **Node.js 22** (see [Developing the frontend](#developing-the-frontend)).
+To work on the frontend outside Docker you also need **Node.js 22** and **Java 21** (see [Developing the frontend](#developing-the-frontend)).
 
 ### Configuration (.env)
 
@@ -105,18 +107,22 @@ Then open `.env` and set at least:
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `POSTGRES_PASSWORD`                                                    | any strong password (required)                                                                   |
 | `JWT_SECRET`                                                           | a long random string, at least 32 bytes: `openssl rand -base64 48` (required)                  |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PORT` | keep the defaults (`reddrop`, `postgres`, `postgres`, `5432`)                            |
-| `ACCESS_TOKEN_EXPIRATION_MINUTES`, `REFRESH_TOKEN_EXPIRATION_DAYS`   | session lifetimes (defaults `15` and `7`)                                                    |
+| `HTTP_PORT`, `HTTPS_PORT`                                              | the ports Caddy listens on (`.env.example`: `8080` and `8443`; `80` and `443` if unset)          |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PORT` | keep the defaults (`reddrop`, `reddrop`, `postgres`, `5432`)                             |
+| `ACCESS_TOKEN_EXPIRATION_MINUTES`, `REFRESH_TOKEN_EXPIRATION_DAYS`   | session lifetimes (`.env.example`: `60` minutes and `7` days)                                |
 | `COOKIE_NAME`, `REFRESH_COOKIE_NAME`, `COOKIE_SECURE`              | auth cookie names and the `Secure` flag (defaults `accessToken`, `refreshToken`, `true`) |
 | `MAX_AUTH_ATTEMPTS`, `AUTH_LOCK_MINUTES`                             | brute-force lock (defaults `5` failures → `15` minutes)                                     |
-| `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`                          | keep `https://localhost` and `https://localhost,http://localhost:4200`                       |
+| `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`                          | the address of the app (`.env.example`: `https://localhost:8443` and `https://localhost:8443,http://localhost:4200`); they must match `HTTPS_PORT` |
+| `COOLDOWN_DAYS`, `CANCELLATION_CUTOFF_HOURS`, `COOLDOWN_JOB_DELAY_MS` | donation rules: days between two donations (`90`), how late a donor may cancel (`2` hours), how often the "you can donate again" check runs (`3600000` ms = 1 hour) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                           | optional: only for "Continue with Google"                                                        |
 | `FT_CLIENT_ID`, `FT_CLIENT_SECRET`                                   | optional: only for "Continue with 42"                                                            |
 
-**OAuth credentials (optional).** E-mail sign-in works without them.
+To serve the app on the standard ports (`https://localhost`), set `HTTP_PORT=80`, `HTTPS_PORT=443`, `FRONTEND_BASE_URL=https://localhost` and `CORS_ALLOWED_ORIGINS=https://localhost,http://localhost:4200`.
 
-- **Google:** in the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an *OAuth client ID* (type *Web application*) with the redirect URI `https://localhost/login/oauth2/code/google`.
-- **42:** in your [42 intra applications](https://profile.intra.42.fr/oauth/applications), create an application with the redirect URI `https://localhost/login/oauth2/code/ft`.
+**OAuth credentials (optional).** E-mail sign-in works without them. The redirect URI must use the same address as `FRONTEND_BASE_URL` (with `.env.example`: `https://localhost:8443`).
+
+- **Google:** in the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an *OAuth client ID* (type *Web application*) with the redirect URI `https://localhost:8443/login/oauth2/code/google`.
+- **42:** in your [42 intra applications](https://profile.intra.42.fr/oauth/applications), create an application with the redirect URI `https://localhost:8443/login/oauth2/code/ft`.
 
 ### Install and run
 
@@ -127,23 +133,27 @@ Then open `.env` and set at least:
    make
    ```
 
-   The first build takes a few minutes: it compiles the backend with Maven, builds the frontend with Vite, and generates a self-signed HTTPS certificate. Three containers start: **nginx** (frontend + reverse proxy), **backend** (Spring Boot) and **postgres**. The database schema is created automatically by Flyway migrations.
-3. Open the application:
+   The first build takes a few minutes: it compiles the backend with Maven and builds the frontend with Vite. Three containers start: **caddy** (frontend + reverse proxy + HTTPS), **backend** (Spring Boot) and **postgres**. The database schema is created automatically by Flyway migrations, and test data is added on the first start (see [Test accounts](#test-accounts)).
+3. Open the application (with the ports of `.env.example`):
 
-   | Service                            | URL                                                                   |
-   | ---------------------------------- | --------------------------------------------------------------------- |
-   | Web app                            | [https://localhost](https://localhost)                                 |
-   | REST API                           | [https://localhost/api/v1/](https://localhost/api/v1/)                 |
-   | API documentation (Swagger UI)     | [https://localhost/swagger-ui.html](https://localhost/swagger-ui.html) |
+   | Service                            | URL                                                                             |
+   | ---------------------------------- | ------------------------------------------------------------------------------- |
+   | Web app                            | [https://localhost:8443](https://localhost:8443)                                 |
+   | REST API                           | [https://localhost:8443/api/v1/](https://localhost:8443/api/v1/)                 |
+   | API documentation (Swagger UI)     | [https://localhost:8443/swagger-ui.html](https://localhost:8443/swagger-ui.html) |
 
-   The certificate is self-signed, so your browser asks you to accept it the first time.
+   Caddy creates the HTTPS certificate for `localhost` with its own local authority on the first start, so your browser asks you to accept it the first time. Open the `https://` address directly.
 4. Stop the services:
 
    ```bash
    make down
    ```
 
-   `make fclean` also deletes the database volume (all data).
+   `make fclean` also deletes the volumes: the database (all data) and Caddy's certificate.
+
+### Test accounts
+
+On the first start (empty database), the backend adds test data: 4 centres, an administrator, 4 staff members, 15 donors, slots and appointments. Every account and scenario is listed in [`testing-guide.md`](testing-guide.md). To start without this data, set `SEED_ENABLED=false` in `.env` before the first `make`.
 
 ### Make commands
 
@@ -151,25 +161,35 @@ Then open `.env` and set at least:
 | ---------------------- | ---------------------------------------------------------------- |
 | `make` / `make up` | Build the images from the current source and start every service |
 | `make down`          | Stop and remove the containers (data is kept)                    |
+| `make clean`         | Same as `make down`                                              |
 | `make stop`          | Stop the containers without removing them                        |
 | `make logs`          | Follow the logs of every service                                 |
 | `make ps`            | Show the running containers                                      |
 | `make db`            | Start only PostgreSQL and wait until it is healthy               |
 | `make psql`          | Open a `psql` shell inside the database container              |
-| `make fclean`        | Stop everything and delete the database volume                   |
+| `make fclean`        | Stop everything and delete the volumes (database and certificate) |
 | `make re`            | `fclean` then `up`                                           |
 
 ### Developing the frontend
 
-The frontend can run with hot reload against the backend:
+The frontend can run with hot reload. In this mode the Vite dev server (port `4200`, allowed by the backend's CORS settings) proxies `/api`, `/ws`, `/oauth2` and `/login/oauth2` to a backend on `localhost:8080`. The backend container does not publish that port, so run the backend outside Docker:
 
 ```bash
+# 1. the database only
+make db
+
+# 2. the backend on localhost:8080 (it reads ../.env; the database is reached through localhost)
+#    if Caddy is also running with HTTP_PORT=8080, stop it first (make down, then make db)
+cd backend
+POSTGRES_HOST=localhost ./mvnw spring-boot:run
+
+# 3. the frontend, in another terminal
 cd Frontend
 npm ci
 npm run dev        # http://localhost:4200
 ```
 
-The Vite dev server (port `4200`, allowed by the backend's CORS settings) proxies `/api`, `/ws`, `/oauth2` and `/login/oauth2` to the backend on `localhost:8080`. `npm run build` type-checks and builds the production bundle; `npm run lint` runs ESLint.
+`npm run build` type-checks and builds the production bundle; `npm run lint` runs ESLint.
 
 ---
 
@@ -190,7 +210,7 @@ The Vite dev server (port `4200`, allowed by the backend's CORS settings) proxie
 - [Recharts](https://recharts.org/)
 - [jjwt (Java JWT)](https://github.com/jwtk/jjwt) and [java-totp](https://github.com/samdjstevens/java-totp)
 - [springdoc-openapi](https://springdoc.org/)
-- [nginx documentation](https://nginx.org/en/docs/): [rate limiting](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html)
+- [Caddy documentation](https://caddyserver.com/docs/): [reverse_proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) and [automatic HTTPS](https://caddyserver.com/docs/automatic-https)
 - [Docker Compose documentation](https://docs.docker.com/compose/)
 
 ### Standards and security
@@ -226,7 +246,7 @@ Every part of the project was reviewed, run and tested by the team, and each mem
 | **yoel-you** | Project Manager (Scrum Master), Developer | Organises meetings and planning, tracks progress and deadlines, removes blockers, and keeps the team's Git workflow (`CONTRIBUTING.md`). Develops the scheduling and booking backend: slots, appointments, eligibility, badges.                                                                                   |
 | **nchagour** | Technical Lead, Developer                 | Leads the technical direction and the frontend architecture: routing, role guards, shared components and layouts. Designed the first database migration and built the user interface of every page. Reviews critical changes.                                                                                       |
 | **klamachi** | Product Owner, Developer                  | Defines the product vision and priorities, maintains the backlog, validates completed work. Develops the centres and administration backend, blood stock, analytics and CSV export, the notification system and the WebSocket broker.                                                                               |
-| **makarkao** | Product Owner, Developer                  | Defines the product vision and priorities with klamachi, validates completed work and communicates with evaluators and peers. Develops authentication and security (JWT, OAuth, 2FA), the Docker / nginx / HTTPS infrastructure and Swagger, and connects the frontend to the backend (API client, realtime, i18n). |
+| **makarkao** | Product Owner, Developer                  | Defines the product vision and priorities with klamachi, validates completed work and communicates with evaluators and peers. Develops authentication and security (JWT, OAuth, 2FA), the Docker / Caddy / HTTPS infrastructure and Swagger, and connects the frontend to the backend (API client, realtime, i18n). |
 
 ---
 
@@ -248,11 +268,12 @@ Every part of the project was reviewed, run and tested by the team, and each mem
 ### Frontend
 
 - **React 19** with **TypeScript**: component-based UI with type safety across the API types.
-- **Vite**: fast dev server with hot reload and a proxy to the backend; production build served by nginx.
+- **Vite**: fast dev server with hot reload and a proxy to the backend; production build served by Caddy.
 - **React Router 7**: routing with role-based guards (donor, staff, admin).
 - **Tailwind CSS 4**: styling with logical properties so the layout mirrors in Arabic.
 - **Axios**: one shared HTTP client sending the auth cookies, with an interceptor that refreshes an expired session and retries the request.
 - **i18next / react-i18next**: English, French and Arabic.
+- **Zustand**: a small shared store for the realtime connection state.
 - **STOMP.js + SockJS**: realtime subscriptions.
 - **Recharts**: analytics charts.
 
@@ -275,16 +296,16 @@ Every part of the project was reviewed, run and tested by the team, and each mem
 ### Infrastructure
 
 - **Docker + Docker Compose**: one command starts the three services with the same setup on every machine.
-- **nginx**: serves the built frontend, terminates **HTTPS** (self-signed certificate generated at build time), proxies `/api`, `/ws` (WebSocket upgrade), the OAuth routes and Swagger to the backend, and **rate-limits** the API and the sign-in endpoints.
+- **Caddy**: serves the built frontend, terminates **HTTPS** (certificate for `localhost` created by Caddy's local authority on the first start and kept in a volume), redirects HTTP to HTTPS, and proxies `/api`, `/ws` (WebSocket), the OAuth routes and Swagger to the backend. Brute force is limited in the backend (see [Features List](#features-list)).
 
 ### Justification for major technical choices
 
 - **Spring Boot + Java**: a mature, strongly typed framework with first-class security, OAuth2, JPA and WebSocket support, which fits an application handling personal health data. The backend developers wanted to deepen their Java skills.
 - **React + TypeScript + Vite**: a large ecosystem, reusable components and typed API calls; Vite keeps the development loop fast.
 - **PostgreSQL over NoSQL**: the data is relational and its rules (capacity, one pending appointment, unique staff assignment) are best enforced by the database itself.
-- **JWT in HttpOnly cookies, no server session**: the API stays stateless; `HttpOnly` keeps the tokens away from JavaScript (XSS), `SameSite=Lax` and the CORS allow-list protect against cross-site requests, and a short access token (15 min) with a refresh token limited to `/api/v1/auth` reduces the damage of a leak.
+- **JWT in HttpOnly cookies, no server session**: the API stays stateless; `HttpOnly` keeps the tokens away from JavaScript (XSS), `SameSite=Lax` and the CORS allow-list protect against cross-site requests, and a short-lived access token (60 minutes in `.env.example`, configurable) with a refresh token limited to `/api/v1/auth` reduces the damage of a leak.
 - **STOMP over WebSockets**: topics per centre and a private queue per user fit our live features (slots, staff board, notifications) better than polling.
-- **nginx in front**: one HTTPS origin for the frontend, the API and the WebSocket, so cookies work without cross-origin problems.
+- **Caddy in front**: one HTTPS origin for the frontend, the API and the WebSocket, so cookies work without cross-origin problems; Caddy also handles the HTTPS certificate with no extra script.
 
 ---
 
@@ -387,9 +408,9 @@ erDiagram
     }
     gamification_badges {
         uuid id PK
-        varchar badge_display_name UK
-        varchar badge_image_web_link
-        int donations_required_to_unlock_badge
+        varchar display_name UK
+        varchar image_key
+        int required_donations
     }
     user_badges {
         uuid id PK
@@ -403,13 +424,13 @@ erDiagram
 
 | Table                                     | Purpose                                               | Key constraints                                                                                                                                                                                                                                                                                                                 |
 | ----------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `users`                                 | Every person: donors, centre staff and administrators | unique e-mail (case-insensitive index); role and blood type limited by `CHECK`                                                                                                                                                                                                                                                |
+| `users`                                 | Every person: donors, centre staff and administrators | unique e-mail (the app saves e-mails in lower case); role, blood type and preferred language limited by `CHECK`                                                                                                                                                                                                                                                |
 | `accounts`                              | Google / 42 accounts linked to a user                 | unique `(provider, provider_account_id)`; deleted with the user                                                                                                                                                                                                                                                               |
 | `transfusion_centers`                   | The centres                                           | None                                                                                                                                                                                                                                                                                                                            |
 | `center_staff`                          | Which staff member works at which centre              | a user can be assigned to **one** centre only                                                                                                                                                                                                                                                                             |
 | `blood_stock`                           | Units per blood type for each centre                  | unique `(center_id, blood_type)`; quantity never negative                                                                                                                                                                                                                                                                     |
 | `slots`                                 | Time slots a centre opens for donations               | unique `(center_id, starts_at)`; `ends_at > starts_at`; `booked_count <= capacity`                                                                                                                                                                                                                                        |
-| `appointments`                          | A donor's booking of a slot                           | status `PENDING_WAITING_FOR_DONOR`, `COMPLETED_AND_VALIDATED`, `CANCELLED_BY_DONOR` or `DONOR_DID_NOT_SHOW_UP`; **one pending appointment per donor** (partial unique index); the slot must belong to the same centre (composite foreign key); a slot with appointments can't be deleted (`ON DELETE RESTRICT`) |
+| `appointments`                          | A donor's booking of a slot                           | status `PENDING_WAITING_FOR_DONOR`, `COMPLETED_AND_VALIDATED`, `CANCELLED_BY_DONOR` or `DONOR_DID_NOT_SHOW_UP`; **one pending appointment per donor** (partial unique index); a donor can't hold the same slot twice, except after cancelling it (partial unique index); the slot must belong to the same centre (composite foreign key); a slot with appointments can't be deleted (`ON DELETE RESTRICT`) |
 | `system_notifications`                  | The notification bell                                 | 8 categories (booked, cancelled, no-show, validated, cooldown ended, badge unlocked, staff assigned, centre updated); indexed by user and date                                                                                                                                                                                  |
 | `gamification_badges` / `user_badges` | Badge definitions and the badges each donor unlocked  | a badge is unlocked once per user                                                                                                                                                                                                                                                                                               |
 
@@ -422,8 +443,8 @@ erDiagram
 | Feature                   | Description                                                                                                                                                               | Team member(s)     |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | E-mail sign-up            | Creates a donor account; the password is stored as a BCrypt hash; the role is always `DONOR_USER`                                                                       | makarkao, nchagour |
-| Sign-in and sessions      | Issues a 15-minute access token and a 7-day refresh token in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; the frontend refreshes the session silently              | makarkao           |
-| Brute-force protection    | 5 failed attempts lock sign-in (per e-mail) or the 2FA step (per user) for 15 minutes; nginx also rate-limits the auth endpoints                                          | makarkao           |
+| Sign-in and sessions      | Issues an access token (60 minutes in `.env.example`) and a 7-day refresh token in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; the frontend refreshes the session silently              | makarkao           |
+| Brute-force protection    | 5 failed attempts lock sign-in (per e-mail) or the 2FA step (per user) for 15 minutes                                          | makarkao           |
 | Continue with Google / 42 | OAuth 2.0 sign-in; Google through OpenID Connect; a provider account is linked to an existing user when the verified e-mail matches                                       | makarkao           |
 | OAuth profile completion  | New OAuth users complete the date of birth, city and blood type that providers don't give                                                                                 | makarkao, nchagour |
 | Two-factor authentication | TOTP with a QR code and 10 single-use backup codes; enable / disable from the profile; **required for staff and admins**, who can reach nothing else until it is on | makarkao, nchagour |
@@ -435,7 +456,7 @@ erDiagram
 | Feature           | Description                                                                                                                                             | Team member(s)     |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | Dashboard         | Eligibility status, countdown to the next allowed donation, next appointment, badge progress                                                            | nchagour, yoel-you |
-| Centre search     | Search centres by city, with the list of cities                                                                                                         | klamachi, nchagour |
+| Centre search     | Search centres by city, with each centre's next free slot and number of free slots                                                                     | klamachi, nchagour |
 | Eligibility check | Questionnaire (weight, medication, illness, pregnancy, surgery, tattoo) plus age and the 90-day cooldown; every failed rule is reported with its reason | yoel-you, nchagour |
 | Booking           | Books a seat in a slot; the slot row is locked so capacity is never exceeded; one pending appointment per donor                                         | yoel-you, nchagour |
 | Cancellation      | Cancels a pending appointment and returns the seat in the same transaction                                                                              | yoel-you, nchagour |
@@ -449,9 +470,9 @@ erDiagram
 | Daily board        | The day's expected donors, updated live                                                                                                         | yoel-you, nchagour, makarkao |
 | Confirm a donation | Validates the appointment, updates the donor's history and next eligible date, unlocks badges and notifies the donor                            | yoel-you, nchagour, makarkao |
 | Mark a no-show     | Closes a past pending appointment as "did not show up"                                                                                          | yoel-you, nchagour, makarkao |
-| Slot management    | Create one slot, generate slots for a range of days (existing ones skipped, past and > 30 days refused), delete free slots; changes pushed live | yoel-you, nchagour, makarkao |
+| Slot management    | Generate 1-hour slots between a daily start and end hour, for one day or a range of up to 30 days (weekends can be skipped; existing slots and past hours are skipped; dates more than 30 days ahead are refused), delete slots nobody booked; changes pushed live | yoel-you, nchagour, makarkao |
 | Blood stock        | View and update units per blood type                                                                                                            | klamachi, nchagour, makarkao |
-| Centre analytics   | The analytics dashboard scoped to their own centre                                                                                              | klamachi, nchagour           |
+| Centre analytics   | The analytics dashboard and CSV export scoped to their own centre                                                                               | klamachi, nchagour           |
 
 ### Administrator
 
@@ -460,8 +481,8 @@ erDiagram
 | User management   | List and search users, create, edit (including role) and delete                                   | klamachi, nchagour |
 | Centre management | Create, edit and delete centres                                                                   | klamachi, nchagour |
 | Staff assignment  | Assign a staff member to a centre or remove them; staff only see and manage their own centre      | klamachi, nchagour |
-| Global analytics  | Donations, appointments and stock across all centres, filterable by centre and dates, with charts | klamachi, nchagour |
-| CSV export        | Exports appointments for a period                                                                 | klamachi           |
+| Analytics         | Donations, appointments and stock of any centre (picked from a list), filterable by dates, with charts | klamachi, nchagour |
+| CSV export        | Exports the appointments of a centre for a period                                                 | klamachi           |
 
 ### Cross-cutting
 
@@ -473,7 +494,7 @@ erDiagram
 | Public pages          | Home page, Privacy Policy and Terms of Service, 404 page                                                                | nchagour, makarkao           |
 | Responsive UI         | Works on desktop, tablet and phone                                                                                      | nchagour                     |
 | API documentation     | Swagger UI generated from the code                                                                                      | makarkao                     |
-| HTTPS and deployment  | One-command Docker setup behind nginx with HTTPS                                                                        | makarkao                     |
+| HTTPS and deployment  | One-command Docker setup behind Caddy with HTTPS                                                                        | makarkao                     |
 
 ---
 
@@ -487,7 +508,7 @@ Major module = 2 points, Minor module = 1 point.
 | 2  | Real-time features using WebSockets                   | Major |   2 | Seats, the staff board and notifications change constantly; donors and staff must see it without refreshing | STOMP over SockJS; the handshake is authenticated by the same JWT cookie as the API; topics per centre (`/topic/centers/{id}/slots`, `…/appointments`, `…/analytics`) and a private queue per user; a subscription guard checks every subscription and clients cannot publish; events are published after commit | klamachi, yoel-you, makarkao |
 | 3  | Advanced permissions system                           | Major |   2 | Donors, staff and admins must see and do very different things, and health data must stay protected         | Three roles; `@PreAuthorize` on every protected endpoint; staff limited to their own centre on the server side; admins change roles; frontend route guards and role-based navigation; staff/admin blocked until 2FA is enabled                                                                                         | makarkao, klamachi, nchagour |
 | 4  | Organization system                                   | Major |   2 | Transfusion centres are organisations with members (staff) who manage their own resources                   | Admins create centres and assign staff; staff manage their centre's slots, stock and appointments; donors browse centres                                                                                                                                                                                                 | klamachi, yoel-you, nchagour |
-| 5  | Advanced analytics dashboard with data visualization  | Major |   2 | Centres and admins need to follow donations, attendance and stock to plan                                   | One dashboard endpoint whose scope is decided by the server (own centre for staff, all or one centre for admins), date filters, charts with Recharts, live refresh, CSV export                                                                                                                                           | klamachi, nchagour           |
+| 5  | Advanced analytics dashboard with data visualization  | Major |   2 | Centres and admins need to follow donations, attendance and stock to plan                                   | One dashboard endpoint whose scope is decided by the server (own centre for staff, any centre for admins), date filters, charts with Recharts, live refresh, CSV export                                                                                                                                           | klamachi, nchagour           |
 | 6  | Use an ORM for the database                           | Minor |   1 | Mapping a 10-table relational model by hand would be slow and error-prone                                   | Spring Data JPA / Hibernate entities and repositories; schema versioned with Flyway                                                                                                                                                                                                                                      | yoel-you, klamachi, nchagour |
 | 7  | A complete notification system                        | Minor |   1 | Donors must know when a booking, cancellation, validation or badge happens                                  | A persisted notification for each event (8 categories), bell with unread count, mark as read, live push to the user's private queue                                                                                                                                                                                      | klamachi                     |
 | 8  | Remote authentication with OAuth 2.0                  | Minor |   1 | Faster sign-up; 42 students and Google users don't need another password                                    | Spring `oauth2Login` with Google (OpenID Connect) and 42 (OAuth 2.0), state and PKCE; our success handler links accounts by verified e-mail or starts a short profile-completion step                                                                                                                                  | makarkao                     |
@@ -511,8 +532,8 @@ Major module = 2 points, Minor module = 1 point.
 **Contributions**
 
 - Initialised the Spring Boot application, the core JPA entities, repositories and services, and the team's `CONTRIBUTING.md` workflow.
-- Implemented the **eligibility rule engine** and its check endpoint (answers `422` with every failed rule).
-- Implemented **slots**: create, generate for a range of days, list for donors and for staff, delete, with live events after each change.
+- Implemented the **eligibility rule engine** and its check endpoint (returns whether the donor can donate and every failed rule).
+- Implemented **slots**: generate for one day or a range of days, list for donors and for staff, delete, with live events after each change.
 - Implemented **appointments**: booking, the donor's appointments, cancellation, the staff day view, no-shows.
 - Implemented **donation validation** and **badges** (unlock on validation, list with locked/unlocked, progress to the next badge).
 - Organised meetings, planning and progress tracking as PM.
@@ -542,7 +563,7 @@ Major module = 2 points, Minor module = 1 point.
 
 **Contributions**
 
-- Implemented **centres**: CRUD, search by city and the list of cities.
+- Implemented **centres**: CRUD and search by city.
 - Implemented **administration of users**: list with search, create, update, delete.
 - Implemented **staff assignment** and **centre scoping**, so staff only reach their own centre.
 - Implemented **blood stock** endpoints, the **analytics dashboard** endpoint and the **CSV export**.
@@ -562,13 +583,13 @@ Major module = 2 points, Minor module = 1 point.
 - Built the **authentication from scratch**: register / login with a brute-force lock, JWT access and refresh tokens in secure cookies, the custom JWT filter and the `SecurityFilterChain` (default-deny, JSON 401/403), session and profile endpoints.
 - Implemented **OAuth 2.0** with Google and 42: provider configuration, account linking, the profile-completion step for new users.
 - Implemented **2FA**: TOTP setup with QR code and backup codes, enable, verify, disable, and the mandatory enrollment for staff and admins.
-- Built the **infrastructure**: backend Dockerfile and Compose services, nginx with HTTPS, reverse proxy and rate limiting, Swagger UI, the unified API error contract.
-- **Connected the frontend to the backend**: typed API layer with a fake/real switch, the Axios client with silent refresh, the auth provider, realtime notifications over STOMP, i18n in three languages, and the wiring of the auth, 2FA, OAuth callback, profile, top bar, stock, slots and staff board pages; wrote the Terms of Service page.
+- Built the **infrastructure**: backend Dockerfile and Compose services, Caddy with HTTPS and the reverse proxy, Swagger UI, the unified API error contract.
+- **Connected the frontend to the backend**: typed API layer (with a fake API used until the backend was ready, removed in the final version), the Axios client with silent refresh, the auth provider, realtime notifications over STOMP, i18n in three languages, and the wiring of the auth, 2FA, OAuth callback, profile, top bar, stock, slots and staff board pages; wrote the Terms of Service page.
 - Defined product priorities and validated features as PO.
 
 **Challenges**
 
-1. **OAuth and a "stateless" API.** Spring needs to remember the `state` and PKCE values between the redirect to Google/42 and the callback, which creates a `JSESSIONID` even in a stateless app. *Solution:* we kept that short-lived session for the handshake only, and after the callback the app uses only its own JWT cookies; the flow always starts and ends on the same HTTPS origin behind nginx.
+1. **OAuth and a "stateless" API.** Spring needs to remember the `state` and PKCE values between the redirect to Google/42 and the callback, which creates a `JSESSIONID` even in a stateless app. *Solution:* we kept that short-lived session for the handshake only, and after the callback the app uses only its own JWT cookies; the flow always starts and ends on the same HTTPS origin behind Caddy.
 2. **Signing out every device and expiring sessions.** A `token_version` column was first used to revoke tokens. *Solution:* replaced by a short access token and a refresh token restricted to `/api/v1/auth`, which keeps the API stateless while limiting the life of a stolen token.
 3. **Live notifications not reaching the right user.** *Solution:* the security principal is named by the user id, so `convertAndSendToUser` matches the WebSocket session opened by that user.
 4. **Staff and admins without 2FA.** *Solution:* their token carries a "2FA hold": they get no roles and can only reach the auth endpoints until they enable 2FA, after which a new token is issued immediately.
@@ -578,8 +599,6 @@ Major module = 2 points, Minor module = 1 point.
 ## Project structure
 
 ```text
-
-
 ├── backend/                          # Spring Boot application (Java 21, Maven)
 │   └── src/main/
 │       ├── java/com/reddrop/reddrop/
@@ -588,29 +607,37 @@ Major module = 2 points, Minor module = 1 point.
 │       │   ├── services/             # Business logic (auth, 2FA, booking, eligibility, analytics...)
 │       │   ├── repositories/         # Spring Data JPA repositories
 │       │   ├── entities/  enums/     # JPA entities and enums
+│       │   ├── converters/           # Database <-> enum converters
 │       │   ├── dtos/                 # Request / response records
 │       │   ├── security/             # JWT, cookies, filter, OAuth handlers, attempt limiter
 │       │   ├── realtime/             # STOMP event publisher and subscription guard
-│       │   └── exceptions/           # API error contract and global handler
+│       │   ├── exceptions/           # API error contract and global handler
+│       │   ├── Job/                  # Scheduled "you can donate again" notifications
+│       │   ├── seed/                 # Test data added on the first start
+│       │   └── utils/                # After-commit helper, text search
 │       └── resources/
 │           ├── application.yaml
+│           ├── messages*.properties  # Notification texts in en / fr / ar
 │           └── db/migration/         # Flyway migrations
 ├── Frontend/                         # React + TypeScript + Vite application
 │   └── src/
-│       ├── api/                      # Axios client, typed API calls, fake API
+│       ├── api/                      # Axios client and typed API calls
 │       ├── auth/                     # Auth provider and hooks
 │       ├── pages/                    # auth, donor, staff, admin, home, legal, errors
 │       ├── shared_components/        # Base components and layouts
 │       ├── dialog/                   # Forms and confirmation dialogs
+│       ├── hooks/                    # Data loading and the staff member's work centre
+│       ├── lib/                      # Date / number formatting, validation, constants
 │       ├── realtime/                 # STOMP client and topic hooks
 │       ├── i18n/                     # en / fr / ar translations
 │       └── routes/                   # Router and role guards
 ├── docker/
-│   ├── docker-compose.yml            # nginx, backend, postgres
+│   ├── docker-compose.yml            # caddy, backend, postgres
 │   ├── backend/Dockerfile
-│   └── nginx/                        # Dockerfile, nginx.conf, certificate script
+│   └── caddy/                        # Dockerfile (builds the frontend) and Caddyfile
 ├── Makefile                          # Project commands
 ├── CONTRIBUTING.md                   # Git workflow and conventions
+├── testing-guide.md                  # Test accounts and scenarios
 └── .env.example                      # Environment template (copy to .env)
 ```
 
