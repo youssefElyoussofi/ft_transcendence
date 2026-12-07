@@ -101,7 +101,7 @@ public class SlotService {
 
     public List<SlotResponse> listBookable(UUID centerId) {
         Instant currHour = ZonedDateTime.now(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
-        return SlotResponse.toList(slotRepository.findByCenterIdAndStartsAtGreaterThanEqualOrderByStartsAtAsc(centerId,currHour));
+        return SlotResponse.toList(slotRepository.findBookableSlots(centerId,currHour));
     }
 
     public List<SlotResponse> listForCenterBetween(UUID actorId,SystemRole actorRole,UUID centerId, Instant from, Instant to){

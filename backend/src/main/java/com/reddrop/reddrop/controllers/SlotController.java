@@ -41,7 +41,7 @@ public class SlotController {
     @GetMapping("/centers/{centerId}/slots")
     @PreAuthorize("isAuthenticated()")
     @ResponseStatus(HttpStatus.OK)
-    public List<SlotResponse> futureSlots(@PathVariable UUID centerId){
+    public List<SlotResponse> availableSlots(@PathVariable UUID centerId){
         return slotService.listBookable(centerId);
     }
 
