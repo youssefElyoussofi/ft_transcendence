@@ -100,7 +100,7 @@ public class SlotService {
     }
 
     public List<SlotResponse> listBookable(UUID centerId) {
-        Instant currHour = ZonedDateTime.now(zoneId).withMinute(0).withSecond(0).withNano(0).toInstant();
+        Instant currHour = Instant.now();
         return SlotResponse.toList(slotRepository.findBookableSlots(centerId,currHour));
     }
 
