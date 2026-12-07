@@ -25,9 +25,7 @@ import jakarta.persistence.UniqueConstraint;
 @Setter
 @Getter
 @Entity
-@Table(name = "appointments", uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"user_id", "slot_id"})
-})
+@Table(name = "appointments")
 public class Appointment {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

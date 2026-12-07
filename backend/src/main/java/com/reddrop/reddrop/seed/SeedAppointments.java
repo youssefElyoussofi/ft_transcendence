@@ -1,16 +1,12 @@
 package com.reddrop.reddrop.seed;
-
 import com.reddrop.reddrop.entities.*;
 import com.reddrop.reddrop.enums.AppointmentStatus;
 import com.reddrop.reddrop.repositories.*;
-import com.reddrop.reddrop.services.BadgeService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
 import java.time.Instant;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.List;
 
 @RequiredArgsConstructor

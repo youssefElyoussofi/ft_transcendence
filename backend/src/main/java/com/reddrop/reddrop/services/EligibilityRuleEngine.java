@@ -1,7 +1,5 @@
 package com.reddrop.reddrop.services;
-
 import com.reddrop.reddrop.dtos.appointment.EligibilityQuestionnaireRequest;
-import com.reddrop.reddrop.dtos.appointment.EligibilityResultResponse;
 import com.reddrop.reddrop.entities.User;
 import org.springframework.stereotype.Component;
 

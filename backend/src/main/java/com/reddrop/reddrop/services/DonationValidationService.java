@@ -1,11 +1,9 @@
 package com.reddrop.reddrop.services;
-
 import com.reddrop.reddrop.config.RedDropProperties;
 import com.reddrop.reddrop.dtos.appointment.AppointmentResponse;
 import com.reddrop.reddrop.dtos.donation.ValidateDonationResponse;
 import com.reddrop.reddrop.dtos.gamification.BadgeResponse;
 import com.reddrop.reddrop.entities.Appointment;
-import com.reddrop.reddrop.entities.GamificationBadge;
 import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.AppointmentStatus;
 import com.reddrop.reddrop.enums.NotificationCategory;
@@ -15,7 +13,6 @@ import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;

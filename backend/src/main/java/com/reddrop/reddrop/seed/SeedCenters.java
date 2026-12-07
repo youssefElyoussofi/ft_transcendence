@@ -1,20 +1,12 @@
 package com.reddrop.reddrop.seed;
-
 import com.reddrop.reddrop.entities.BloodStock;
-import com.reddrop.reddrop.entities.CenterStaff;
 import com.reddrop.reddrop.entities.TransfusionCenter;
-import com.reddrop.reddrop.entities.User;
 import com.reddrop.reddrop.enums.BloodType;
-import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.repositories.BloodStockRepository;
 import com.reddrop.reddrop.repositories.TransfusionCenterRepository;
-import com.reddrop.reddrop.repositories.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @Component

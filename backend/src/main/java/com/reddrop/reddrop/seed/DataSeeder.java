@@ -1,21 +1,12 @@
 package com.reddrop.reddrop.seed;
-
 import com.reddrop.reddrop.config.RedDropProperties;
 import com.reddrop.reddrop.entities.*;
-import com.reddrop.reddrop.enums.AppointmentStatus;
-import com.reddrop.reddrop.enums.BloodType;
-import com.reddrop.reddrop.enums.PreferredLocale;
-import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.repositories.*;
-import com.reddrop.reddrop.services.BadgeService;
-import com.reddrop.reddrop.services.SlotService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.*;
 import java.util.ArrayList;
 import java.util.List;

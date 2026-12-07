@@ -1,6 +1,5 @@
 package com.reddrop.reddrop.services;
 
-import com.reddrop.reddrop.dtos.slot.CreateSlotRequest;
 import com.reddrop.reddrop.dtos.slot.GenerateSlotsRequest;
 import com.reddrop.reddrop.dtos.slot.SlotResponse;
 import com.reddrop.reddrop.entities.Slot;
@@ -13,9 +12,6 @@ import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
 import com.reddrop.reddrop.repositories.AppointmentRepository;
 import com.reddrop.reddrop.repositories.SlotRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
