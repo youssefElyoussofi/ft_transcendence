@@ -11,6 +11,7 @@ import com.reddrop.reddrop.enums.SystemRole;
 import com.reddrop.reddrop.exceptions.ConflictException;
 import com.reddrop.reddrop.exceptions.ForbiddenException;
 import com.reddrop.reddrop.exceptions.NotFoundException;
+import com.reddrop.reddrop.realtime.RealtimeEventPublisher;
 import com.reddrop.reddrop.repositories.BloodStockRepository;
 import com.reddrop.reddrop.repositories.CenterStaffRepository;
 import com.reddrop.reddrop.repositories.TransfusionCenterRepository;
@@ -34,6 +35,7 @@ public class CenterService {
     private final CenterStaffRepository centerStaffRepository;
     private final UserService userService;
     private final NotificationService notificationService;
+    private final RealtimeEventPublisher realtimeEventPublisher;
 
     private String blankToNull(String v) {
         return (v == null || v.isBlank()) ? null : v.trim();
@@ -198,6 +200,7 @@ public class CenterService {
         });
         bloodStock.setQuantity(request.quantity());
         bloodStockRepository.save(bloodStock);
+        realtimeEventPublisher.analyticsChanged(center.getId());
         return BloodStockResponse.from(bloodStock);
     }
 }
