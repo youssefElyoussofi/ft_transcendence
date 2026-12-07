@@ -1,7 +1,6 @@
 package com.reddrop.reddrop.controllers;
 
 import com.reddrop.reddrop.config.ApiPaths;
-import com.reddrop.reddrop.dtos.slot.CreateSlotRequest;
 import com.reddrop.reddrop.dtos.slot.GenerateSlotsRequest;
 import com.reddrop.reddrop.dtos.slot.SlotResponse;
 import com.reddrop.reddrop.security.AuthenticatedUser;

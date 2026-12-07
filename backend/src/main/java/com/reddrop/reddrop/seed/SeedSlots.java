@@ -1,12 +1,10 @@
 package com.reddrop.reddrop.seed;
-
 import com.reddrop.reddrop.entities.Slot;
 import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.repositories.SlotRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
 import java.time.*;
 import java.util.ArrayList;
 import java.util.List;

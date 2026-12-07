@@ -1,5 +1,4 @@
 package com.reddrop.reddrop.seed;
-
 import com.reddrop.reddrop.entities.CenterStaff;
 import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.entities.User;
@@ -11,7 +10,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

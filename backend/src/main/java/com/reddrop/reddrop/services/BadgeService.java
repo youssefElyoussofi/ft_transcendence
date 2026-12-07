@@ -1,5 +1,4 @@
 package com.reddrop.reddrop.services;
-
 import com.reddrop.reddrop.dtos.gamification.BadgeResponse;
 import com.reddrop.reddrop.entities.GamificationBadge;
 import com.reddrop.reddrop.entities.User;
@@ -10,7 +9,6 @@ import com.reddrop.reddrop.repositories.UserBadgeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Instant;
 import java.util.*;
 

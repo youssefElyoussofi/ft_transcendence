@@ -48,7 +48,7 @@ public class Slot {
     private Instant createdAt;
 
     public boolean isFull() {
-        return false;
+        return bookedCount >= capacity;
     }
 
     public int remainingSeats() {
