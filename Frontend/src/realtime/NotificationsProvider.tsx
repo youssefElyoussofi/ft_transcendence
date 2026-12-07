@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, isMock } from '../api'
+import { api } from '../api'
 import { useAuth } from '../auth/useAuth'
 import { connectRealtime, disconnectRealtime } from './socket'
 import { BellContext } from './useBell'
@@ -16,7 +16,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     Promise.all([api.notifications.list(), api.notifications.unread()])
       .then(([list, count]) => { setItems(list ?? []); setUnread(count?.count ?? 0) })
       .catch(() => {})
-    if (!isMock) connectRealtime(n => {
+    connectRealtime(n => {
       setItems(prev => [n, ...prev].slice(0, 30))
       setUnread(c => c + 1)
     })
