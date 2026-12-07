@@ -97,19 +97,19 @@ function notify(userId: string, category: T.NotificationCategory, message: strin
 const when = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso))
 
 /* Same rules and codes as the backend's EligibilityRuleEngine */
-function eligibility(u: T.User, q: T.Questionnaire): T.EligibilityResult {
+function eligibility(u: T.User, q?: T.Questionnaire): T.EligibilityResult {
   const failed: string[] = []
   const born = new Date(u.dateOfBirth), today = new Date()
   let age = today.getFullYear() - born.getFullYear()
   if (today < new Date(today.getFullYear(), born.getMonth(), born.getDate())) age--
   if (age < 18 || age > 65) failed.push('AGE_OUT_OF_RANGE')
-  if ((q.weightKg ?? 0) < 50) failed.push('WEIGHT_TOO_LOW')
+  if (q && (q.weightKg ?? 0) < 50) failed.push('WEIGHT_TOO_LOW')
   if (u.nextEligibleDate && u.nextEligibleDate > now()) failed.push('WITHIN_COOLDOWN')
-  if (q.recentTattooOrPiercing) failed.push('RECENT_TATTOO_OR_PIERCING')
-  if (q.currentIllnessOrFever) failed.push('CURRENT_ILLNESS_OR_FEVER')
-  if (q.pregnantOrRecentChildbirth) failed.push('PREGNANCY_OR_RECENT_CHILDBIRTH')
-  if (q.takingDisqualifyingMedication) failed.push('DISQUALIFYING_MEDICATION')
-  if (q.surgeryInLastSixMonths) failed.push('RECENT_SURGERY')
+  if (q?.recentTattooOrPiercing) failed.push('RECENT_TATTOO_OR_PIERCING')
+  if (q?.currentIllnessOrFever) failed.push('CURRENT_ILLNESS_OR_FEVER')
+  if (q?.pregnantOrRecentChildbirth) failed.push('PREGNANCY_OR_RECENT_CHILDBIRTH')
+  if (q?.takingDisqualifyingMedication) failed.push('DISQUALIFYING_MEDICATION')
+  if (q?.surgeryInLastSixMonths) failed.push('RECENT_SURGERY')
   return { eligible: failed.length === 0, failedRuleCodes: failed }
 }
 function slotOf(c: T.Center, startsAt: string, endsAt: string, capacity: number): T.Slot {
@@ -308,6 +308,8 @@ export const mockApi = {
       if (slot.startsAt <= now()) fail(400, 'SLOT_IN_THE_PAST', 'That slot has already started')
       if (db.appointments.some(a => a.userId === u.id && a.currentDonationStatus === 'PENDING_WAITING_FOR_DONOR'))
         fail(409, 'ALREADY_HAS_PENDING_APPOINTMENT', 'You already have an appointment waiting')
+      const verdict = eligibility(u)
+      if (!verdict.eligible) fail(422, 'NOT_ELIGIBLE', 'You cannot donate right now', verdict.failedRuleCodes)
       if (slot.full) fail(409, 'SLOT_FULL', 'That time slot has just filled up')
       slot.bookedCount++; slot.remainingSeats--; slot.full = slot.remainingSeats === 0
       const c = center(slot.centerId)

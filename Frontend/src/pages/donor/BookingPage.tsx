@@ -161,7 +161,7 @@ export default function BookingPage() {
             setSubmitError(t('donor.invalidWeight'))
             return
         }
-        try {
+        try {  
             setSubmitting(true)
             setSubmitError(null)
             await api.appointments.book(selectedSlot.id)
