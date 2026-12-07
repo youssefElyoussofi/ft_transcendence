@@ -29,6 +29,8 @@ public class AdminUserService {
 
     @Transactional
     public UserResponse create(AdminCreateUserRequest request) {
+        if (request.role() == SystemRole.SYSTEM_ADMIN)
+            throw new BadRequestException("ADMIN_CREATION_NOT_ALLOWED","Creating another system admin is not allowed");
         requireCenterWhenStaff(request.role(), request.centerId());
 
         User user = userService.createLocalUser(
@@ -52,11 +54,18 @@ public class AdminUserService {
 
     @Transactional
     public UserResponse update(UUID userId, AdminUpdateUserRequest request) {
-        requireCenterWhenStaff(request.role(), request.centerId());
-
         User user = userService.getEntity(userId);
         SystemRole role = user.getRole();
 
+        if (request.role() == SystemRole.SYSTEM_ADMIN && role != SystemRole.SYSTEM_ADMIN) {
+            throw new BadRequestException("ADMIN_CREATION_NOT_ALLOWED", "Cannot assign SYSTEM_ADMIN role");
+        }
+
+        if (role == SystemRole.SYSTEM_ADMIN && request.role() != SystemRole.SYSTEM_ADMIN) {
+            throw new BadRequestException("ADMIN_ROLE_CHANGE_NOT_ALLOWED", "Cannot change SYSTEM_ADMIN role");
+        }
+
+        requireCenterWhenStaff(request.role(), request.centerId());
         userService.changeEmail(userId, request.email());
 
         String locale = (request.preferredLocale() == null || request.preferredLocale().isBlank())
