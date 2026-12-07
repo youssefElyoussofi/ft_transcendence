@@ -179,6 +179,9 @@ public class CenterService {
      }
 
     public List<CenterResponse> findByCity(String city) {
+        if (city == null || city.isBlank())
+            return listAll();
+
         return listAll().stream()
                 .filter(center -> TextSearch.contains(center.centerCityLocation(), city))
                 .toList();

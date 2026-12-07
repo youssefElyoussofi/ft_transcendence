@@ -4,6 +4,7 @@ import com.reddrop.reddrop.dtos.center.BloodStockResponse;
 import com.reddrop.reddrop.dtos.center.CenterResponse;
 import com.reddrop.reddrop.dtos.center.CenterSearchResult;
 import com.reddrop.reddrop.dtos.slot.SlotResponse;
+
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,10 +21,14 @@ public class CenterSearchService {
 
     public CenterSearchResult describe(UUID centerId) {
         CenterResponse center = centerService.get(centerId);
-        List<SlotResponse> list = slotService.listBookable(centerId);
+        return describe(center);
+    }
+
+    private CenterSearchResult describe(CenterResponse center) {
+        List<SlotResponse> list = slotService.listBookable(center.id());
         SlotResponse nextAvailableSlot = list.isEmpty() ? null : list.get(0);
         int availableSlotCount = list.size();
-        List<BloodStockResponse> stock = centerService.listStock(centerId);
+        List<BloodStockResponse> stock = centerService.listStock(center.id());
 
         return new CenterSearchResult(center, nextAvailableSlot, availableSlotCount, stock);
     }
@@ -31,7 +36,7 @@ public class CenterSearchService {
     public List<CenterSearchResult> searchByCity(String city) {
         return centerService.findByCity(city)
                 .stream()
-                .map(center -> describe(center.id()))
+                .map(this::describe)
                 .toList();
     }
 }

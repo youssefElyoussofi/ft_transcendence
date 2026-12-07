@@ -190,6 +190,8 @@ public class UserService {
 
     public void delete(UUID userId, UUID actorId) {
         User user = getEntity(userId);
+        if (user.getRole() == SystemRole.SYSTEM_ADMIN)
+            throw new ConflictException("CANNOT_DELETE_SYSTEM_ADMIN","Cannot delete the system admin account.");
         if (userId.equals(actorId))
             throw new ConflictException("CANNOT_DELETE_SELF", "You cannot delete your own account.");
 
