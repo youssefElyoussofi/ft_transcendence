@@ -88,6 +88,10 @@ public class AppointmentService {
         if (appointmentRepository.existsByUser_IdAndAppointmentStatus(donorId, AppointmentStatus.PENDING_WAITING_FOR_DONOR))
             throw new ConflictException("ALREADY_HAS_PENDING_APPOINTMENT", "you already have an appointment waiting cancel it before booking new one");
 
+        List<String> failedRules = eligibilityRuleEngine.evaluate(donor,request.questionnaire());
+        if (!failedRules.isEmpty())
+            throw new NotEligibleException(failedRules);
+
         Appointment appointment = new Appointment();
         appointment.setSlot(lockedSlot);
         appointment.setAppointmentStatus(AppointmentStatus.PENDING_WAITING_FOR_DONOR);
