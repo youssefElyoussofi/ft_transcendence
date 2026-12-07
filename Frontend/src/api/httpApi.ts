@@ -61,8 +61,7 @@ export const httpApi = {
         remove: (id: string) => none(http.delete(`/users/${id}`))
     },
     slots: {
-        bookable: (centerId: string) => d<T.Slot[]>(http.get(`/centers/${centerId}/slots`))
-                .then(list => list.filter(s => !s.full && Date.parse(s.startsAt) > Date.now())),
+        bookable: (centerId: string) => d<T.Slot[]>(http.get(`/centers/${centerId}/slots`)),
         manage:   (centerId: string, from: string, to: string) =>
                 d<T.Slot[]>(http.get(`/centers/${centerId}/slots/manage`, { params: { from, to } })),
         generate: (centerId: string, b: T.GenerateSlotsRequest) =>
@@ -72,8 +71,8 @@ export const httpApi = {
     appointments: {
         check:   (questionnaire: T.Questionnaire) =>
                d<T.EligibilityResult>(http.post('/appointments/eligibility-check', questionnaire)),
-        book:    (slotId: string) =>
-               d<T.Appointment>(http.post('/appointments', { slotId })),
+        book:    (slotId: string, questionnaire: T.Questionnaire) =>
+               d<T.Appointment>(http.post('/appointments', { slotId, questionnaire })),
         mine:    () => d<T.Appointment[]>(http.get('/appointments/mine')),
         pending: () => d<T.Appointment | null>(http.get('/appointments/mine/pending')),
         cancel:  (id: string) => d<T.Appointment>(http.post(`/appointments/${id}/cancel`)),

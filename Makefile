@@ -4,7 +4,7 @@ export
 
 COMPOSE = docker compose -f docker/docker-compose.yml
 
-.PHONY: all db up down stop logs ps psql test clean fclean re
+.PHONY: all db up down stop logs ps psql clean fclean re
 
 all: up
 
