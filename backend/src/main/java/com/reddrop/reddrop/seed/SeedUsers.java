@@ -1,4 +1,5 @@
 package com.reddrop.reddrop.seed;
+import com.reddrop.reddrop.config.RedDropProperties;
 import com.reddrop.reddrop.entities.CenterStaff;
 import com.reddrop.reddrop.entities.TransfusionCenter;
 import com.reddrop.reddrop.entities.User;
@@ -17,10 +18,11 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class SeedUsers {
-    public static final String PASSWORD = "Test123456";
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final CenterStaffRepository centerStaffRepository;
+    private final RedDropProperties redDropProperties;
+
 
     @Transactional
     public User seedAdmin(){
@@ -84,7 +86,7 @@ public class SeedUsers {
         User user = new User();
         user.setEmail(email);
         user.setName(name);
-        user.setPassword(passwordEncoder.encode(PASSWORD));
+        user.setPassword(passwordEncoder.encode(redDropProperties.getPassword()));
         user.setRole(role);
         user.setCity(city);
         user.setPhoneNumber(phoneNumber);

@@ -40,7 +40,7 @@
 ## Description
 
 ### The problem
-
+A
 Morocco needs more volunteer blood donors. People who would give blood often don't know where the nearest transfusion centre is, when it is open, whether they are eligible, or when they may donate again after a previous donation. Centres, on their side, cannot plan a day whose donors they cannot predict.
 
 ### What RedDrop does
@@ -48,10 +48,10 @@ Morocco needs more volunteer blood donors. People who would give blood often don
 **RedDrop** is a web platform that connects donors with transfusion centres:
 
 - A **donor** searches centres by city, answers a short eligibility questionnaire, and books a time slot.
-- When the donor comes and gives blood, the centre's **staff** confirm the donation in one click. This updates the donor's history, starts the mandatory 90-day waiting period, awards badges and notifies the donor.
+- When the donor comes and gives blood, the centre's **staff** confirm the donation in one click. This updates the donor's history, starts the waiting period (90 days by default), awards badges and notifies the donor.
 - An **administrator** manages the centres, the users and the staff assigned to each centre, and follows activity on an analytics dashboard.
 
-Everything updates **live**: free seats drop as other donors book, the staff board shows new appointments as they arrive, and the notification bell rings without a page refresh.
+Slot availability, appointment activity on the staff board, analytics after appointment or stock changes, and supported notifications update live while connected. The WebSocket client reconnects automatically. An open dashboard can stay stale if it misses a change during a disconnection.
 
 ### The two core flows
 
@@ -60,7 +60,7 @@ Booking:     city → centres nearby → pick a slot → eligibility questionnai
 
 Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AND_VALIDATED
                                                   → donations count + 1
-                                                  → next eligible date = today + 90 days
+                                                  → next eligible date = confirmation date + configured waiting period
                                                   → badges unlocked, donor notified
 ```
 
@@ -88,10 +88,10 @@ Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AN
 | [Docker Engine](https://docs.docker.com/engine/install/) or Docker Desktop | 24+                                           | runs the whole stack              |
 | [Docker Compose v2](https://docs.docker.com/compose/install/)              | 2.20+                                         | `docker compose` (with a space) |
 | [GNU Make](https://www.gnu.org/software/make/)                             | any                                           | the project commands              |
-| Free local ports                                                          | `8080`, `8443`, `5432` (with `.env.example`)  | Caddy (HTTP, HTTPS), PostgreSQL   |
+| Free local ports                                                          | `8080`, `8443` (with `.env.example`)          | Caddy (HTTP and HTTPS)   |
 
 Nothing else is needed: the Java backend and the React frontend are built inside Docker.
-To work on the frontend outside Docker you also need **Node.js 22** and **Java 21** (see [Developing the frontend](#developing-the-frontend)).
+To work on the frontend outside Docker you also need **Node.js 22 (22.13.0 or later in the 22.x line)** and **Java 21** (see [Developing the frontend](#developing-the-frontend)).
 
 ### Configuration (.env)
 
@@ -107,13 +107,15 @@ Then open `.env` and set at least:
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `POSTGRES_PASSWORD`                                                    | any strong password (required)                                                                   |
 | `JWT_SECRET`                                                           | a long random string, at least 32 bytes: `openssl rand -base64 48` (required)                  |
-| `HTTP_PORT`, `HTTPS_PORT`                                              | the ports Caddy listens on (`.env.example`: `8080` and `8443`; `80` and `443` if unset)          |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PORT` | keep the defaults (`reddrop`, `reddrop`, `postgres`, `5432`)                             |
+| `HTTP_PORT`, `HTTPS_PORT`                                              | host ports published by Caddy (`.env.example`: `8080` and `8443`)          |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_HOST`, `POSTGRES_PORT` | example values are `reddrop`, `reddrop`, `postgres`, and `5432` on the internal Docker network                             |
 | `ACCESS_TOKEN_EXPIRATION_MINUTES`, `REFRESH_TOKEN_EXPIRATION_DAYS`   | session lifetimes (`.env.example`: `60` minutes and `7` days)                                |
 | `COOKIE_NAME`, `REFRESH_COOKIE_NAME`, `COOKIE_SECURE`              | auth cookie names and the `Secure` flag (defaults `accessToken`, `refreshToken`, `true`) |
 | `MAX_AUTH_ATTEMPTS`, `AUTH_LOCK_MINUTES`                             | brute-force lock (defaults `5` failures → `15` minutes)                                     |
 | `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`                          | the address of the app (`.env.example`: `https://localhost:8443` and `https://localhost:8443,http://localhost:4200`); they must match `HTTPS_PORT` |
 | `COOLDOWN_DAYS`, `CANCELLATION_CUTOFF_HOURS`, `COOLDOWN_JOB_DELAY_MS` | donation rules: days between two donations (`90`), how late a donor may cancel (`2` hours), how often the "you can donate again" check runs (`3600000` ms = 1 hour) |
+| `SEED_ENABLED` | Defaults to `true`. Demo data is created when the users table is empty. Set `false` to skip seeding. |
+| `PASSWORD` | Password for the demo accounts. Set it in your local `.env` before starting with `SEED_ENABLED=true` on a fresh database. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                           | optional: only for "Continue with Google"                                                        |
 | `FT_CLIENT_ID`, `FT_CLIENT_SECRET`                                   | optional: only for "Continue with 42"                                                            |
 
@@ -133,16 +135,16 @@ To serve the app on the standard ports (`https://localhost`), set `HTTP_PORT=80`
    make
    ```
 
-   The first build takes a few minutes: it compiles the backend with Maven and builds the frontend with Vite. Three containers start: **caddy** (frontend + reverse proxy + HTTPS), **backend** (Spring Boot) and **postgres**. The database schema is created automatically by Flyway migrations, and test data is added on the first start (see [Test accounts](#test-accounts)).
+   The first build takes a few minutes: it compiles the backend with Maven and builds the frontend with Vite. Three containers start: **caddy** (frontend + reverse proxy + HTTPS), **backend** (Spring Boot) and **postgres**. The database schema is created automatically by Flyway migrations, and demo data is added if seeding is enabled and the users table is empty. See [Test accounts](#test-accounts).
 3. Open the application (with the ports of `.env.example`):
 
    | Service                            | URL                                                                             |
    | ---------------------------------- | ------------------------------------------------------------------------------- |
    | Web app                            | [https://localhost:8443](https://localhost:8443)                                 |
-   | REST API                           | [https://localhost:8443/api/v1/](https://localhost:8443/api/v1/)                 |
+   | REST API base path                 | `https://localhost:8443/api/v1`                                                   |
    | API documentation (Swagger UI)     | [https://localhost:8443/swagger-ui.html](https://localhost:8443/swagger-ui.html) |
 
-   Caddy creates the HTTPS certificate for `localhost` with its own local authority on the first start, so your browser asks you to accept it the first time. Open the `https://` address directly.
+   Caddy creates the HTTPS certificate for `localhost` with its own local authority on the first start, so your browser asks you to accept it the first time. Open `https://localhost:8443` directly because the automatic HTTP redirect can omit the custom HTTPS port. Swagger lists the callable API endpoints.
 4. Stop the services:
 
    ```bash
@@ -153,7 +155,9 @@ To serve the app on the standard ports (`https://localhost`), set `HTTP_PORT=80`
 
 ### Test accounts
 
-On the first start (empty database), the backend adds test data: 4 centres, an administrator, 4 staff members, 15 donors, slots and appointments. Every account and scenario is listed in [`testing-guide.md`](testing-guide.md). To start without this data, set `SEED_ENABLED=false` in `.env` before the first `make`.
+With `SEED_ENABLED=true`, RedDrop creates demo accounts when the users table is empty. The [testing guide](testing-guide.md) lists the demo account emails and scenarios. Sign in using the password you set in your local `.env`.
+
+Set `SEED_ENABLED=false` to start a fresh database without demo accounts, including the administrator. Changing `PASSWORD` affects newly seeded accounts. Existing accounts keep their current passwords until you change them.
 
 ### Make commands
 
@@ -172,24 +176,39 @@ On the first start (empty database), the backend adds test data: 4 centres, an a
 
 ### Developing the frontend
 
-The frontend can run with hot reload. In this mode the Vite dev server (port `4200`, allowed by the backend's CORS settings) proxies `/api`, `/ws`, `/oauth2` and `/login/oauth2` to a backend on `localhost:8080`. The backend container does not publish that port, so run the backend outside Docker:
+Vite serves the frontend on port `4200` and proxies API and WebSocket requests to Spring Boot on `localhost:8080`. Run Spring Boot on the host for this setup. If Caddy is using host port `8080`, stop the full stack with `make down` first.
 
-```bash
-# 1. the database only
-make db
+The standard Compose setup keeps PostgreSQL on its internal network. For local development only, create `docker/compose.local.yml` with this loopback port mapping:
 
-# 2. the backend on localhost:8080 (it reads ../.env; the database is reached through localhost)
-#    if Caddy is also running with HTTP_PORT=8080, stop it first (make down, then make db)
-cd backend
-POSTGRES_HOST=localhost ./mvnw spring-boot:run
-
-# 3. the frontend, in another terminal
-cd Frontend
-npm ci
-npm run dev        # http://localhost:4200
+```yaml
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
 ```
 
-`npm run build` type-checks and builds the production bundle; `npm run lint` runs ESLint.
+From the repository root, start PostgreSQL using both Compose files:
+
+```bash
+docker compose --env-file .env -f docker/docker-compose.yml -f docker/compose.local.yml up -d --wait postgres
+```
+
+Start Spring Boot in a second terminal. It reads the database credentials from the root `.env`:
+
+```bash
+cd backend
+POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=5432 ./mvnw spring-boot:run
+```
+
+Start Vite in a third terminal from the repository root:
+
+```bash
+cd Frontend
+npm ci
+npm run dev
+```
+
+Open `http://localhost:4200`. Use the Docker HTTPS setup above to test OAuth and the deployed cookie behavior. Run `npm run build` to type-check and build the frontend, and `npm run lint` for ESLint.
 
 ---
 
@@ -457,8 +476,8 @@ erDiagram
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | Dashboard         | Eligibility status, countdown to the next allowed donation, next appointment, badge progress                                                            | nchagour, yoel-you |
 | Centre search     | Search centres by city, with each centre's next free slot and number of free slots                                                                     | klamachi, nchagour |
-| Eligibility check | Questionnaire (weight, medication, illness, pregnancy, surgery, tattoo) plus age and the 90-day cooldown; every failed rule is reported with its reason | yoel-you, nchagour |
-| Booking           | Books a seat in a slot; the slot row is locked so capacity is never exceeded; one pending appointment per donor                                         | yoel-you, nchagour |
+| Eligibility check | Evaluates the questionnaire, age and the configured cooldown before confirmation. The eligibility check returns the reason for each failed rule. | yoel-you, nchagour |
+| Booking           | The backend rechecks the full questionnaire at confirmation and rejects ineligible bookings before taking a seat. The transaction locks the slot row and allows one pending appointment per donor. | yoel-you, nchagour |
 | Cancellation      | Cancels a pending appointment and returns the seat in the same transaction                                                                              | yoel-you, nchagour |
 | My appointments   | Upcoming and past appointments with their status                                                                                                        | yoel-you, nchagour |
 | Badges            | All badges, locked and unlocked, and progress to the next one                                                                                           | yoel-you, nchagour |
@@ -505,23 +524,21 @@ Major module = 2 points, Minor module = 1 point.
 | #  | Module                                                | Type  | Pts | Why we chose it                                                                                             | How it was implemented                                                                                                                                                                                                                                                                                                   | Team member(s)               |
 | -- | ----------------------------------------------------- | ----- | --: | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
 | 1  | Use a framework for both the frontend and the backend | Major |   2 | A real product with three user roles needs structure on both sides                                          | **Spring Boot** backend (controllers, services, repositories, entities) and **React** frontend (pages, shared components, hooks, typed API layer)                                                                                                                                                            | all                          |
-| 2  | Real-time features using WebSockets                   | Major |   2 | Seats, the staff board and notifications change constantly; donors and staff must see it without refreshing | STOMP over SockJS; the handshake is authenticated by the same JWT cookie as the API; topics per centre (`/topic/centers/{id}/slots`, `…/appointments`, `…/analytics`) and a private queue per user; a subscription guard checks every subscription and clients cannot publish; events are published after commit | klamachi, yoel-you, makarkao |
+| 2  | Real-time features using WebSockets                   | Major |   2 | Seats, the staff board and notifications change constantly; donors and staff must see it without refreshing | STOMP over SockJS; the handshake is authenticated by the same JWT cookie as the API; topics per centre (`/topic/centers/{id}/slots`, `…/appointments`, `…/analytics`) and a private queue per user. The subscription guard checks subscriptions and blocks client publishing. The server broadcasts after commit and the client automatically resubscribes after reconnecting. | klamachi, yoel-you, makarkao |
 | 3  | Advanced permissions system                           | Major |   2 | Donors, staff and admins must see and do very different things, and health data must stay protected         | Three roles; `@PreAuthorize` on every protected endpoint; staff limited to their own centre on the server side; admins change roles; frontend route guards and role-based navigation; staff/admin blocked until 2FA is enabled                                                                                         | makarkao, klamachi, nchagour |
 | 4  | Organization system                                   | Major |   2 | Transfusion centres are organisations with members (staff) who manage their own resources                   | Admins create centres and assign staff; staff manage their centre's slots, stock and appointments; donors browse centres                                                                                                                                                                                                 | klamachi, yoel-you, nchagour |
 | 5  | Advanced analytics dashboard with data visualization  | Major |   2 | Centres and admins need to follow donations, attendance and stock to plan                                   | One dashboard endpoint whose scope is decided by the server (own centre for staff, any centre for admins), date filters, charts with Recharts, live refresh, CSV export                                                                                                                                           | klamachi, nchagour           |
 | 6  | Use an ORM for the database                           | Minor |   1 | Mapping a 10-table relational model by hand would be slow and error-prone                                   | Spring Data JPA / Hibernate entities and repositories; schema versioned with Flyway                                                                                                                                                                                                                                      | yoel-you, klamachi, nchagour |
-| 7  | A complete notification system                        | Minor |   1 | Donors must know when a booking, cancellation, validation or badge happens                                  | A persisted notification for each event (8 categories), bell with unread count, mark as read, live push to the user's private queue                                                                                                                                                                                      | klamachi                     |
-| 8  | Remote authentication with OAuth 2.0                  | Minor |   1 | Faster sign-up; 42 students and Google users don't need another password                                    | Spring `oauth2Login` with Google (OpenID Connect) and 42 (OAuth 2.0), state and PKCE; our success handler links accounts by verified e-mail or starts a short profile-completion step                                                                                                                                  | makarkao                     |
-| 9  | Complete 2FA system                                   | Minor |   1 | Staff and admins see donors' personal and health data                                                       | TOTP (RFC 6238) with a QR code, 10 BCrypt-hashed single-use backup codes, enable only after a first valid code; required at sign-in (password, Google or 42); mandatory for staff and admins                                                                                                                             | makarkao                     |
-| 10 | Support for multiple languages                        | Minor |   1 | Morocco's users read Arabic, French and English                                                             | i18next with three translation files (`en`, `fr`, `ar`) holding the same keys, a language switcher, the choice saved on the account; API error codes translated too                                                                                                                                                | makarkao, nchagour           |
-| 11 | Right-to-left (RTL) language support                  | Minor |   1 | Arabic must read naturally, not just be translated                                                          | The document `dir` follows the language and the layout uses logical properties (`start` / `end`, `ms-*` / `me-*`), so menus, tables and icons mirror                                                                                                                                                           | makarkao, nchagour           |
-| 12 | A gamification system                                 | Minor |   1 | Regular donors are what centres need most; rewards encourage them to come back                              | Badges unlocked by the number of validated donations, awarded in the validation transaction, with a showcase and a progress bar                                                                                                                                                                                          | yoel-you, nchagour           |
+| 7  | Remote authentication with OAuth 2.0                  | Minor |   1 | Faster sign-up; 42 students and Google users don't need another password                                    | Spring `oauth2Login` with Google (OpenID Connect) and 42 (OAuth 2.0), state and PKCE; our success handler links accounts by verified e-mail or starts a short profile-completion step                                                                                                                                  | makarkao                     |
+| 8  | Complete 2FA system                                   | Minor |   1 | Staff and admins see donors' personal and health data                                                       | TOTP (RFC 6238) with a QR code, 10 BCrypt-hashed single-use backup codes, enable only after a first valid code; required at sign-in (password, Google or 42); mandatory for staff and admins                                                                                                                             | makarkao                     |
+| 9  | Support for multiple languages                        | Minor |   1 | Morocco's users read Arabic, French and English                                                             | i18next with three translation files (`en`, `fr`, `ar`) holding the same keys, a language switcher, the choice saved on the account, and translations for supported API error codes. Some errors, including `NOT_ELIGIBLE` and some admin errors, currently use the English fallback.                                                                                                                                                | makarkao, nchagour           |
+| 10 | Right-to-left (RTL) language support                  | Minor |   1 | Arabic must read naturally, not just be translated                                                          | The document `dir` follows the language and the layout uses logical properties (`start` / `end`, `ms-*` / `me-*`), so menus, tables and icons mirror                                                                                                                                                           | makarkao, nchagour           |
 
 ### Total points
 
 - Major modules: 5 × 2 = **10 points**
-- Minor modules: 7 × 1 = **7 points**
-- **Total: 17 points** (14 required + 3)
+- Minor modules: 5 × 1 = **5 points**
+- **Total claimed: 15 points** (14 required)
 
 ---
 
@@ -590,7 +607,7 @@ Major module = 2 points, Minor module = 1 point.
 **Challenges**
 
 1. **OAuth and a "stateless" API.** Spring needs to remember the `state` and PKCE values between the redirect to Google/42 and the callback, which creates a `JSESSIONID` even in a stateless app. *Solution:* we kept that short-lived session for the handshake only, and after the callback the app uses only its own JWT cookies; the flow always starts and ends on the same HTTPS origin behind Caddy.
-2. **Signing out every device and expiring sessions.** A `token_version` column was first used to revoke tokens. *Solution:* replaced by a short access token and a refresh token restricted to `/api/v1/auth`, which keeps the API stateless while limiting the life of a stolen token.
+2. **Session expiry and sign-out.** The API uses an expiring access token and a refresh cookie scoped to `/api/v1/auth`. Signing out clears both cookies in the current browser. Access tokens issued to other sessions expire according to their configured lifetime.
 3. **Live notifications not reaching the right user.** *Solution:* the security principal is named by the user id, so `convertAndSendToUser` matches the WebSocket session opened by that user.
 4. **Staff and admins without 2FA.** *Solution:* their token carries a "2FA hold": they get no roles and can only reach the auth endpoints until they enable 2FA, after which a new token is issued immediately.
 
