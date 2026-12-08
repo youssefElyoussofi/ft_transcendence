@@ -115,7 +115,7 @@ Then open `.env` and set at least:
 | `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`                          | the address of the app (`.env.example`: `https://localhost:8443` and `https://localhost:8443,http://localhost:4200`); they must match `HTTPS_PORT` |
 | `COOLDOWN_DAYS`, `CANCELLATION_CUTOFF_HOURS`, `COOLDOWN_JOB_DELAY_MS` | donation rules: days between two donations (`90`), how late a donor may cancel (`2` hours), how often the "you can donate again" check runs (`3600000` ms = 1 hour) |
 | `SEED_ENABLED` | Defaults to `true`. Demo data is created when the users table is empty. Set `false` to skip seeding. |
-| `PASSWORD` | Password for the demo accounts. Set it in your local `.env` before starting with `SEED_ENABLED=true` on a fresh database. |
+| `PASSWORD` | Password for the demo accounts. Set a password of at least six characters in your local `.env`. The backend requires it at startup even with `SEED_ENABLED=false`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                           | optional: only for "Continue with Google"                                                        |
 | `FT_CLIENT_ID`, `FT_CLIENT_SECRET`                                   | optional: only for "Continue with 42"                                                            |
 
@@ -157,7 +157,7 @@ To serve the app on the standard ports (`https://localhost`), set `HTTP_PORT=80`
 
 With `SEED_ENABLED=true`, RedDrop creates demo accounts when the users table is empty. The [testing guide](testing-guide.md) lists the demo account emails and scenarios. Sign in using the password you set in your local `.env`.
 
-Set `SEED_ENABLED=false` to start a fresh database without demo accounts, including the administrator. Changing `PASSWORD` affects newly seeded accounts. Existing accounts keep their current passwords until you change them.
+Set `SEED_ENABLED=false` to start a fresh database without demo accounts, including the administrator. Keep `PASSWORD` set to a value of at least six characters because the backend validates it at startup in both modes. Changing `PASSWORD` affects newly seeded accounts. Existing accounts keep their current passwords until you change them.
 
 ### Make commands
 
