@@ -174,41 +174,6 @@ Set `SEED_ENABLED=false` to start a fresh database without demo accounts, includ
 | `make fclean`        | Stop everything and delete the volumes (database and certificate) |
 | `make re`            | `fclean` then `up`                                           |
 
-### Developing the frontend
-
-Vite serves the frontend on port `4200` and proxies API and WebSocket requests to Spring Boot on `localhost:8080`. Run Spring Boot on the host for this setup. If Caddy is using host port `8080`, stop the full stack with `make down` first.
-
-The standard Compose setup keeps PostgreSQL on its internal network. For local development only, create `docker/compose.local.yml` with this loopback port mapping:
-
-```yaml
-services:
-  postgres:
-    ports:
-      - "127.0.0.1:5432:5432"
-```
-
-From the repository root, start PostgreSQL using both Compose files:
-
-```bash
-docker compose --env-file .env -f docker/docker-compose.yml -f docker/compose.local.yml up -d --wait postgres
-```
-
-Start Spring Boot in a second terminal. It reads the database credentials from the root `.env`:
-
-```bash
-cd backend
-POSTGRES_HOST=127.0.0.1 POSTGRES_PORT=5432 ./mvnw spring-boot:run
-```
-
-Start Vite in a third terminal from the repository root:
-
-```bash
-cd Frontend
-npm ci
-npm run dev
-```
-
-Open `http://localhost:4200`. Use the Docker HTTPS setup above to test OAuth and the deployed cookie behavior. Run `npm run build` to type-check and build the frontend, and `npm run lint` for ESLint.
 
 ---
 
@@ -601,15 +566,14 @@ Major module = 2 points, Minor module = 1 point.
 - Implemented **OAuth 2.0** with Google and 42: provider configuration, account linking, the profile-completion step for new users.
 - Implemented **2FA**: TOTP setup with QR code and backup codes, enable, verify, disable, and the mandatory enrollment for staff and admins.
 - Built the **infrastructure**: backend Dockerfile and Compose services, Caddy with HTTPS and the reverse proxy, Swagger UI, the unified API error contract.
-- **Connected the frontend to the backend**: typed API layer (with a fake API used until the backend was ready, removed in the final version), the Axios client with silent refresh, the auth provider, realtime notifications over STOMP, i18n in three languages, and the wiring of the auth, 2FA, OAuth callback, profile, top bar, stock, slots and staff board pages; wrote the Terms of Service page.
+- **Connected the frontend to the backend**: use axios client with silent refresh, the auth provider, realtime notifications over STOMP, i18n in three languages, and the wiring of the auth, 2FA, OAuth callback, profile, stock, slots and staff board pages.
 - Defined product priorities and validated features as PO.
 
 **Challenges**
 
 1. **OAuth and a "stateless" API.** Spring needs to remember the `state` and PKCE values between the redirect to Google/42 and the callback, which creates a `JSESSIONID` even in a stateless app. *Solution:* we kept that short-lived session for the handshake only, and after the callback the app uses only its own JWT cookies; the flow always starts and ends on the same HTTPS origin behind Caddy.
 2. **Session expiry and sign-out.** The API uses an expiring access token and a refresh cookie scoped to `/api/v1/auth`. Signing out clears both cookies in the current browser. Access tokens issued to other sessions expire according to their configured lifetime.
-3. **Live notifications not reaching the right user.** *Solution:* the security principal is named by the user id, so `convertAndSendToUser` matches the WebSocket session opened by that user.
-4. **Staff and admins without 2FA.** *Solution:* their token carries a "2FA hold": they get no roles and can only reach the auth endpoints until they enable 2FA, after which a new token is issued immediately.
+3. **Staff and admins without 2FA.** *Solution:* their token carries a "2FA hold": they get no roles and can only reach the auth endpoints until they enable 2FA, after which a new token is issued immediately.
 
 ---
 
