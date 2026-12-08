@@ -567,7 +567,7 @@ Major module = 2 points, Minor module = 1 point.
 
 1. **Live events sent for changes that were then rolled back.** *Solution:* events are published only after the transaction commits, so clients never see data that doesn't exist.
 2. **Keeping staff inside their own centre.** *Solution:* the server resolves the staff member's centre from their account instead of trusting the request, for the API and for WebSocket subscriptions.
-3. **One analytics endpoint for two audiences.** *Solution:* the scope (one centre or all) is decided on the server from the user's role, so staff cannot widen it.
+3. **One analytics endpoint for two roles.** Solution: the server decides the scope from the user's role. Admins can view any centre, while staff are limited to their own.
 
 ### makarkao: Authentication, security, infrastructure and frontend wiring (PO, Developer)
 
