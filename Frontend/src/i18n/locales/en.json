@@ -72,7 +72,6 @@
     "title": "Give blood. Save a life.",
     "subtitle": "Morocco needs more volunteer donors. RedDrop shows you the transfusion centers near you and lets you book a time that suits you.",
     "ctaPrimary": "Become a donor",
-    "ctaSecondary": "Find a center",
     "step1Title": "Find a center",
     "step1Text": "Enter your city and see the transfusion centers around you, with their opening hours and their next free slot.",
     "step2Title": "Answer a few questions",
@@ -147,7 +146,6 @@
     "onTheHour": "Use a whole hour, for example 09:00."
   },
   "eligibility": {
-    "eligible": "You are eligible to donate. Choose a slot below.",
     "AGE_OUT_OF_RANGE": "Donors must be between 18 and 65 years old.",
     "WEIGHT_TOO_LOW": "Donors must weigh at least 50 kg.",
     "WITHIN_COOLDOWN": "You donated recently. You must wait 90 days between two donations.",

@@ -33,7 +33,6 @@ public class OAuth2AuthenticationSuccessHandler implements AuthenticationSuccess
     private final UserService userService;
     private final AuthService authService;
     private final JwtService jwtService;
-    private final AuthCookieFactory authCookieFactory;
 
 
     @Override

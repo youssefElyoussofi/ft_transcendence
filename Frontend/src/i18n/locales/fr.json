@@ -72,7 +72,6 @@
     "title": "Donnez votre sang. Sauvez une vie.",
     "subtitle": "Le Maroc a besoin de plus de donneurs volontaires. RedDrop vous montre les centres de transfusion proches de chez vous et vous permet de réserver un créneau qui vous convient.",
     "ctaPrimary": "Devenir donneur",
-    "ctaSecondary": "Trouver un centre",
     "step1Title": "Trouvez un centre",
     "step1Text": "Indiquez votre ville et découvrez les centres de transfusion autour de vous, avec leurs horaires et leur prochain créneau libre.",
     "step2Title": "Répondez à quelques questions",
@@ -147,7 +146,6 @@
     "onTheHour": "Utilisez une heure pleine, par exemple 09:00."
   },
   "eligibility": {
-    "eligible": "Vous pouvez donner. Choisissez un créneau ci-dessous.",
     "AGE_OUT_OF_RANGE": "Les donneurs doivent avoir entre 18 et 65 ans.",
     "WEIGHT_TOO_LOW": "Les donneurs doivent peser au moins 50 kg.",
     "WITHIN_COOLDOWN": "Vous avez donné récemment. Il faut attendre 90 jours entre deux dons.",

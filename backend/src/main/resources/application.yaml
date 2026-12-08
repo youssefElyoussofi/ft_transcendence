@@ -69,9 +69,4 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,prometheus,metrics
-  endpoint:
-    health:
-      show-details: when_authorized
-      probes:
-        enabled: true
+        include: health

@@ -22,7 +22,6 @@
   - [Install and run](#install-and-run)
   - [Test accounts](#test-accounts)
   - [Make commands](#make-commands)
-  - [Developing the frontend](#developing-the-frontend)
 - [Resources](#resources)
   - [AI usage](#ai-usage)
 - [Team Information](#team-information)
@@ -92,7 +91,6 @@ Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AN
 | Free local ports                                                          | `8080`, `8443` (with `.env.example`)          | Caddy (HTTP and HTTPS)   |
 
 Nothing else is needed: the Java backend and the React frontend are built inside Docker.
-To work on the frontend outside Docker you also need **Node.js 22 (22.13.0 or later in the 22.x line)** and **Java 21** (see [Developing the frontend](#developing-the-frontend)).
 
 ### Configuration (.env)
 
