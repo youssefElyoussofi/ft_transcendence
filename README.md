@@ -71,7 +71,7 @@ Validation:  donor gives blood → staff confirm it → appointment COMPLETED_AN
 | Find centres by city                            | Daily board of expected donors, live             | Create, edit and delete centres     |
 | Eligibility questionnaire with clear reasons    | **Confirm a donation**                     | Assign and remove staff             |
 | Book, and cancel up to 2 h before the slot      | Mark a donor absent (no-show)                    | Manage users and roles              |
-| Past and upcoming appointments                  | Generate hourly slots for one day or a range     | Analytics for any centre            |
+| Past and upcoming appointments                  | Generate hourly slots for a range     | Analytics for any centre            |
 | Badges and progress to the next one             | Update the centre's blood stock                  | CSV export                          |
 | Live notification bell                          | Analytics and CSV export for their own centre    |                                     |
 | Sign in with e-mail, Google or 42; optional 2FA | 2FA required                                     | 2FA required                        |
@@ -236,8 +236,8 @@ Every part of the project was reviewed, run and tested by the team, and each mem
 ## Project Management
 
 - **How the team organised the work**
-  - The project was split into **areas with one owner each**: platform and identity (makarkao), centres and administration (klamachi), scheduling, booking and gamification (yoel-you), and the user interface (nchagour). The backend plan alone had 28 sized tasks; the frontend work was split page by page, from UI to wiring.
-  - We agreed on the **API contract and the database schema first**, so the frontend and the backend could be built in parallel (the frontend first ran against a fake API and switched to the real one).
+  - The project was split into **areas with one owner each**: platform and identity (makarkao), centres, websockets and administration (klamachi), scheduling, booking and gamification (yoel-you), and the user interface and database (nchagour).
+  - We agreed on the **API contract and the database schema first**, so the frontend and the backend could be built in parallel.
   - The PM ran **regular meetings** to plan the next tasks, check progress and unblock people; the POs validated finished features against the product requirements.
 - **Tools used for project management**
   - **GitHub**: one branch per task (`feat/…`, `fix/…`, `refactor/…`, `docs/…`), pull requests reviewed before merging into `main`, a rebase workflow to keep a linear history, and commit message conventions, all described in [`CONTRIBUTING.md`](CONTRIBUTING.md).
@@ -438,12 +438,12 @@ erDiagram
 | Feature                   | Description                                                                                                                                                               | Team member(s)     |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | E-mail sign-up            | Creates a donor account; the password is stored as a BCrypt hash; the role is always `DONOR_USER`                                                                       | makarkao, nchagour |
-| Sign-in and sessions      | Issues an access token (60 minutes in `.env.example`) and a 7-day refresh token in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; the frontend refreshes the session silently              | makarkao           |
+| Sign-in and sessions      | Issues an access token (60 minutes in `.env.example`) and a 7-day refresh token in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; the frontend refreshes the session silently              | makarkao , nchagour          |
 | Brute-force protection    | 5 failed attempts lock sign-in (per e-mail) or the 2FA step (per user) for 15 minutes                                          | makarkao           |
 | Continue with Google / 42 | OAuth 2.0 sign-in; Google through OpenID Connect; a provider account is linked to an existing user when the verified e-mail matches                                       | makarkao           |
 | OAuth profile completion  | New OAuth users complete the date of birth, city and blood type that providers don't give                                                                                 | makarkao, nchagour |
 | Two-factor authentication | TOTP with a QR code and 10 single-use backup codes; enable / disable from the profile; **required for staff and admins**, who can reach nothing else until it is on | makarkao, nchagour |
-| Profile                   | Personal details, password change, preferred language                                                                                                                     | makarkao, nchagour |
+| Profile                   | Personal details, password change, preferred language                                                                                                                     | makarkao, nchagour(ui) |
 | Sign-out                  | Expires both cookies                                                                                                                                                      | makarkao           |
 
 ### Donor
@@ -467,7 +467,7 @@ erDiagram
 | Mark a no-show     | Closes a past pending appointment as "did not show up"                                                                                          | yoel-you, nchagour, makarkao |
 | Slot management    | Generate 1-hour slots between a daily start and end hour, for one day or a range of up to 30 days (weekends can be skipped; existing slots and past hours are skipped; dates more than 30 days ahead are refused), delete slots nobody booked; changes pushed live | yoel-you, nchagour, makarkao |
 | Blood stock        | View and update units per blood type                                                                                                            | klamachi, nchagour, makarkao |
-| Centre analytics   | The analytics dashboard and CSV export scoped to their own centre                                                                               | klamachi, nchagour           |
+| Centre analytics   | The analytics dashboard and CSV export scoped to their own centre                                                                               | klamachi, nchagour ,makarkao   |
 
 ### Administrator
 
@@ -476,7 +476,7 @@ erDiagram
 | User management   | List and search users, create, edit (including role) and delete                                   | klamachi, nchagour |
 | Centre management | Create, edit and delete centres                                                                   | klamachi, nchagour |
 | Staff assignment  | Assign a staff member to a centre or remove them; staff only see and manage their own centre      | klamachi, nchagour |
-| Analytics         | Donations, appointments and stock of any centre (picked from a list), filterable by dates, with charts | klamachi, nchagour |
+| Analytics         | Donations, appointments and stock of any centre (picked from a list), filterable by dates, with charts | klamachi, makarkao |
 | CSV export        | Exports the appointments of a centre for a period                                                 | klamachi           |
 
 ### Cross-cutting
