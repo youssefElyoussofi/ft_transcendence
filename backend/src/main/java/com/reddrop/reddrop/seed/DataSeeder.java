@@ -22,7 +22,6 @@ public class DataSeeder implements ApplicationRunner {
     private final SeedAppointments seedAppointments;
     private final SeedSlots seedSlots;
     private final SeedCenters seedCenters;
-    private final RedDropProperties redDropProperties;
     private final SeedUsers seedUsers;
 
     @Override

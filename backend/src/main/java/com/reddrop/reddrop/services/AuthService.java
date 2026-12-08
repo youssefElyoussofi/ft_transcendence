@@ -78,10 +78,6 @@ public class AuthService {
         return List.of(authCookieFactory.expireAccess(), authCookieFactory.expireRefresh());
     }
 
-    ///was discussing with Claude that in this task we queried the user 3 times from
-    /// the database : the explanation was the user is still managed by the
-    /// persistence context so the second and the third queries will not fire,
-    /// we get them from the persistent context
     @Transactional
     public void setPassword(UUID userId, SetPasswordRequest request) {
         var user = userService.getEntity(userId);
