@@ -4,7 +4,7 @@ Use these test accounts and scenarios to explore the application without manuall
 
 ## 1. Test credentials
 
-**Password for all accounts:** `Test123456`
+Set `PASSWORD` in your local `.env` before starting a fresh database with `SEED_ENABLED=true`. Follow the [README setup instructions](README.md#configuration-env), then sign in with one of the emails below and the password you configured. Staff and administrators must enroll in two-factor authentication before using their work areas.
 
 ### Admin & center staff
 
@@ -105,8 +105,9 @@ Donors 01, 02 and 03 start with the **First Drop** badge. All other donors have 
 
 ## 6. Seeding notes
 
-- Enable `reddrop.seed-enabled` to seed data at application startup.
-- Seeding runs only when the user table is empty.
+- `SEED_ENABLED` defaults to `true`. RedDrop creates demo data when the users table is empty.
+- Set `SEED_ENABLED=false` to start a fresh database without demo accounts, including the administrator.
+- Changing `PASSWORD` affects newly seeded accounts. Existing accounts keep their current passwords until you change them.
 - Expected initial data: 20 users (1 admin, 4 staff, 15 donors), 4 centers, 88 slots, 18 appointments and 4 badge definitions.
 - Dates are relative to the first seed run; Day 0 slots may already be in the past when testing. Some completed appointments are seeded on Day 0 regardless of the current time.
 - Seeded slots include weekends if they fall within the generated date range, and evening slots extend beyond the centers' displayed opening hours (`Mon-Fri 08:00-16:00`).

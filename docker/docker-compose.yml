@@ -51,7 +51,8 @@ services:
       COOLDOWN_DAYS: ${COOLDOWN_DAYS:-90}
       COOLDOWN_JOB_DELAY_MS: ${COOLDOWN_JOB_DELAY_MS:-3600000}
       CANCELLATION_CUTOFF_HOURS: ${CANCELLATION_CUTOFF_HOURS:-2}
-      SEED_ENABLED: ${SEED_ENABLED:true}
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+      PASSWORD: ${PASSWORD:-password}
     healthcheck:
       test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health" ]
       interval: 10s

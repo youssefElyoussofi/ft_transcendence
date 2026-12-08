@@ -55,4 +55,8 @@ public class RedDropProperties {
     private int cancellationCutoffHours	= 2;
 
     private boolean seedEnabled = true;
+
+    @NotBlank
+    @Size(min = 6)
+    private String password;
 }

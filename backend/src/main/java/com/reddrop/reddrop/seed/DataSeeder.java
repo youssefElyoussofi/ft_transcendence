@@ -22,6 +22,7 @@ public class DataSeeder implements ApplicationRunner {
     private final SeedAppointments seedAppointments;
     private final SeedSlots seedSlots;
     private final SeedCenters seedCenters;
+    private final RedDropProperties redDropProperties;
     private final SeedUsers seedUsers;
 
     @Override
@@ -52,7 +53,6 @@ public class DataSeeder implements ApplicationRunner {
         seedAppointments.seed(slotsCenter02,donors.subList(6,10),badges,3,0,1);
         seedAppointments.seed(slotsCenter03,donors.subList(10, donors.size()),badges,4,0,2);
 
-        printCredentials(admin,staffs,donors);
     }
     private List<GamificationBadge> seedBadges(){
         String[] names = {"First Drop","Regular Donor","Life Hero","RedDrop Champion"};
@@ -65,25 +65,7 @@ public class DataSeeder implements ApplicationRunner {
             badgesList.add(badge);
         }
         List<GamificationBadge> saved = badgeRepository.saveAll(badgesList);
-        System.out.println("------------------created badges-----------------");
-        for (GamificationBadge badge : saved){
-            System.out.println("Badge Name : " + badge.getDisplayName() + " required Donations count : " + badge.getRequiredDonations());
-        }
         return saved;
     }
 
-    private void printCredentials(User admin, List<User> staffs, List<User> donors){
-        System.out.println("----------------Users Credentials-------------------");
-        System.out.println("admin:\n" + admin.getEmail());
-        System.out.println("Staffs:");
-        for (User staff : staffs){
-            System.out.println(staff.getEmail());
-        }
-        System.out.println("donors:");
-        for (User donor : donors){
-            System.out.println(donor.getEmail());
-        }
-        System.out.println("all use same password : " + SeedUsers.PASSWORD);
-        System.out.println("-----------------------------------------------------");
-    }
 }
