@@ -28,6 +28,7 @@
 - [Team Information](#team-information)
 - [Project Management](#project-management)
 - [Technical Stack](#technical-stack)
+  - [tradeOffs](#tradeoffs)
 - [Database Schema](#database-schema)
 - [Features List](#features-list)
 - [Modules](#modules)
@@ -290,6 +291,18 @@ Every part of the project was reviewed, run and tested by the team, and each mem
 - **JWT in HttpOnly cookies, no server session**: the API stays stateless; `HttpOnly` keeps the tokens away from JavaScript (XSS), `SameSite=Lax` and the CORS allow-list protect against cross-site requests, and a short-lived access token (60 minutes in `.env.example`, configurable) with a refresh token limited to `/api/v1/auth` reduces the damage of a leak.
 - **STOMP over WebSockets**: topics per centre and a private queue per user fit our live features (slots, staff board, notifications) better than polling.
 - **Caddy in front**: one HTTPS origin for the frontend, the API and the WebSocket, so cookies work without cross-origin problems; Caddy also handles the HTTPS certificate with no extra script.
+
+### tradeOffs
+
+#### Stateless authentication and role changes
+
+- **Decision and rationale.** The JWT filter uses the role in the signed access token. This avoids a PostgreSQL role lookup on every request and removes the need for a shared API session store such as Redis.
+- **Trade-off.** After a role change, an existing access token can still grant the previous role, subject to the endpoint's other checks, for up to 60 minutes with the default configuration. A successful token refresh or a new sign-in applies the updated role. A page reload or WebSocket reconnect can reuse the existing token.
+
+#### Slot deletion and reporting history
+
+- **Decision and rationale.** Cancelling an appointment frees its seat and keeps the appointment record. RedDrop uses those records for cancellation counts, appointment outcomes, and CSV exports available to authorized staff and administrators. Because each appointment must reference a slot, we block deletion of any slot with linked appointments, even when its booked count is zero.
+- **Trade-off.** Staff cannot close a previously booked slot to new bookings. A future slot with a free seat can therefore remain bookable after a cancellation.
 
 ---
 
