@@ -57,7 +57,7 @@ reddrop:
   cooldownDays: ${COOLDOWN_DAYS:90}
   cancellationCutoffHours: ${CANCELLATION_CUTOFF_HOURS:2}
   seedEnabled: ${SEED_ENABLED:true}
-  password: ${PASSWORD:password}
+  password: ${PASSWORD:}
 
   cooldown-job:
       fixed-delay-ms: ${COOLDOWN_JOB_DELAY_MS:3600000}
