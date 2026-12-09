@@ -172,7 +172,7 @@ export default function UsersPage() {
                   </div>
                 </td>
                 <td className="text-xs py-4 px-6">
-                  <span className={`px-2.5 py-1 rounded-full font-semibold ${ROLE_BADGE[user.role]}`}>
+                  <span className={`inline-block whitespace-nowrap px-2.5 py-1 rounded-full font-semibold ${ROLE_BADGE[user.role]}`}>
                     {t(`roles.${user.role}`)}
                   </span>
                 </td>

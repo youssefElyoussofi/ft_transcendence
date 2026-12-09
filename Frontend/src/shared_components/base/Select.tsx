@@ -67,7 +67,7 @@ export default function Select<V extends string>({
         <ul
           ref={listRef}
           role="listbox"
-          className={`mt-2 min-w-full max-h-[min(15rem,40dvh)] overflow-y-auto overscroll-contain bg-white border border-slate-100 rounded-xl shadow-lg z-20 py-1 ${inlineMenu ? '' : 'absolute'} ${className}`}>
+          className={`mt-2 min-w-full max-h-[min(8rem,40dvh)] overflow-y-auto overscroll-contain bg-white border border-slate-100 rounded-xl shadow-lg z-20 py-1 ${inlineMenu ? '' : 'absolute'} ${className}`}>
           {options.map((option) => (
             <li key={option.value}>
               <button type="button" role="option"

@@ -313,6 +313,7 @@
     "centersSubtitle": "Add centers, edit their details, and assign staff.",
     "addCenter": "Add a center",
     "editCenter": "Edit center",
+    "centerNamePlaceholder": "Regional Transfusion Center…",
     "centerName": "Center name",
     "centerCreated": "Center created.",
     "centerUpdated": "Center updated.",
@@ -330,6 +331,7 @@
     "colDonations": "Donations",
     "colRegistered": "Registered",
     "colActions": "Actions",
+    "addressPlaceholder": "Abou Bakr Razi Street, Maarif…",
     "address": "Address",
     "openingHours": "Opening hours",
     "createCenter": "Create center"

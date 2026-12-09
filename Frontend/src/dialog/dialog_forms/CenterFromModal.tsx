@@ -99,7 +99,7 @@ export default function CenterFormModal({
         <div className="md:col-span-2">
           <Field id="center-name" label={t('admin.centerName')} error={errors.centerName}>
             <input id="center-name" type="text" value={form.centerName} onChange={(e) => updateField('centerName', e.target.value)}
-              placeholder="Centre Régional de Transfusion..." className={inputClass}/>
+              placeholder={t('admin.centerNamePlaceholder')} className={inputClass}/>
           </Field>
         </div>
 
@@ -118,7 +118,7 @@ export default function CenterFormModal({
           <Field id="center-address" label={t('admin.address')} error={errors.physicalAddress}>
             <input id="center-address" type="text" value={form.physicalAddress}
               onChange={(e) => updateField('physicalAddress', e.target.value)}
-              placeholder="Rue Abou Bakr Razi, Maarif..."
+              placeholder={t('admin.addressPlaceholder')}
               className={inputClass}/>
           </Field>
         </div>
