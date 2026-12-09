@@ -32,11 +32,11 @@ public class DataSeeder implements ApplicationRunner {
             return;
         if (userRepository.count() > 0)
             return;
-        User admin = seedUsers.seedAdmin();
+        seedUsers.seedAdmin();
         List<User> donors = seedUsers.seedDonors();
         List<GamificationBadge> badges = seedBadges();
         List<TransfusionCenter> centers = seedCenters.seed();
-        List<User> staffs = seedUsers.seedStaffs(centers);
+        seedUsers.seedStaffs(centers);
 
         LocalDate now = LocalDate.now(zoneId);
         List<Slot> past = seedSlots.seed(centers.getFirst(),now.minusMonths(3).minusDays(10),1,false,4);
@@ -63,8 +63,7 @@ public class DataSeeder implements ApplicationRunner {
             badge.setImageKey(names[i].replace(" ","").toLowerCase());
             badgesList.add(badge);
         }
-        List<GamificationBadge> saved = badgeRepository.saveAll(badgesList);
-        return saved;
+        return badgeRepository.saveAll(badgesList);
     }
 
 }

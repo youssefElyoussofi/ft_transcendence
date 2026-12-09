@@ -25,20 +25,19 @@ public class SeedUsers {
 
 
     @Transactional
-    public User seedAdmin(){
-        return user("admin@reddrop.ma","Amina El Nasi",SystemRole.SYSTEM_ADMIN, "Rabat",
+    public void seedAdmin(){
+        user("admin@reddrop.ma","Amina El Nasi",SystemRole.SYSTEM_ADMIN, "Rabat",
                 "+212606007553",LocalDate.of(1990,2,20),"fr");
     }
 
     @Transactional
-    public List<User> seedStaffs(List<TransfusionCenter> centers){
+    public void seedStaffs(List<TransfusionCenter> centers){
         String[][] people = {
                 {"staff.01@reddrop.ma", "Youssef Staff 01","Rabat"},
                 {"staff.02@reddrop.ma", "Khadija Staff 02","Marrakesh"},
                 {"staff.03@reddrop.ma", "Mehdi Staff 03","Agadir"},
                 {"staff.04@reddrop.ma", "Salma Staff 04","Fes"},
         };
-        List<User> staffs = new ArrayList<>(people.length);
         for (int i = 0; i < 4;i++){
             User user = user(people[i][0],people[i][1],SystemRole.CENTER_STAFF,people[i][2], "0606007553"
                     ,LocalDate.of(2000,1,22).plusDays((i + 1) * 10).plusYears(i),"fr");
@@ -46,9 +45,7 @@ public class SeedUsers {
             membership.setUser(user);
             membership.setCenter(centers.get(i));
             centerStaffRepository.save(membership);
-            staffs.add(user);
         }
-        return staffs;
     }
 
     @Transactional
