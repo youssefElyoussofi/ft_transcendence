@@ -1,4 +1,3 @@
-# Build context: the repo root (the frontend is built here too).
 FROM node:22-alpine AS frontend-build
 WORKDIR /build
 COPY Frontend/package.json Frontend/package-lock.json ./
