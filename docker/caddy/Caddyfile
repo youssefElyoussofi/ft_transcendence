@@ -8,7 +8,7 @@ localhost, 127.0.0.1 {
 	}
 	root * /srv
 
-	@backend path /api/* /ws/* /oauth2/* /login/oauth2/* /swagger-ui* /v3/api-docs*
+	@backend path /api/* /ws /oauth2/* /login/oauth2/* /swagger-ui* /v3/api-docs*
 	handle @backend {
 		reverse_proxy backend:8080
 	}
