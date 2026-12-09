@@ -14,6 +14,7 @@ interface SelectProps<V extends string> {
   placeholder?: string
   icon?: ReactNode
   className?: string
+  inlineMenu?: boolean
 }
 
 export default function Select<V extends string>({
@@ -24,11 +25,19 @@ export default function Select<V extends string>({
   placeholder,
   icon,
   className = '',
+  inlineMenu = false,
 }: SelectProps<V>) {
   const { t } = useTranslation()
   const selectedOption = options.find((opt) => opt.value === value)
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+
+  useEffect(() => {
+    if (isOpen && inlineMenu) {
+      listRef.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [isOpen, inlineMenu])
 
   useEffect(() => {
     function handleClickOutside(ev: MouseEvent) {
@@ -56,8 +65,9 @@ export default function Select<V extends string>({
 
       {isOpen && (
         <ul
+          ref={listRef}
           role="listbox"
-          className={`absolute mt-2 min-w-full bg-white border border-slate-100 rounded-xl shadow-lg z-20 py-1 ${className}`}>
+          className={`mt-2 min-w-full max-h-[min(15rem,40dvh)] overflow-y-auto overscroll-contain bg-white border border-slate-100 rounded-xl shadow-lg z-20 py-1 ${inlineMenu ? '' : 'absolute'} ${className}`}>
           {options.map((option) => (
             <li key={option.value}>
               <button type="button" role="option"

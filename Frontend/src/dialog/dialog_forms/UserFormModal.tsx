@@ -186,7 +186,7 @@ export default function UserFormModal({ user, centers = [], centerOf = {}, onClo
         {role === 'CENTER_STAFF' && (
           <div className="md:col-span-2">
             <Field id="user-center" label={t('admin.center')} hint={t('admin.centerRequired')} error={errors.centerId}>
-              <Dropdown id="user-center" options={centerOptions} value={centerId || null} placeholder={t('admin.centerRequired')}
+              <Dropdown id="user-center" inlineMenu options={centerOptions} value={centerId || null} placeholder={t('admin.centerRequired')}
                 onChange={(v) => {
                   setCenterId(v)
                   if (errors.centerId) {
