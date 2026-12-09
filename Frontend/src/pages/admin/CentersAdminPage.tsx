@@ -100,7 +100,7 @@ export default function CentersAdminPage() {
   }
 
   return (
-    <>
+    <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-col">
           <h1 className="text-3xl font-bold text-slate-900">{t('admin.centersTitle')}</h1>
@@ -137,7 +137,7 @@ export default function CentersAdminPage() {
           </Button>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+        <div className="grid grid-cols-1 items-start lg:grid-cols-2 gap-6 mt-8">
           {centers.map((center) => {
             const isExpanded = expandedId === center.id
             const staffList = staffByCenter[center.id] ?? []
@@ -151,8 +151,8 @@ export default function CentersAdminPage() {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                       </svg>
                     </div>
-                    <div>
-                      <h2 className="text-lg font-bold text-slate-900">{center.centerName}</h2>
+                    <div className="min-w-0">
+                      <h2 className="wrap-anywhere text-lg font-bold text-slate-900">{center.centerName}</h2>
                       <span className="text-sm text-slate-500">{center.centerCityLocation}</span>
                     </div>
                   </div>
@@ -181,7 +181,7 @@ export default function CentersAdminPage() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
-                    <span>{center.physicalAddress}</span>
+                    <span className="min-w-0 wrap-anywhere">{center.physicalAddress}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <svg className="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,17 +213,17 @@ export default function CentersAdminPage() {
                 </button>
 
                 {isExpanded && (
-                  <div className="mt-4 px-2 flex flex-col gap-3">
+                  <div className="mt-4 max-h-32 overflow-y-auto px-2 flex flex-col gap-3">
                     {staffList.length === 0 ? (
                       <span className="text-xs text-slate-400">{t('admin.noStaff')}</span>
                     ) : (
                       staffList.map((staff) => (
-                        <div key={staff.userId} className="flex items-center justify-between">
-                          <div className="flex flex-col">
+                        <div key={staff.userId} className="flex items-center justify-between gap-3">
+                          <div className="flex min-w-0 flex-col">
                             <span className="text-slate-800 text-sm font-medium">{staff.name}</span>
-                            <span className="text-slate-400 text-xs">{staff.email}</span>
+                            <span className="wrap-anywhere text-slate-400 text-xs">{staff.email}</span>
                           </div>
-                          <Button version="secondary" v_size="sm" className="text-brand-600 border-brand-300!" busy={unassigningId === staff.userId} onClick={() => void handleUnassignStaff(center.id, staff)}>
+                          <Button version="secondary" v_size="sm" className="shrink-0 text-brand-600 border-brand-300!" busy={unassigningId === staff.userId} onClick={() => void handleUnassignStaff(center.id, staff)}>
                             {t('admin.removeStaff')}
                           </Button>
                         </div>
@@ -255,6 +255,6 @@ export default function CentersAdminPage() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => void handleConfirmDelete()}
       />
-    </>
+    </div>
   )
 }

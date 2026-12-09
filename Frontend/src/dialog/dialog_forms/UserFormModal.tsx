@@ -172,15 +172,15 @@ export default function UserFormModal({ user, centers = [], centerOf = {}, onClo
         </Field>
 
         <Field id="user-blood" label={t('auth.bloodType')}>
-          <Dropdown id="user-blood" options={BLOOD_TYPE_OPTIONS} value={bloodType} placeholder={t('bloodTypes.unknown')} onChange={(v) => setBloodType((v as BloodType) || null)} className="w-full" />
+          <Dropdown id="user-blood"  options={BLOOD_TYPE_OPTIONS} value={bloodType} placeholder={t('bloodTypes.unknown')} onChange={(v) => setBloodType((v as BloodType) || null)} className="w-full" />
         </Field>
 
         <Field id="user-lang" label={t('auth.preferredLanguage')}>
-          <Dropdown id="user-lang" options={LOCALE_OPTIONS} value={preferredLocale} onChange={(v) => setPreferredLocale(v as Locale)} className="w-full" />
+          <Dropdown id="user-lang" inlineMenu options={LOCALE_OPTIONS} value={preferredLocale} onChange={(v) => setPreferredLocale(v as Locale)} className="w-full" />
         </Field>
 
         <Field id="user-role" label={t('admin.role')}>
-          <Dropdown id="user-role" options={roleOptions} value={role} onChange={(v) => setRole(v as SystemRole)} className="w-full" />
+          <Dropdown id="user-role" inlineMenu options={roleOptions} value={role} onChange={(v) => setRole(v as SystemRole)} className="w-full" />
         </Field>
 
         {role === 'CENTER_STAFF' && (
