@@ -143,7 +143,7 @@ To serve the app on the standard ports (`https://localhost`), set `HTTP_PORT=80`
    | REST API base path                 | `https://localhost:8443/api/v1`                                                   |
    | API documentation (Swagger UI)     | [https://localhost:8443/swagger-ui.html](https://localhost:8443/swagger-ui.html) |
 
-   Caddy creates the HTTPS certificate for `localhost` with its own local authority on the first start, so your browser asks you to accept it the first time. Open `https://localhost:8443` directly because the automatic HTTP redirect can omit the custom HTTPS port. Swagger lists the callable API endpoints.
+   Caddy creates the HTTPS certificate for `localhost` with its own local authority on the first start, so your browser asks you to accept it the first time. With the example ports, `http://localhost:8080` redirects to `https://localhost:8443`. Swagger lists the callable API endpoints.
 4. Stop the services:
 
    ```bash
