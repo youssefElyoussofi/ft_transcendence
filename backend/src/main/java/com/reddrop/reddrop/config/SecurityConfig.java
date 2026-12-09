@@ -57,7 +57,7 @@ public class SecurityConfig {
                         .requestMatchers(ApiPaths.V1 + "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, ApiPaths.V1 + "/centers/my").authenticated()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
-                        .requestMatchers("/ws/**").permitAll()
+                        .requestMatchers("/ws").permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2Login(oauth ->
