@@ -51,7 +51,7 @@ Morocco needs more volunteer blood donors. People who would give blood often don
 - When the donor comes and gives blood, the centre's **staff** confirm the donation in one click. This updates the donor's history, starts the waiting period (90 days by default), awards badges and notifies the donor.
 - An **administrator** manages the centres, the users and the staff assigned to each centre, and follows activity on an analytics dashboard.
 
-Slot availability, appointment activity on the staff board, analytics after appointment or stock changes, and supported notifications update live while connected. The WebSocket client reconnects automatically. An open dashboard can stay stale if it misses a change during a disconnection.
+Slot availability, appointment activity on the staff board, analytics after appointment or stock changes, and supported notifications update live through STOMP over a native WebSocket. The browser connects through Caddy at `/ws` on the same origin as the app (`wss://localhost:8443/ws` with the example ports). The client reconnects and resubscribes automatically. An open dashboard can stay stale if it misses a change during a disconnection.
 
 ### The two core flows
 
@@ -189,7 +189,7 @@ Set `SEED_ENABLED=false` to start a fresh database without demo accounts, includ
 - [React documentation](https://react.dev/) and [React Router](https://reactrouter.com/)
 - [Vite](https://vite.dev/guide/) and [Tailwind CSS](https://tailwindcss.com/docs)
 - [react-i18next](https://react.i18next.com/) and [i18next](https://www.i18next.com/)
-- [STOMP.js](https://stomp-js.github.io/) and [SockJS client](https://github.com/sockjs/sockjs-client)
+- [STOMP.js](https://stomp-js.github.io/)
 - [Recharts](https://recharts.org/)
 - [jjwt (Java JWT)](https://github.com/jwtk/jjwt) and [java-totp](https://github.com/samdjstevens/java-totp)
 - [springdoc-openapi](https://springdoc.org/)
@@ -258,7 +258,7 @@ Every part of the project was reviewed, run and tested by the team, and each mem
 - **Axios**: one shared HTTP client sending the auth cookies, with an interceptor that refreshes an expired session and retries the request.
 - **i18next / react-i18next**: English, French and Arabic.
 - **Zustand**: a small shared store for the realtime connection state.
-- **STOMP.js + SockJS**: realtime subscriptions.
+- **STOMP.js over native WebSocket** for real-time subscriptions.
 - **Recharts**: analytics charts.
 
 ### Backend
@@ -501,7 +501,7 @@ Major module = 2 points, Minor module = 1 point.
 | #  | Module                                                | Type  | Pts | Why we chose it                                                                                             | How it was implemented                                                                                                                                                                                                                                                                                                   | Team member(s)               |
 | -- | ----------------------------------------------------- | ----- | --: | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
 | 1  | Use a framework for both the frontend and the backend | Major |   2 | A real product with three user roles needs structure on both sides                                          | **Spring Boot** backend (controllers, services, repositories, entities) and **React** frontend (pages, shared components, hooks, typed API layer)                                                                                                                                                            | yoel-you, makarkao, klamachi, nchagour                          |
-| 2  | Real-time features using WebSockets                   | Major |   2 | Seats, the staff board and notifications change constantly; donors and staff must see it without refreshing | STOMP over SockJS; the handshake is authenticated by the same JWT cookie as the API; topics per centre (`/topic/centers/{id}/slots`, `…/appointments`, `…/analytics`) and a private queue per user. The subscription guard checks subscriptions and blocks client publishing. The server broadcasts after commit and the client automatically resubscribes after reconnecting. | yoel-you, makarkao, klamachi |
+| 2  | Real-time features using WebSockets                   | Major |   2 | Seats, the staff board and notifications change constantly; donors and staff must see it without refreshing | STOMP over a native WebSocket at `/ws`. The handshake uses the same JWT cookie as the API to identify signed-in users. Each centre has topics for slots, appointments, and analytics, and each signed-in user has a private notifications queue. The subscription guard checks subscriptions and blocks client publishing. The server broadcasts after commit and the client automatically resubscribes after reconnecting. | yoel-you, makarkao, klamachi |
 | 3  | Advanced permissions system                           | Major |   2 | Donors, staff and admins must see and do very different things, and health data must stay protected         | Three roles; `@PreAuthorize` on every protected endpoint; staff limited to their own centre on the server side; admins change roles; frontend route guards and role-based navigation; staff/admin blocked until 2FA is enabled                                                                                         | yoel-you, makarkao, klamachi, nchagour |
 | 4  | Organization system                                   | Major |   2 | Transfusion centres are organisations with members (staff) who manage their own resources                   | Admins create centres and assign staff; staff manage their centre's slots, stock and appointments; donors browse centres                                                                                                                                                                                                 | yoel-you, klamachi, nchagour |
 | 5  | Advanced analytics dashboard with data visualization  | Major |   2 | Centres and admins need to follow donations, attendance and stock to plan                                   | One dashboard endpoint whose scope is decided by the server (own centre for staff, any centre for admins), date filters, charts with Recharts, live refresh, CSV export                                                                                                                                           | klamachi, nchagour           |
