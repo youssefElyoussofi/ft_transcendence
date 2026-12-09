@@ -1,5 +1,4 @@
 import { Client, type IMessage, type StompSubscription } from '@stomp/stompjs'
-import SockJS from 'sockjs-client'
 import { ensureSession } from '../api/http'
 import type { Notification } from '../api/types'
 import {create} from 'zustand'
@@ -9,9 +8,12 @@ let client: Client | null = null
 export const useConnected = create<{ connected: boolean }>(()=>({connected: false}))
 
 export function connectRealtime(onNotification: (n: Notification) => void): void {
-  if (client) return                                   
+  if (client) return
+  const brokerUrl = new URL('/ws', window.location.href)
+  brokerUrl.protocol = brokerUrl.protocol === 'https:' ? 'wss:' : 'ws:'
+
   client = new Client({
-    webSocketFactory: () => new SockJS('/ws'),
+    brokerURL: brokerUrl.toString(),
     reconnectDelay: 5000,
     beforeConnect: async () => { await ensureSession() },
     onConnect: () => {

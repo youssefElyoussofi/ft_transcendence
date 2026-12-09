@@ -25,7 +25,7 @@ public class CorsConfig {
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration(ApiPaths.ROOT + "/**", cors);   // every API version
-        source.registerCorsConfiguration("/ws/**", cors);
+        source.registerCorsConfiguration("/ws", cors);
         return source;
     }
 }
